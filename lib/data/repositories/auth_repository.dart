@@ -146,12 +146,15 @@ class AuthRepository {
 
   /// Finalises a profile for a Google-authenticated user once they've
   /// picked a role and filled in their village / union / phone.
+  /// [photoUrl] overrides the Google-provided avatar when the user uploaded
+  /// their own during the complete-profile flow.
   Future<UserProfile> completeGoogleProfile({
     required UserRole role,
     required String name,
     required String phone,
     required String village,
     required String union,
+    String? photoUrl,
   }) async {
     final user = _auth.currentUser!;
     final profile = UserProfile(
@@ -163,7 +166,7 @@ class AuthRepository {
       village: village,
       union: union,
       createdAt: DateTime.now(),
-      profilePhotoUrl: user.photoURL,
+      profilePhotoUrl: photoUrl ?? user.photoURL,
       totalOrders: 0,
       rating: role == UserRole.buyer ? 5.0 : 0,
       successRate: role == UserRole.buyer ? 100 : 0,

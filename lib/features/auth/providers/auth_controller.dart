@@ -103,6 +103,7 @@ class AuthController extends StateNotifier<AsyncValue<void>> {
     required String phone,
     required String village,
     required String union,
+    String? photoUrl,
   }) async {
     state = const AsyncValue.loading();
     try {
@@ -113,6 +114,7 @@ class AuthController extends StateNotifier<AsyncValue<void>> {
                 phone: phone,
                 village: village,
                 union: union,
+                photoUrl: photoUrl,
               );
       await _ref
           .read(notificationServiceProvider)

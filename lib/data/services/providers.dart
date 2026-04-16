@@ -9,6 +9,7 @@ import '../repositories/crop_repository.dart';
 import '../repositories/order_repository.dart';
 import '../repositories/transaction_repository.dart';
 import '../repositories/user_repository.dart';
+import 'cloudinary_service.dart';
 import 'fair_price_service.dart';
 import 'fake_payment_service.dart';
 import 'notification_service.dart';
@@ -47,6 +48,10 @@ final notificationServiceProvider = Provider<NotificationService>(
     ref.watch(firestoreProvider),
     ref.watch(firebaseMessagingProvider),
   ),
+);
+
+final cloudinaryServiceProvider = Provider<CloudinaryService>(
+  (_) => CloudinaryService(),
 );
 
 // ── Repositories ───────────────────────────────────────────────────────────

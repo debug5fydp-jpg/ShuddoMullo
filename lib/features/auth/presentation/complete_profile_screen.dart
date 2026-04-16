@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/validators.dart';
+import '../../../core/widgets/editable_avatar.dart';
 import '../../../data/models/user_profile.dart';
 import '../../../data/services/providers.dart';
 import '../providers/auth_controller.dart';
@@ -27,6 +28,7 @@ class _CompleteProfileScreenState
   final _phone = TextEditingController();
   final _village = TextEditingController();
   final _union = TextEditingController();
+  String? _uploadedPhotoUrl;
 
   @override
   void initState() {
@@ -53,6 +55,7 @@ class _CompleteProfileScreenState
             phone: _phone.text.trim(),
             village: _village.text.trim(),
             union: _union.text.trim(),
+            photoUrl: _uploadedPhotoUrl,
           );
       // Router redirect will pick up the new profile and route to the
       // role-specific shell.
@@ -89,16 +92,14 @@ class _CompleteProfileScreenState
                 ),
                 child: Row(
                   children: [
-                    CircleAvatar(
+                    EditableAvatar(
+                      uid: fbUser?.uid ?? '',
+                      photoUrl: _uploadedPhotoUrl ?? fbUser?.photoURL,
                       radius: 28,
-                      backgroundColor: Colors.white,
-                      backgroundImage: fbUser?.photoURL != null
-                          ? NetworkImage(fbUser!.photoURL!)
-                          : null,
-                      child: fbUser?.photoURL == null
-                          ? const Icon(Icons.person,
-                              color: AppColors.accent)
-                          : null,
+                      persist: false,
+                      placeholderColor: AppColors.accent,
+                      onUploaded: (url) =>
+                          setState(() => _uploadedPhotoUrl = url),
                     ),
                     const SizedBox(width: 12),
                     Expanded(

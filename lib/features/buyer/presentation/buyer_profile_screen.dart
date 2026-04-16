@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/widgets/editable_avatar.dart';
 import '../../../data/services/providers.dart';
 import '../../auth/providers/auth_controller.dart';
 
@@ -79,16 +80,10 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                 children: [
                   Row(
                     children: [
-                      CircleAvatar(
-                        radius: 36,
-                        backgroundColor: Colors.white,
-                        backgroundImage: me.profilePhotoUrl != null
-                            ? NetworkImage(me.profilePhotoUrl!)
-                            : null,
-                        child: me.profilePhotoUrl == null
-                            ? const Icon(Icons.person,
-                                size: 42, color: AppColors.accent)
-                            : null,
+                      EditableAvatar(
+                        uid: me.uid,
+                        photoUrl: me.profilePhotoUrl,
+                        placeholderColor: AppColors.accent,
                       ),
                       const SizedBox(width: 16),
                       Expanded(

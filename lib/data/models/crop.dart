@@ -30,6 +30,7 @@ class Crop {
     this.fairPriceHigh = 0,
     this.marketPrice = 0,
     this.qualityLabel, // "ভালো" | "মাঝারি" | "নিম্ন"
+    this.imageUrl,
   });
 
   final String id;
@@ -48,6 +49,7 @@ class Crop {
   final double fairPriceHigh;
   final double marketPrice;
   final String? qualityLabel;
+  final String? imageUrl;
 
   Crop copyWith({
     CropStatus? status,
@@ -58,6 +60,7 @@ class Crop {
     double? marketPrice,
     double? quantityKg,
     String? qualityLabel,
+    String? imageUrl,
   }) {
     return Crop(
       id: id,
@@ -76,6 +79,7 @@ class Crop {
       fairPriceHigh: fairPriceHigh ?? this.fairPriceHigh,
       marketPrice: marketPrice ?? this.marketPrice,
       qualityLabel: qualityLabel ?? this.qualityLabel,
+      imageUrl: imageUrl ?? this.imageUrl,
     );
   }
 
@@ -99,6 +103,7 @@ class Crop {
       fairPriceHigh: (m['fairPriceHigh'] as num?)?.toDouble() ?? 0,
       marketPrice: (m['marketPrice'] as num?)?.toDouble() ?? 0,
       qualityLabel: m['qualityLabel'] as String?,
+      imageUrl: m['imageUrl'] as String?,
     );
   }
 
@@ -118,5 +123,6 @@ class Crop {
         'fairPriceHigh': fairPriceHigh,
         'marketPrice': marketPrice,
         if (qualityLabel != null) 'qualityLabel': qualityLabel,
+        if (imageUrl != null) 'imageUrl': imageUrl,
       };
 }

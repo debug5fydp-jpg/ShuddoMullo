@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -76,6 +77,7 @@ class _MarketplaceBrowseScreenState
                     location: c.location,
                     fairLow: c.fairPriceLow,
                     fairHigh: c.fairPriceHigh,
+                    imageUrl: c.imageUrl,
                   ),
                 )),
         ],
@@ -94,6 +96,7 @@ class _MarketTile extends StatelessWidget {
     required this.location,
     required this.fairLow,
     required this.fairHigh,
+    this.imageUrl,
   });
 
   final String cropId;
@@ -104,6 +107,7 @@ class _MarketTile extends StatelessWidget {
   final String location;
   final double fairLow;
   final double fairHigh;
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -119,7 +123,22 @@ class _MarketTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            CropIconChip(cropName: cropName, size: 56),
+            if (imageUrl != null)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: CachedNetworkImage(
+                  imageUrl: imageUrl!,
+                  width: 56,
+                  height: 56,
+                  fit: BoxFit.cover,
+                  placeholder: (_, __) =>
+                      CropIconChip(cropName: cropName, size: 56),
+                  errorWidget: (_, __, ___) =>
+                      CropIconChip(cropName: cropName, size: 56),
+                ),
+              )
+            else
+              CropIconChip(cropName: cropName, size: 56),
             const SizedBox(width: 14),
             Expanded(
               child: Column(

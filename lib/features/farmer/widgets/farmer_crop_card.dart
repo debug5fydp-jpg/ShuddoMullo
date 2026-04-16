@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -40,7 +41,22 @@ class FarmerCropCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CropIconChip(cropName: crop.cropName),
+                if (crop.imageUrl != null)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: CachedNetworkImage(
+                      imageUrl: crop.imageUrl!,
+                      width: 56,
+                      height: 56,
+                      fit: BoxFit.cover,
+                      placeholder: (_, __) =>
+                          CropIconChip(cropName: crop.cropName),
+                      errorWidget: (_, __, ___) =>
+                          CropIconChip(cropName: crop.cropName),
+                    ),
+                  )
+                else
+                  CropIconChip(cropName: crop.cropName),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

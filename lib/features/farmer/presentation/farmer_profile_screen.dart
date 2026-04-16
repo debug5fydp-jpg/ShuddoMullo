@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/editable_avatar.dart';
 import '../../../data/services/providers.dart';
 import '../../auth/providers/auth_controller.dart';
 
@@ -48,16 +49,9 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
               children: [
                 Row(
                   children: [
-                    CircleAvatar(
-                      radius: 36,
-                      backgroundColor: Colors.white,
-                      backgroundImage: me.profilePhotoUrl != null
-                          ? NetworkImage(me.profilePhotoUrl!)
-                          : null,
-                      child: me.profilePhotoUrl == null
-                          ? const Icon(Icons.person,
-                              color: AppColors.primary, size: 40)
-                          : null,
+                    EditableAvatar(
+                      uid: me.uid,
+                      photoUrl: me.profilePhotoUrl,
                     ),
                     const SizedBox(width: 16),
                     Expanded(
