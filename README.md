@@ -14,33 +14,58 @@ used for live transactions. The flow is presentation-friendly.
 
 ## 1. Quick start
 
+The demo is already wired to a Firebase project (`shuddhomullo-demo`,
+project-number `984932756097`, region `asia-south1`). Firestore rules
+and indexes are deployed. To run a fresh clone:
+
 ```bash
 # 1. Fetch packages
 flutter pub get
 
-# 2. Configure Firebase (once per developer machine)
+# 2. Regenerate Firebase config (git-ignored locally — never committed)
 dart pub global activate flutterfire_cli
-flutterfire configure         # pick/create the `shuddhomullo-demo` project
+flutterfire configure \
+    --project=shuddhomullo-demo \
+    --platforms=android \
+    --android-package-name=com.shuddhomullo.shuddhomullo \
+    --yes
 
-# 3. Deploy Firestore rules + indexes
-firebase deploy --only firestore:rules,firestore:indexes
+# 3. (Optional) re-deploy Firestore rules + indexes if you've edited them
+firebase deploy --only firestore:rules,firestore:indexes \
+    --project=shuddhomullo-demo
 
 # 4. Run (user runs in their own terminal)
 flutter run -d <android-device>
 ```
 
-The `flutterfire configure` step overwrites `lib/firebase_options.dart`
-and drops `android/app/google-services.json` — both are required for the
-app to connect.
+`flutterfire configure` regenerates `lib/firebase_options.dart` and
+drops `android/app/google-services.json` — both are listed in
+`.gitignore` / the user's global gitignore so they stay out of version
+control. The `.firebaserc` is similarly local-only.
 
-In the Firebase console, enable:
+### Manual step (once per Firebase project)
 
-- **Authentication** → Email/Password sign-in.
-- **Cloud Firestore** — start in production mode; paste `firestore.rules`
-  into the rules editor.
-- **Storage** (optional — for profile photos).
-- **Cloud Messaging** (FCM is wired but not strictly required for the
-  demo — notifications are primarily in-app).
+Free-tier Firebase Authentication has to be initialised via the console
+— there is no CLI command for this on the free tier. Open:
+
+```
+https://console.firebase.google.com/project/shuddhomullo-demo/authentication
+```
+
+and click **Get started → Email/Password → Enable → Save**. Only needed
+once.
+
+### Services already provisioned
+
+- ✓ Android app registered (`com.shuddhomullo.shuddhomullo`)
+- ✓ `firestore.googleapis.com` + `identitytoolkit.googleapis.com` APIs
+- ✓ Firestore database in `asia-south1`
+- ✓ `firestore.rules` + `firestore.indexes.json` deployed
+- ○ Email/Password auth — enable via the console (see above)
+- ○ Storage — optional, enable from the console if you want profile
+  photo uploads
+- ○ Cloud Messaging — wired in code; enable from console if you want
+  push notifications during the demo
 
 ---
 

@@ -1,0 +1,25 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "shuddhomullo-demo",
+          "appId": "1:984932756097:android:4dfe2f4c47fa29ba88fb80",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "shuddhomullo-demo",
+          "configurations": {
+            "android": "1:984932756097:android:4dfe2f4c47fa29ba88fb80"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}
