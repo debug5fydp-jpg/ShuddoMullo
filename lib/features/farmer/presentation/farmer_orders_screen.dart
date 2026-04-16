@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/phone_launcher.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/crop_icon.dart';
 import '../../../core/widgets/status_chip.dart';
@@ -24,8 +25,20 @@ class FarmerOrdersScreen extends ConsumerWidget {
     final orders = ref.watch(farmerOrdersProvider).valueOrNull ?? const [];
     return AppScaffold(
       title: S.myOrders,
-      child: orders.isEmpty
-          ? const Padding(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ElevatedButton.icon(
+            onPressed: () => context.go('/farmer/add-crop'),
+            icon: const Icon(Icons.add_circle_outline),
+            label: const Text('নতুন অফার তৈরি করুন'),
+            style: ElevatedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+          ),
+          const SizedBox(height: 16),
+          if (orders.isEmpty)
+            const Padding(
               padding: EdgeInsets.symmetric(vertical: 60),
               child: Center(
                 child: Text(
@@ -34,14 +47,13 @@ class FarmerOrdersScreen extends ConsumerWidget {
                 ),
               ),
             )
-          : Column(
-              children: orders
-                  .map((o) => Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
-                        child: _OrderCard(order: o),
-                      ))
-                  .toList(),
-            ),
+          else
+            ...orders.map((o) => Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: _OrderCard(order: o),
+                )),
+        ],
+      ),
     );
   }
 }
@@ -156,6 +168,13 @@ class _OrderCard extends ConsumerWidget {
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
+                                    if (order.buyerPhone.isNotEmpty)
+                                      Text(
+                                        'মোবাইল: ${Bn.d(order.buyerPhone)}',
+                                        style: const TextStyle(
+                                            color: AppColors.textSecondary,
+                                            fontSize: 13),
+                                      ),
                                     Text(
                                       'প্রস্তাবিত মূল্য: ${Bn.d(order.offeredPricePerKg.round())} টাকা/কেজি',
                                       style: const TextStyle(
@@ -165,6 +184,8 @@ class _OrderCard extends ConsumerWidget {
                                   ],
                                 ),
                               ),
+                              if (order.buyerPhone.isNotEmpty)
+                                _CallButton(phone: order.buyerPhone),
                             ],
                           ),
                           if (order.paid) ...[
@@ -287,5 +308,29 @@ class _OrderCard extends ConsumerWidget {
       case OrderStatus.rejected:
         return const SizedBox.shrink();
     }
+  }
+}
+
+/// Square call button shown alongside action buttons or inside info panels.
+/// Tapping opens the system dialer with the given number pre-filled.
+class _CallButton extends StatelessWidget {
+  const _CallButton({required this.phone});
+  final String phone;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.accentBg,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => launchDial(context, phone),
+        child: const SizedBox(
+          width: 44,
+          height: 44,
+          child: Icon(Icons.phone, color: AppColors.accent),
+        ),
+      ),
+    );
   }
 }

@@ -45,6 +45,8 @@ class PurchaseOrder {
     required this.createdAt,
     this.farmerLocation = '',
     this.buyerLocation = '',
+    this.farmerPhone = '',
+    this.buyerPhone = '',
     this.deliveryMode = DeliveryMode.buyerPickup,
     this.pickupAt,
     this.deliverAt,
@@ -65,6 +67,8 @@ class PurchaseOrder {
   final DateTime createdAt;
   final String farmerLocation;
   final String buyerLocation;
+  final String farmerPhone;
+  final String buyerPhone;
   final DeliveryMode deliveryMode;
   final DateTime? pickupAt;
   final DateTime? deliverAt;
@@ -94,6 +98,8 @@ class PurchaseOrder {
       createdAt: createdAt,
       farmerLocation: farmerLocation,
       buyerLocation: buyerLocation,
+      farmerPhone: farmerPhone,
+      buyerPhone: buyerPhone,
       deliveryMode: deliveryMode,
       pickupAt: pickupAt ?? this.pickupAt,
       deliverAt: deliverAt ?? this.deliverAt,
@@ -119,6 +125,8 @@ class PurchaseOrder {
           (m['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       farmerLocation: m['farmerLocation'] as String? ?? '',
       buyerLocation: m['buyerLocation'] as String? ?? '',
+      farmerPhone: m['farmerPhone'] as String? ?? '',
+      buyerPhone: m['buyerPhone'] as String? ?? '',
       deliveryMode: deliveryModeFrom(m['deliveryMode'] as String?),
       pickupAt: (m['pickupAt'] as Timestamp?)?.toDate(),
       deliverAt: (m['deliverAt'] as Timestamp?)?.toDate(),
@@ -140,6 +148,8 @@ class PurchaseOrder {
         'createdAt': Timestamp.fromDate(createdAt),
         'farmerLocation': farmerLocation,
         'buyerLocation': buyerLocation,
+        'farmerPhone': farmerPhone,
+        'buyerPhone': buyerPhone,
         'deliveryMode': deliveryMode.name,
         if (pickupAt != null) 'pickupAt': Timestamp.fromDate(pickupAt!),
         if (deliverAt != null) 'deliverAt': Timestamp.fromDate(deliverAt!),

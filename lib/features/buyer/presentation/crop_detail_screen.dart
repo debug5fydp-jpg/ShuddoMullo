@@ -61,6 +61,8 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
         createdAt: DateTime.now(),
         farmerLocation: crop.location,
         buyerLocation: me.village,
+        farmerPhone: farmer?.phone ?? '',
+        buyerPhone: me.phone,
       );
       await ref.read(orderRepositoryProvider).create(order);
       if (!mounted) return;
