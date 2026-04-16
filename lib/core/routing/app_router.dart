@@ -6,7 +6,9 @@ import '../../data/models/trip.dart';
 import '../../data/models/user_profile.dart';
 import '../../data/services/providers.dart';
 import '../../features/admin/presentation/admin_dashboard_screen.dart';
+import '../../features/admin/presentation/admin_listing_detail_screen.dart';
 import '../../features/admin/presentation/admin_listings_screen.dart';
+import '../../features/admin/presentation/admin_transaction_detail_screen.dart';
 import '../../features/admin/presentation/admin_transactions_screen.dart';
 import '../../features/admin/presentation/admin_users_screen.dart';
 import '../../features/auth/presentation/complete_profile_screen.dart';
@@ -259,8 +261,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, __) => const AdminListingsScreen(),
       ),
       GoRoute(
+        path: '/admin/listings/:cropId',
+        builder: (_, state) => AdminListingDetailScreen(
+          cropId: state.pathParameters['cropId']!,
+        ),
+      ),
+      GoRoute(
         path: '/admin/transactions',
         builder: (_, __) => const AdminTransactionsScreen(),
+      ),
+      GoRoute(
+        path: '/admin/transactions/:transactionId',
+        builder: (_, state) => AdminTransactionDetailScreen(
+          transactionId: state.pathParameters['transactionId']!,
+        ),
       ),
     ],
     errorBuilder: (_, state) => Scaffold(

@@ -53,3 +53,10 @@ app.*.map.json
 # values keep `flutter analyze` / `flutter build` passing — replace
 # with flutterfire-generated output before running against a real project.
 
+# Release signing — never commit the real keystore or passwords. The
+# `key.properties.template` file IS tracked so contributors see the
+# expected keys. See docs/RELEASE_SIGNING.md.
+android/key.properties
+*.jks
+*.keystore
+

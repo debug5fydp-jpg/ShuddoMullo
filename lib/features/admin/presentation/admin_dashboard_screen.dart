@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,26 +6,33 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../data/models/crop.dart';
+import '../../../data/models/transaction.dart';
 import '../../../data/models/user_profile.dart';
-import '../../../data/services/providers.dart';
 import '../../auth/providers/auth_controller.dart';
+import '../providers/admin_providers.dart';
 
-/// Lightweight admin dashboard: four analytics tiles (total farmers,
-/// buyers, orders, crops) + quick links to the management screens.
+/// Admin dashboard — four count tiles + three charts:
+///   • Bar: crops created per week (last 8 weeks)
+///   • Pie: transaction totals split by payment method
+///   • Line: daily transaction volume over the last 14 days
+///
+/// All charts auto-rebuild as the underlying Firestore streams tick.
 class AdminDashboardScreen extends ConsumerWidget {
   const AdminDashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final usersAsync = ref.watch(_usersStream);
-    final ordersAsync = ref.watch(_ordersStream);
-    final cropsAsync = ref.watch(_cropsStream);
+    final users =
+        ref.watch(adminUsersStreamProvider).valueOrNull ?? const <UserProfile>[];
+    final orders = ref.watch(adminOrdersStreamProvider).valueOrNull ?? const [];
+    final crops =
+        ref.watch(adminCropsStreamProvider).valueOrNull ?? const <Crop>[];
+    final txs = ref.watch(adminTransactionsStreamProvider).valueOrNull ??
+        const <PaymentTransaction>[];
 
-    final users = usersAsync.valueOrNull ?? const <UserProfile>[];
     final farmers = users.where((u) => u.role == UserRole.farmer).length;
     final buyers = users.where((u) => u.role == UserRole.buyer).length;
-    final orders = ordersAsync.valueOrNull ?? const [];
-    final crops = cropsAsync.valueOrNull ?? const [];
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -100,6 +108,24 @@ class AdminDashboardScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 24),
+
+          // ── Charts ───────────────────────────────────────────────────
+          _ChartCard(
+            title: 'সাপ্তাহিক ফসল লিস্টিং (গত ৮ সপ্তাহ)',
+            child: _CropsPerWeekChart(crops: crops),
+          ),
+          const SizedBox(height: 12),
+          _ChartCard(
+            title: 'লেনদেন — পেমেন্ট পদ্ধতি অনুযায়ী',
+            child: _PaymentMethodPie(txs: txs),
+          ),
+          const SizedBox(height: 12),
+          _ChartCard(
+            title: 'দৈনিক লেনদেনের পরিমাণ (গত ১৪ দিন)',
+            child: _DailyVolumeChart(txs: txs),
+          ),
+
+          const SizedBox(height: 24),
           const Text(
             'পরিচালনা',
             style: TextStyle(
@@ -129,17 +155,336 @@ class AdminDashboardScreen extends ConsumerWidget {
   }
 }
 
-// Private providers just for the admin dashboard — prevent accidental use
-// from farmer/buyer screens that shouldn't see the full dataset.
-final _usersStream = StreamProvider.autoDispose(
-  (ref) => ref.watch(userRepositoryProvider).watchAll(),
-);
-final _ordersStream = StreamProvider.autoDispose(
-  (ref) => ref.watch(orderRepositoryProvider).watchAll(),
-);
-final _cropsStream = StreamProvider.autoDispose(
-  (ref) => ref.watch(cropRepositoryProvider).watchMarketplace(limit: 200),
-);
+// ── Chart card wrapper ─────────────────────────────────────────────────────
+
+class _ChartCard extends StatelessWidget {
+  const _ChartCard({required this.title, required this.child});
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+              )),
+          const SizedBox(height: 12),
+          SizedBox(height: 190, child: child),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Bar chart — crops per week ─────────────────────────────────────────────
+
+class _CropsPerWeekChart extends StatelessWidget {
+  const _CropsPerWeekChart({required this.crops});
+  final List<Crop> crops;
+
+  @override
+  Widget build(BuildContext context) {
+    final buckets = cropsPerWeek(crops);
+    final maxY = (buckets.fold<int>(0, (a, b) => a > b ? a : b)).toDouble();
+    final chartMax = maxY == 0 ? 4.0 : (maxY * 1.25);
+
+    return BarChart(
+      BarChartData(
+        maxY: chartMax,
+        alignment: BarChartAlignment.spaceAround,
+        gridData: FlGridData(
+          show: true,
+          drawVerticalLine: false,
+          getDrawingHorizontalLine: (_) =>
+              const FlLine(color: AppColors.border, strokeWidth: 1),
+        ),
+        borderData: FlBorderData(show: false),
+        titlesData: FlTitlesData(
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 30,
+              interval: chartMax / 4,
+              getTitlesWidget: (v, _) => Text(
+                Bn.d(v.round()),
+                style: const TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 24,
+              interval: 1,
+              getTitlesWidget: (v, _) {
+                // v is 0..7 (oldest..newest). Show label as "-Nw" in Bn.
+                final weeksAgo = (buckets.length - 1) - v.toInt();
+                final text =
+                    weeksAgo == 0 ? 'এখন' : '${Bn.d(weeksAgo)} স';
+                return Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    text,
+                    style: const TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 11,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        barGroups: [
+          for (var i = 0; i < buckets.length; i++)
+            BarChartGroupData(
+              x: i,
+              barRods: [
+                BarChartRodData(
+                  toY: buckets[i].toDouble(),
+                  color: AppColors.accentLight,
+                  width: 14,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Pie chart — transaction method split ───────────────────────────────────
+
+class _PaymentMethodPie extends StatelessWidget {
+  const _PaymentMethodPie({required this.txs});
+  final List<PaymentTransaction> txs;
+
+  @override
+  Widget build(BuildContext context) {
+    final byMethod = transactionsByMethod(txs);
+    final total = byMethod.values.fold<double>(0, (a, b) => a + b);
+
+    if (total == 0) {
+      return const Center(
+        child: Text(
+          'এখনো কোনো লেনদেন নেই',
+          style: TextStyle(color: AppColors.textMuted),
+        ),
+      );
+    }
+
+    Color colorFor(PaymentMethod m) => switch (m) {
+          PaymentMethod.bkash => AppColors.bkashPink,
+          PaymentMethod.nagad => AppColors.nagadOrange,
+          PaymentMethod.sslcommerz => AppColors.bankBlue,
+        };
+    String labelFor(PaymentMethod m) => switch (m) {
+          PaymentMethod.bkash => 'bKash',
+          PaymentMethod.nagad => 'Nagad',
+          PaymentMethod.sslcommerz => 'SSLCommerz',
+        };
+
+    final sections = <PieChartSectionData>[];
+    byMethod.forEach((method, amount) {
+      if (amount <= 0) return;
+      final pct = (amount / total) * 100;
+      sections.add(
+        PieChartSectionData(
+          value: amount,
+          color: colorFor(method),
+          radius: 60,
+          title: '${Bn.d(pct.round())}%',
+          titleStyle: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            fontSize: 12,
+          ),
+        ),
+      );
+    });
+
+    return Row(
+      children: [
+        Expanded(
+          child: PieChart(
+            PieChartData(
+              sections: sections,
+              sectionsSpace: 2,
+              centerSpaceRadius: 30,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (final entry in byMethod.entries)
+                if (entry.value > 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: colorFor(entry.key),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            labelFor(entry.key),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          Bn.taka(entry.value),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Line chart — daily transaction volume ──────────────────────────────────
+
+class _DailyVolumeChart extends StatelessWidget {
+  const _DailyVolumeChart({required this.txs});
+  final List<PaymentTransaction> txs;
+
+  @override
+  Widget build(BuildContext context) {
+    final series = dailyTotals(txs, days: 14);
+    final maxV = series.fold<double>(
+        0, (a, b) => b.total > a ? b.total : a);
+    final chartMax = maxV == 0 ? 1000.0 : maxV * 1.2;
+    final interval = chartMax / 3;
+
+    final spots = [
+      for (var i = 0; i < series.length; i++)
+        FlSpot(i.toDouble(), series[i].total),
+    ];
+
+    return LineChart(
+      LineChartData(
+        minX: 0,
+        maxX: (series.length - 1).toDouble(),
+        minY: 0,
+        maxY: chartMax,
+        gridData: FlGridData(
+          show: true,
+          drawVerticalLine: false,
+          horizontalInterval: interval,
+          getDrawingHorizontalLine: (_) =>
+              const FlLine(color: AppColors.border, strokeWidth: 1),
+        ),
+        borderData: FlBorderData(show: false),
+        titlesData: FlTitlesData(
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 44,
+              interval: interval,
+              getTitlesWidget: (v, _) => Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: Text(
+                  Bn.d(v.round()),
+                  style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 10,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 24,
+              interval: 2,
+              getTitlesWidget: (v, _) {
+                final idx = v.toInt();
+                if (idx < 0 || idx >= series.length) {
+                  return const SizedBox.shrink();
+                }
+                final d = series[idx].day;
+                return Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    Bn.d('${d.day}/${d.month}'),
+                    style: const TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 10,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        lineBarsData: [
+          LineChartBarData(
+            spots: spots,
+            isCurved: true,
+            color: AppColors.accent,
+            barWidth: 3,
+            dotData: const FlDotData(show: false),
+            belowBarData: BarAreaData(
+              show: true,
+              color: AppColors.accentBg,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Stat tiles + management links ──────────────────────────────────────────
 
 class _StatTile extends StatelessWidget {
   const _StatTile({

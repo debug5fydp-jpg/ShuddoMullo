@@ -40,6 +40,9 @@ dependencies:
   cloudinary_public: ^0.23.1
   url_launcher: ^6.3.1
 
+  # Charts (admin analytics)
+  fl_chart: ^0.70.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
