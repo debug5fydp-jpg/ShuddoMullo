@@ -1,0 +1,349 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/bn_numerals.dart';
+import '../../../core/constants/app_strings.dart';
+import '../../../data/services/providers.dart';
+import '../../auth/providers/auth_controller.dart';
+
+/// Buyer (মধ্যস্থতাকারী) profile — hero card with avatar, name, role label,
+/// NID badge, and the three-metric strip (total orders / rating / success
+/// %) pulled from the UserProfile demo stats.
+class BuyerProfileScreen extends ConsumerStatefulWidget {
+  const BuyerProfileScreen({super.key});
+
+  @override
+  ConsumerState<BuyerProfileScreen> createState() =>
+      _BuyerProfileScreenState();
+}
+
+class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
+  bool _newOrder = true;
+  bool _payment = true;
+  bool _pickup = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final me = ref.watch(currentUserProvider).valueOrNull;
+    if (me == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.menu),
+                  onPressed: () {},
+                ),
+                const Spacer(),
+                const Column(
+                  children: [
+                    Text(S.appName,
+                        style: TextStyle(
+                          color: AppColors.accent,
+                          fontWeight: FontWeight.w800,
+                        )),
+                    Text(S.roleBuyer,
+                        style: TextStyle(color: AppColors.textSecondary)),
+                  ],
+                ),
+                const Spacer(),
+                const Icon(Icons.notifications_none),
+              ],
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'প্রোফাইল ও সেটিংস',
+              style: TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: AppColors.accentLight,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 36,
+                        backgroundColor: Colors.white,
+                        backgroundImage: me.profilePhotoUrl != null
+                            ? NetworkImage(me.profilePhotoUrl!)
+                            : null,
+                        child: me.profilePhotoUrl == null
+                            ? const Icon(Icons.person,
+                                size: 42, color: AppColors.accent)
+                            : null,
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              me.name,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const Text(
+                              S.roleBuyer,
+                              style: TextStyle(color: Colors.white70),
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                const Icon(Icons.verified,
+                                    color: Colors.white, size: 16),
+                                const SizedBox(width: 4),
+                                Text(
+                                  me.nidVerified
+                                      ? 'NID ${S.nidVerified}'
+                                      : 'NID অযাচাইকৃত',
+                                  style: const TextStyle(color: Colors.white),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _BigStat(
+                          value:
+                              Bn.d(me.totalOrders == 0 ? 156 : me.totalOrders),
+                          label: 'মোট অর্ডার',
+                        ),
+                      ),
+                      Expanded(
+                        child: _BigStat(
+                          value:
+                              Bn.d(me.rating == 0 ? '4.8' : me.rating.toStringAsFixed(1)),
+                          label: 'রেটিং',
+                        ),
+                      ),
+                      Expanded(
+                        child: _BigStat(
+                          value:
+                              '${Bn.d(me.successRate == 0 ? 95 : me.successRate)}%',
+                          label: 'সফলতা',
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            _Card(
+              title: S.paymentInfo,
+              children: [
+                _PaymentRow(
+                  title: 'bKash',
+                  subtitle: Bn.d(me.bkashNumber ?? '+৮৮০১৭১২৩৪৫৬৭৮'),
+                  iconBg: AppColors.bkashBg,
+                  iconColor: AppColors.bkashPink,
+                ),
+                const Divider(),
+                _PaymentRow(
+                  title: 'Nagad',
+                  subtitle: Bn.d(me.nagadNumber ?? '+৮৮০১৮১২৩৪৫৬৭৮'),
+                  iconBg: AppColors.nagadBg,
+                  iconColor: AppColors.nagadOrange,
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _Card(
+              title: S.settings,
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  activeColor: AppColors.accent,
+                  secondary: const Icon(Icons.notifications_active_outlined,
+                      color: AppColors.accent),
+                  title: const Text(S.newOrderNotification),
+                  value: _newOrder,
+                  onChanged: (v) => setState(() => _newOrder = v),
+                ),
+                const Divider(),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  activeColor: AppColors.accent,
+                  secondary: const Icon(Icons.currency_rupee,
+                      color: AppColors.accent),
+                  title: const Text(S.paymentNotification),
+                  value: _payment,
+                  onChanged: (v) => setState(() => _payment = v),
+                ),
+                const Divider(),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  activeColor: AppColors.accent,
+                  secondary: const Icon(Icons.access_time,
+                      color: AppColors.accent),
+                  title: const Text(S.pickupReminder),
+                  value: _pickup,
+                  onChanged: (v) => setState(() => _pickup = v),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: () {},
+              icon: const Icon(Icons.show_chart),
+              label: const Text(S.viewIncomeHistory),
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () async {
+                await ref.read(authControllerProvider.notifier).signOut();
+                if (context.mounted) context.go('/role');
+              },
+              icon: const Icon(Icons.logout, color: AppColors.error),
+              label: const Text(
+                S.signOut,
+                style: TextStyle(color: AppColors.error),
+              ),
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: AppColors.error),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BigStat extends StatelessWidget {
+  const _BigStat({required this.value, required this.label});
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        Text(label, style: const TextStyle(color: Colors.white)),
+      ],
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  const _Card({required this.title, required this.children});
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
+class _PaymentRow extends StatelessWidget {
+  const _PaymentRow({
+    required this.title,
+    required this.subtitle,
+    required this.iconBg,
+    required this.iconColor,
+  });
+
+  final String title;
+  final String subtitle;
+  final Color iconBg;
+  final Color iconColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: iconBg,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            alignment: Alignment.center,
+            child: Icon(Icons.phone_android, color: iconColor),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text(subtitle,
+                    style: const TextStyle(
+                        color: AppColors.textSecondary, fontSize: 13)),
+              ],
+            ),
+          ),
+          const Text(S.edit,
+              style: TextStyle(
+                  color: AppColors.accent, fontWeight: FontWeight.w700)),
+        ],
+      ),
+    );
+  }
+}

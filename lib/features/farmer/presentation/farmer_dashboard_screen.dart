@@ -1,0 +1,382 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/bn_numerals.dart';
+import '../../../core/constants/app_strings.dart';
+import '../../../core/widgets/section_header.dart';
+import '../../../data/models/crop.dart';
+import '../../../data/services/providers.dart';
+import '../providers/farmer_providers.dart';
+import '../widgets/fair_price_banner.dart';
+import '../widgets/farmer_crop_card.dart';
+
+/// The farmer home tab — matches the "ShuddhoMullo কৃষক ড্যাশবোর্ড" mockup.
+/// Top banner shows today's fair-price range, two stat cards (estimated
+/// profit + waiting orders), then the farmer's active crop list.
+class FarmerDashboardScreen extends ConsumerWidget {
+  const FarmerDashboardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final me = ref.watch(currentUserProvider).valueOrNull;
+    final crops = ref.watch(farmerCropsProvider).valueOrNull ?? const [];
+    final pending = ref.watch(farmerPendingOrderCountProvider);
+    final estProfit = ref.watch(farmerEstimatedProfitProvider);
+
+    // Pick a "featured" crop for the banner — prefer one with a fair-price
+    // already computed; otherwise fall back to the most recent crop or
+    // a placeholder when the farmer hasn't added any yet.
+    final Crop? firstWithPrice = () {
+      for (final c in crops) {
+        if (c.fairPriceLow > 0) return c;
+      }
+      return null;
+    }();
+    final featured = firstWithPrice ??
+        (crops.isNotEmpty
+            ? crops.first
+            : Crop(
+                id: '',
+                farmerId: '',
+                cropName: 'বোরো ধান',
+                variety: 'ব্রি ধান-২৮',
+                landAcres: 0,
+                expectedYieldKg: 0,
+                quantityKg: 0,
+                location: '',
+                createdAt: DateTime.now(),
+                fairPriceLow: 27,
+                fairPriceHigh: 30,
+              ));
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: () async {
+            // Stream-based providers, so refresh is essentially a no-op —
+            // but RefreshIndicator makes the dashboard feel responsive.
+            await Future<void>.delayed(const Duration(milliseconds: 300));
+          },
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            children: [
+              _Header(
+                farmerName: me?.name ?? 'কৃষক',
+                village: me?.village ?? '',
+              ),
+              const SizedBox(height: 16),
+              FairPriceBanner(
+                cropName: featured.cropName,
+                variety: featured.variety,
+                fairPriceLow: featured.fairPriceLow > 0
+                    ? featured.fairPriceLow
+                    : 27,
+                fairPriceHigh: featured.fairPriceHigh > 0
+                    ? featured.fairPriceHigh
+                    : 30,
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: _MiniStat(
+                      icon: Icons.currency_rupee_rounded,
+                      iconColor: AppColors.accentLight,
+                      iconBg: AppColors.accentBg,
+                      value: Bn.d(estProfit.round().toString().replaceAllMapped(
+                          RegExp(r'(\d)(?=(\d{3})+$)'),
+                          (m) => '${m[1]},')),
+                      label: S.estimatedProfit,
+                      subLabel: 'টাকা',
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _MiniStat(
+                      icon: Icons.access_time,
+                      iconColor: AppColors.statOrange,
+                      iconBg: AppColors.statOrangeBg,
+                      value: Bn.d(pending),
+                      label: S.waitingOrders,
+                      subLabel: 'টি',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              SectionHeader(
+                title: S.myActiveCrops,
+                onViewAll: () => context.go('/farmer/crops'),
+              ),
+              const SizedBox(height: 12),
+              if (crops.isEmpty)
+                _EmptyCrops(onAdd: () => context.go('/farmer/add-crop'))
+              else
+                ...crops.take(3).map((c) => Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: FarmerCropCard(
+                        crop: c,
+                        onTap: () =>
+                            context.go('/farmer/price?cropId=${c.id}'),
+                        onAddCost: () =>
+                            context.go('/farmer/add-cost?cropId=${c.id}'),
+                        onSell: () => context.go(
+                            '/farmer/sell?cropId=${c.id}'),
+                      ),
+                    )),
+              const SizedBox(height: 8),
+              const _QuickActionsHeader(),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _QuickAction(
+                      icon: Icons.add_circle_outline,
+                      label: S.addCrop,
+                      onTap: () => context.go('/farmer/add-crop'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _QuickAction(
+                      icon: Icons.shopping_cart_outlined,
+                      label: S.newOffer,
+                      onTap: () => context.go('/farmer/orders'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.farmerName, required this.village});
+  final String farmerName;
+  final String village;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+      decoration: BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(Icons.eco, color: Colors.white),
+          ),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  S.appName,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  'কৃষক ড্যাশবোর্ড',
+                  style: TextStyle(color: Colors.white70),
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                farmerName,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              if (village.isNotEmpty)
+                Text(
+                  'গ্রাম: $village',
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MiniStat extends StatelessWidget {
+  const _MiniStat({
+    required this.icon,
+    required this.iconColor,
+    required this.iconBg,
+    required this.value,
+    required this.label,
+    this.subLabel,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final Color iconBg;
+  final String value;
+  final String label;
+  final String? subLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: iconBg,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, color: iconColor, size: 22),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          if (subLabel != null)
+            Text(
+              subLabel!,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickActionsHeader extends StatelessWidget {
+  const _QuickActionsHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Text(
+      'দ্রুত কাজ',
+      style: TextStyle(
+        fontSize: 20,
+        fontWeight: FontWeight.w800,
+        color: AppColors.textPrimary,
+      ),
+    );
+  }
+}
+
+class _QuickAction extends StatelessWidget {
+  const _QuickAction(
+      {required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: BoxDecoration(
+          color: AppColors.accentBg,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: AppColors.accent),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                color: AppColors.accent,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyCrops extends StatelessWidget {
+  const _EmptyCrops({required this.onAdd});
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          const Icon(Icons.grass, size: 48, color: AppColors.textMuted),
+          const SizedBox(height: 12),
+          const Text(
+            'এখনও কোনো ফসল যোগ করা হয়নি',
+            style: TextStyle(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 12),
+          ElevatedButton.icon(
+            onPressed: onAdd,
+            icon: const Icon(Icons.add),
+            label: const Text(S.addCrop),
+          ),
+        ],
+      ),
+    );
+  }
+}

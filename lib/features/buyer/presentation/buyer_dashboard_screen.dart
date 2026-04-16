@@ -1,0 +1,234 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/bn_numerals.dart';
+import '../../../core/constants/app_strings.dart';
+import '../../../core/widgets/section_header.dart';
+import '../../../data/services/providers.dart';
+import '../providers/buyer_providers.dart';
+import '../widgets/buyer_order_card.dart';
+
+/// Buyer (মধ্যস্থতাকারী) home tab — welcome hero + 2x2 stat tiles +
+/// active orders list. Directly mirrors the মধ্যস্থতাকারী dashboard mockup.
+class BuyerDashboardScreen extends ConsumerWidget {
+  const BuyerDashboardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final me = ref.watch(currentUserProvider).valueOrNull;
+    final orders = ref.watch(buyerOrdersProvider).valueOrNull ?? const [];
+    final stats = ref.watch(buyerDashboardStatsProvider);
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          children: [
+            Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.menu, color: AppColors.textPrimary),
+                  onPressed: () => Scaffold.of(context).openDrawer(),
+                ),
+                const Spacer(),
+                const Column(
+                  children: [
+                    Text(
+                      S.appName,
+                      style: TextStyle(
+                        color: AppColors.accent,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      S.roleBuyer,
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                Stack(
+                  alignment: Alignment.topRight,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.notifications_none,
+                          color: AppColors.textPrimary),
+                      onPressed: () {},
+                    ),
+                    Positioned(
+                      right: 10,
+                      top: 10,
+                      child: Container(
+                        width: 8,
+                        height: 8,
+                        decoration: const BoxDecoration(
+                          color: AppColors.error,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${S.welcome}, ${me?.name ?? ''}',
+              style: const TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const Text(
+              S.todaysTasks,
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: _StatTile(
+                    icon: Icons.assignment_outlined,
+                    iconColor: AppColors.statBlue,
+                    bg: AppColors.statBlueBg,
+                    value: Bn.d(stats.todayOrders),
+                    label: S.todaysOrders,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _StatTile(
+                    icon: Icons.local_shipping,
+                    iconColor: AppColors.statOrange,
+                    bg: AppColors.statOrangeBg,
+                    value: Bn.d(stats.inTransport),
+                    label: S.inTransport,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: _StatTile(
+                    icon: Icons.check_circle,
+                    iconColor: AppColors.statGreen,
+                    bg: AppColors.statGreenBg,
+                    value: Bn.d(stats.completed),
+                    label: S.completed,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _StatTile(
+                    icon: Icons.currency_rupee,
+                    iconColor: AppColors.statPurple,
+                    bg: AppColors.statPurpleBg,
+                    value: Bn.taka(stats.todayIncome),
+                    label: S.todaysIncome,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            SectionHeader(
+              title: S.activeOrders,
+              onViewAll: () => context.go('/buyer/orders'),
+            ),
+            const SizedBox(height: 12),
+            if (orders.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.inbox_outlined,
+                        color: AppColors.textMuted),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'এখনও কোনো সক্রিয় অর্ডার নেই — মার্কেটপ্লেস থেকে ফসল কিনুন।',
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              ...orders.take(3).map((o) => Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: BuyerOrderCard(order: o),
+                  )),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => context.go('/buyer/marketplace'),
+                icon: const Icon(Icons.storefront),
+                label: const Text('মার্কেটপ্লেস ব্রাউজ করুন'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({
+    required this.icon,
+    required this.iconColor,
+    required this.bg,
+    required this.value,
+    required this.label,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final Color bg;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: iconColor, size: 28),
+          const SizedBox(height: 22),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+              height: 1.0,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: const TextStyle(color: AppColors.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+}

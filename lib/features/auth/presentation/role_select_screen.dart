@@ -1,0 +1,185 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/constants/app_strings.dart';
+import '../../../data/models/user_profile.dart';
+
+/// First-run screen prompting the user to pick a role before creating an
+/// account. Three cards — Farmer / Buyer / Admin — each navigates to
+/// signup with the role pre-filled.
+class RoleSelectScreen extends StatelessWidget {
+  const RoleSelectScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: AppColors.accentBg,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.eco,
+                        color: AppColors.accentLight),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: const [
+                        Text(
+                          S.appName,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        Text(
+                          S.appTagline,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 36),
+              const Text(
+                'আপনি কোন ভূমিকায় ব্যবহার করবেন?',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'আপনার সঠিক ভূমিকা বাছাই করুন',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 32),
+              _RoleCard(
+                role: UserRole.farmer,
+                title: S.roleFarmer,
+                subtitle: 'ফসল যোগ করুন, খরচ হিসাব করুন ও ন্যায্য দামে বিক্রি করুন',
+                icon: Icons.grass,
+                color: AppColors.accentLight,
+                bg: AppColors.accentBg,
+              ),
+              const SizedBox(height: 16),
+              _RoleCard(
+                role: UserRole.buyer,
+                title: S.roleBuyer,
+                subtitle: 'কৃষকদের কাছ থেকে সরাসরি ফসল সংগ্রহ করুন',
+                icon: Icons.local_shipping,
+                color: AppColors.statOrange,
+                bg: AppColors.statOrangeBg,
+              ),
+              const SizedBox(height: 16),
+              _RoleCard(
+                role: UserRole.admin,
+                title: S.roleAdmin,
+                subtitle: 'ব্যবহারকারী ও লেনদেন পরিচালনা',
+                icon: Icons.admin_panel_settings,
+                color: AppColors.statBlue,
+                bg: AppColors.statBlueBg,
+              ),
+              const Spacer(),
+              TextButton(
+                onPressed: () => context.go('/login'),
+                child: const Text('ইতিমধ্যেই একাউন্ট আছে? লগইন করুন'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RoleCard extends StatelessWidget {
+  const _RoleCard({
+    required this.role,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.bg,
+  });
+
+  final UserRole role;
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+  final Color bg;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => context.go('/signup', extra: role),
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(icon, color: color, size: 28),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: AppColors.textMuted),
+          ],
+        ),
+      ),
+    );
+  }
+}

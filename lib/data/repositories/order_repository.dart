@@ -1,0 +1,104 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../models/order.dart';
+import '../models/notification_item.dart';
+import '../services/notification_service.dart';
+
+/// Orders / purchase requests. Writes go through here so we can fire the
+/// corresponding in-app notification in the same flow (buyer sends request
+/// → farmer gets "newOrder" notification; farmer accepts → buyer gets
+/// "orderAccepted"; etc.).
+class OrderRepository {
+  OrderRepository(this._firestore, this._notifications);
+
+  final FirebaseFirestore _firestore;
+  final NotificationService _notifications;
+
+  CollectionReference<Map<String, dynamic>> get _orders =>
+      _firestore.collection('orders');
+
+  Stream<List<PurchaseOrder>> watchForFarmer(String farmerId) {
+    return _orders
+        .where('farmerId', isEqualTo: farmerId)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snap) => snap.docs
+            .map((d) => PurchaseOrder.fromMap(d.id, d.data()))
+            .toList());
+  }
+
+  Stream<List<PurchaseOrder>> watchForBuyer(String buyerId) {
+    return _orders
+        .where('buyerId', isEqualTo: buyerId)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snap) => snap.docs
+            .map((d) => PurchaseOrder.fromMap(d.id, d.data()))
+            .toList());
+  }
+
+  Stream<List<PurchaseOrder>> watchAll() {
+    return _orders
+        .orderBy('createdAt', descending: true)
+        .limit(200)
+        .snapshots()
+        .map((snap) => snap.docs
+            .map((d) => PurchaseOrder.fromMap(d.id, d.data()))
+            .toList());
+  }
+
+  Future<PurchaseOrder> create(PurchaseOrder order) async {
+    final doc = await _orders.add(order.toMap());
+    // Ping the farmer about the new request.
+    await _notifications.push(
+      userId: order.farmerId,
+      title: 'নতুন অর্ডার অনুরোধ',
+      body:
+          '${order.buyerName} আপনার ${order.cropName} এর জন্য অর্ডার পাঠিয়েছেন।',
+      type: AppNotificationType.newOrder,
+    );
+    // Echo the order back with its newly-assigned Firestore id.
+    return PurchaseOrder.fromMap(doc.id, order.toMap());
+  }
+
+  Future<void> updateStatus(PurchaseOrder order, OrderStatus next) async {
+    await _orders.doc(order.id).set(
+      {'status': next.name},
+      SetOptions(merge: true),
+    );
+    final (title, body, type) = switch (next) {
+      OrderStatus.accepted => (
+          'অর্ডার গ্রহণ করা হয়েছে',
+          '${order.farmerName} আপনার অর্ডার গ্রহণ করেছেন।',
+          AppNotificationType.orderAccepted,
+        ),
+      OrderStatus.rejected => (
+          'অর্ডার প্রত্যাখ্যান',
+          '${order.farmerName} আপনার অর্ডার প্রত্যাখ্যান করেছেন।',
+          AppNotificationType.orderRejected,
+        ),
+      OrderStatus.completed => (
+          'অর্ডার সম্পন্ন',
+          'অর্ডার #${order.id.substring(0, 6)} সম্পন্ন হয়েছে।',
+          AppNotificationType.orderCompleted,
+        ),
+      _ => (null, null, null),
+    };
+    if (title != null && body != null && type != null) {
+      // Notify the opposite party.
+      final recipient =
+          next == OrderStatus.completed ? order.farmerId : order.buyerId;
+      await _notifications.push(
+        userId: recipient,
+        title: title,
+        body: body,
+        type: type,
+      );
+    }
+  }
+
+  Future<void> delete(String orderId) async {
+    await _orders.doc(orderId).delete();
+  }
+}
+

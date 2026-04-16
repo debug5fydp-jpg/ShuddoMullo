@@ -1,0 +1,235 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/bn_numerals.dart';
+import '../../../core/constants/app_strings.dart';
+import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/crop_icon.dart';
+import '../../../data/models/order.dart';
+import '../../../data/services/providers.dart';
+
+/// Buyer's view of a single crop + "send purchase request" action. The
+/// offered quantity/price are pre-populated from the listing so the buyer
+/// only needs to confirm. Submitting creates a pending order and fires the
+/// farmer-side notification via the order repository.
+class CropDetailScreen extends ConsumerStatefulWidget {
+  const CropDetailScreen({super.key, required this.cropId});
+  final String cropId;
+
+  @override
+  ConsumerState<CropDetailScreen> createState() => _CropDetailScreenState();
+}
+
+class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
+  final _qty = TextEditingController();
+  final _price = TextEditingController();
+  bool _sending = false;
+
+  @override
+  void dispose() {
+    _qty.dispose();
+    _price.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    setState(() => _sending = true);
+    try {
+      final me = ref.read(currentUserProvider).valueOrNull;
+      if (me == null) return;
+      final crop = await ref.read(cropRepositoryProvider).fetch(widget.cropId);
+      if (crop == null) return;
+
+      final farmer =
+          await ref.read(userRepositoryProvider).fetch(crop.farmerId);
+
+      final order = PurchaseOrder(
+        id: '',
+        buyerId: me.uid,
+        buyerName: me.name,
+        farmerId: crop.farmerId,
+        farmerName: farmer?.name ?? '',
+        cropId: crop.id,
+        cropName: crop.cropName,
+        quantityKg: double.tryParse(_qty.text.trim()) ?? crop.quantityKg,
+        offeredPricePerKg:
+            double.tryParse(_price.text.trim()) ?? crop.listedPricePerKg,
+        status: OrderStatus.pending,
+        createdAt: DateTime.now(),
+        farmerLocation: crop.location,
+        buyerLocation: me.village,
+      );
+      await ref.read(orderRepositoryProvider).create(order);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('অনুরোধ পাঠানো হয়েছে')),
+      );
+      context.go('/buyer/orders');
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cropAsync = ref.watch(cropRepositoryProvider).fetch(widget.cropId);
+    return FutureBuilder(
+      future: cropAsync,
+      builder: (context, snap) {
+        final crop = snap.data;
+        if (crop == null) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        // Seed defaults once.
+        if (_qty.text.isEmpty) {
+          _qty.text = crop.quantityKg.round().toString();
+        }
+        if (_price.text.isEmpty) {
+          _price.text = crop.listedPricePerKg.round().toString();
+        }
+
+        return AppScaffold(
+          title: crop.cropName,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.accentBg,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    CropIconChip(cropName: crop.cropName, size: 56),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(crop.cropName,
+                              style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                              )),
+                          Text(crop.variety,
+                              style: const TextStyle(
+                                  color: AppColors.textSecondary)),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              const Icon(Icons.location_on, size: 14),
+                              const SizedBox(width: 4),
+                              Text(crop.location),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: _Info(
+                      label: 'তালিকাভুক্ত পরিমাণ',
+                      value: Bn.kg(crop.quantityKg),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _Info(
+                      label: 'তালিকাভুক্ত দর',
+                      value: '৳${Bn.d(crop.listedPricePerKg.round())}/কেজি',
+                      accent: AppColors.accent,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const Text('অফার পাঠান',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  )),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _qty,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(
+                  labelText: S.quantity,
+                  suffixText: 'কেজি',
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _price,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(
+                  labelText: 'প্রস্তাবিত দর (প্রতি কেজি)',
+                  suffixText: 'টাকা',
+                ),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: _sending ? null : _send,
+                icon: _sending
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                            color: Colors.white, strokeWidth: 2),
+                      )
+                    : const Icon(Icons.send),
+                label: const Text('অফার পাঠান'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Info extends StatelessWidget {
+  const _Info({required this.label, required this.value, this.accent});
+  final String label;
+  final String value;
+  final Color? accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label,
+              style: const TextStyle(color: AppColors.textSecondary)),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: accent ?? AppColors.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

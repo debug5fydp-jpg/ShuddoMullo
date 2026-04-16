@@ -1,0 +1,143 @@
+rules_version = '2';
+
+// ──────────────────────────────────────────────────────────────────────────
+// ShuddhoMullo Firestore Security Rules
+//
+// Role model:
+//   • farmer — owns `crops`, `costs`, `priceCalculations` for their own uid.
+//     Can create/update their own orders (for their own crops).
+//   • buyer  — can browse marketplace crops, create purchase orders, and
+//     update orders they own.
+//   • admin  — full read access, can block users (set `users/{uid}.blocked`).
+//
+// All writes require authentication. Role is read from `/users/{uid}.role`.
+// ──────────────────────────────────────────────────────────────────────────
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helpers ────────────────────────────────────────────────────────
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function myUid() {
+      return request.auth.uid;
+    }
+
+    function myRole() {
+      return get(/databases/$(database)/documents/users/$(myUid())).data.role;
+    }
+
+    function isAdmin()  { return signedIn() && myRole() == 'admin'; }
+    function isFarmer() { return signedIn() && myRole() == 'farmer'; }
+    function isBuyer()  { return signedIn() && myRole() == 'buyer'; }
+
+    function notBlocked() {
+      return get(/databases/$(database)/documents/users/$(myUid())).data.blocked != true;
+    }
+
+    // ── /users/{uid} ───────────────────────────────────────────────────
+    // Signed-in users may read their own profile + any profile the admin
+    // needs. Writes are limited to the owner (except `blocked` which only
+    // admins can flip).
+    match /users/{uid} {
+      allow read: if signedIn() && (myUid() == uid || isAdmin() ||
+                                     // Buyers need to read farmer name/
+                                     // location when sending purchase
+                                     // requests.
+                                     resource.data.role == 'farmer');
+
+      allow create: if signedIn() && myUid() == uid;
+      allow update: if signedIn() && (
+        (myUid() == uid && !('blocked' in request.resource.data.diff(resource.data).affectedKeys())) ||
+        isAdmin()
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Role-specific mirror collections — read-only for the matching role.
+    match /farmers/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && myUid() == uid;
+    }
+    match /buyers/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && myUid() == uid;
+    }
+    match /admins/{uid} {
+      allow read: if isAdmin();
+      allow write: if false; // bootstrapped manually in the console
+    }
+
+    // ── /crops/{cropId} ────────────────────────────────────────────────
+    // Any signed-in user may read active marketplace listings. Only the
+    // owning farmer (plus admin) can write.
+    match /crops/{cropId} {
+      allow read:  if signedIn();
+      allow create: if isFarmer() && notBlocked() &&
+                       request.resource.data.farmerId == myUid();
+      allow update, delete: if (isFarmer() && resource.data.farmerId == myUid()) ||
+                               isAdmin();
+    }
+
+    // ── /costs + /priceCalculations ────────────────────────────────────
+    // Private to the farmer (and admin). Used to audit the fair-price
+    // algorithm — buyers don't need direct access.
+    match /costs/{costId} {
+      allow read:   if (isFarmer() && resource.data.farmerId == myUid()) || isAdmin();
+      allow create: if isFarmer() && request.resource.data.farmerId == myUid();
+      allow update, delete: if isAdmin();
+    }
+
+    match /priceCalculations/{pcId} {
+      allow read:   if (isFarmer() && resource.data.farmerId == myUid()) || isAdmin();
+      allow create: if isFarmer() && request.resource.data.farmerId == myUid();
+      allow update, delete: if isAdmin();
+    }
+
+    // ── /orders/{orderId} ──────────────────────────────────────────────
+    // Buyer creates; both buyer and farmer (plus admin) can read and
+    // update status on their own orders.
+    match /orders/{orderId} {
+      allow read: if signedIn() && (
+        resource.data.buyerId == myUid() ||
+        resource.data.farmerId == myUid() ||
+        isAdmin()
+      );
+      allow create: if isBuyer() && notBlocked() &&
+                       request.resource.data.buyerId == myUid();
+      allow update: if signedIn() && (
+        resource.data.buyerId == myUid() ||
+        resource.data.farmerId == myUid() ||
+        isAdmin()
+      );
+      allow delete: if isAdmin();
+    }
+
+    // ── /transactions/{txId} ───────────────────────────────────────────
+    // Written by FakePaymentService. Payer + payee + admin may read; no
+    // client-side updates (append-only).
+    match /transactions/{txId} {
+      allow read: if signedIn() && (
+        resource.data.payerId == myUid() ||
+        resource.data.payeeId == myUid() ||
+        isAdmin()
+      );
+      allow create: if signedIn() &&
+                       request.resource.data.payerId == myUid();
+      allow update, delete: if isAdmin();
+    }
+
+    // ── /notifications/{id} ────────────────────────────────────────────
+    // User-scoped. Recipients can mark as read; anyone signed-in may
+    // create (in a production build you'd restrict this to a Cloud
+    // Function).
+    match /notifications/{id} {
+      allow read:   if signedIn() && (resource.data.userId == myUid() || isAdmin());
+      allow create: if signedIn();
+      allow update: if signedIn() && resource.data.userId == myUid();
+      allow delete: if isAdmin();
+    }
+  }
+}
