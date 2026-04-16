@@ -119,6 +119,11 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                           ],
                         ),
                       ),
+                      IconButton(
+                        tooltip: S.edit,
+                        icon: const Icon(Icons.edit, color: Colors.white),
+                        onPressed: () => context.go('/edit-profile'),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -159,6 +164,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                   subtitle: Bn.d(me.bkashNumber ?? '+৮৮০১৭১২৩৪৫৬৭৮'),
                   iconBg: AppColors.bkashBg,
                   iconColor: AppColors.bkashPink,
+                  onEdit: () => context.go('/edit-profile'),
                 ),
                 const Divider(),
                 _PaymentRow(
@@ -166,6 +172,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                   subtitle: Bn.d(me.nagadNumber ?? '+৮৮০১৮১২৩৪৫৬৭৮'),
                   iconBg: AppColors.nagadBg,
                   iconColor: AppColors.nagadOrange,
+                  onEdit: () => context.go('/edit-profile'),
                 ),
               ],
             ),
@@ -298,12 +305,14 @@ class _PaymentRow extends StatelessWidget {
     required this.subtitle,
     required this.iconBg,
     required this.iconColor,
+    this.onEdit,
   });
 
   final String title;
   final String subtitle;
   final Color iconBg;
   final Color iconColor;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -334,9 +343,16 @@ class _PaymentRow extends StatelessWidget {
               ],
             ),
           ),
-          const Text(S.edit,
-              style: TextStyle(
-                  color: AppColors.accent, fontWeight: FontWeight.w700)),
+          InkWell(
+            onTap: onEdit,
+            borderRadius: BorderRadius.circular(8),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Text(S.edit,
+                  style: TextStyle(
+                      color: AppColors.accent, fontWeight: FontWeight.w700)),
+            ),
+          ),
         ],
       ),
     );

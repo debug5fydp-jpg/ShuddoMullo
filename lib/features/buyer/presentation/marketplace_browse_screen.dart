@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,6 +10,18 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/crop_icon.dart';
 import '../providers/buyer_providers.dart';
+
+/// Sort options for the marketplace browse screen.
+enum _SortOption { newest, priceAsc, priceDesc, quantityDesc }
+
+extension on _SortOption {
+  String get label => switch (this) {
+        _SortOption.newest => 'নতুন আগে',
+        _SortOption.priceAsc => 'দাম: কম থেকে বেশি',
+        _SortOption.priceDesc => 'দাম: বেশি থেকে কম',
+        _SortOption.quantityDesc => 'পরিমাণ: বেশি আগে',
+      };
+}
 
 /// Marketplace browse for buyers — search bar, crop list with seller
 /// location and listed price, tap to view detail / send purchase request.
@@ -23,23 +36,88 @@ class MarketplaceBrowseScreen extends ConsumerStatefulWidget {
 class _MarketplaceBrowseScreenState
     extends ConsumerState<MarketplaceBrowseScreen> {
   final _search = TextEditingController();
+  final _minPrice = TextEditingController();
+  final _maxPrice = TextEditingController();
+
+  _SortOption _sort = _SortOption.newest;
+  String? _cropFilter; // null = all
+  String? _locationFilter; // null = all
+  bool _priceExpanded = false;
 
   @override
   void dispose() {
     _search.dispose();
+    _minPrice.dispose();
+    _maxPrice.dispose();
     super.dispose();
+  }
+
+  void _resetFilters() {
+    setState(() {
+      _cropFilter = null;
+      _locationFilter = null;
+      _minPrice.clear();
+      _maxPrice.clear();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final crops = ref.watch(marketplaceProvider).valueOrNull ?? const [];
     final q = _search.text.trim().toLowerCase();
-    final filtered = crops.where((c) {
-      if (q.isEmpty) return true;
-      return c.cropName.toLowerCase().contains(q) ||
-          c.variety.toLowerCase().contains(q) ||
-          c.location.toLowerCase().contains(q);
+
+    // Distinct cropName / location values — derived from the full stream so
+    // the chip row stays stable even as text search narrows the list.
+    final cropNames = <String>{
+      for (final c in crops)
+        if (c.cropName.trim().isNotEmpty) c.cropName.trim(),
+    }.toList()
+      ..sort();
+    final locations = <String>{
+      for (final c in crops)
+        if (c.location.trim().isNotEmpty) c.location.trim(),
+    }.toList()
+      ..sort();
+
+    // Parse price-range inputs; empty = unbounded.
+    final minP = double.tryParse(_minPrice.text.trim());
+    final maxP = double.tryParse(_maxPrice.text.trim());
+
+    // Apply all filters + sort in memory.
+    var filtered = crops.where((c) {
+      if (q.isNotEmpty) {
+        final matchesQuery = c.cropName.toLowerCase().contains(q) ||
+            c.variety.toLowerCase().contains(q) ||
+            c.location.toLowerCase().contains(q);
+        if (!matchesQuery) return false;
+      }
+      if (_cropFilter != null && c.cropName.trim() != _cropFilter) {
+        return false;
+      }
+      if (_locationFilter != null && c.location.trim() != _locationFilter) {
+        return false;
+      }
+      if (minP != null && c.listedPricePerKg < minP) return false;
+      if (maxP != null && c.listedPricePerKg > maxP) return false;
+      return true;
     }).toList();
+
+    filtered.sort((a, b) {
+      switch (_sort) {
+        case _SortOption.newest:
+          return b.createdAt.compareTo(a.createdAt);
+        case _SortOption.priceAsc:
+          return a.listedPricePerKg.compareTo(b.listedPricePerKg);
+        case _SortOption.priceDesc:
+          return b.listedPricePerKg.compareTo(a.listedPricePerKg);
+        case _SortOption.quantityDesc:
+          return b.quantityKg.compareTo(a.quantityKg);
+      }
+    });
+
+    final activeCount = (_cropFilter != null ? 1 : 0) +
+        (_locationFilter != null ? 1 : 0) +
+        (minP != null || maxP != null ? 1 : 0);
 
     return AppScaffold(
       title: 'মার্কেটপ্লেস',
@@ -55,6 +133,193 @@ class _MarketplaceBrowseScreenState
             ),
           ),
           const SizedBox(height: 12),
+
+          // Sort + price-filter toggle row.
+          Row(
+            children: [
+              Expanded(
+                child: _SortDropdown(
+                  value: _sort,
+                  onChanged: (v) => setState(() => _sort = v),
+                ),
+              ),
+              const SizedBox(width: 8),
+              _IconToggleButton(
+                icon: Icons.price_change_outlined,
+                active: _priceExpanded ||
+                    (minP != null || maxP != null),
+                onTap: () =>
+                    setState(() => _priceExpanded = !_priceExpanded),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          // Crop-type chip row.
+          if (cropNames.isNotEmpty) ...[
+            const _ChipRowLabel(label: 'ফসল'),
+            const SizedBox(height: 6),
+            SizedBox(
+              height: 40,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  _FilterChip(
+                    label: S.all,
+                    selected: _cropFilter == null,
+                    onTap: () => setState(() => _cropFilter = null),
+                  ),
+                  for (final name in cropNames)
+                    _FilterChip(
+                      label: name,
+                      selected: _cropFilter == name,
+                      onTap: () => setState(
+                        () => _cropFilter =
+                            _cropFilter == name ? null : name,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+
+          // Location chip row.
+          if (locations.isNotEmpty) ...[
+            const _ChipRowLabel(label: 'এলাকা'),
+            const SizedBox(height: 6),
+            SizedBox(
+              height: 40,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  _FilterChip(
+                    label: S.all,
+                    selected: _locationFilter == null,
+                    onTap: () =>
+                        setState(() => _locationFilter = null),
+                  ),
+                  for (final loc in locations)
+                    _FilterChip(
+                      label: loc,
+                      selected: _locationFilter == loc,
+                      onTap: () => setState(
+                        () => _locationFilter =
+                            _locationFilter == loc ? null : loc,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+
+          // Collapsible price range.
+          if (_priceExpanded) ...[
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'দাম সীমা (৳/কেজি)',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _minPrice,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          onChanged: (_) => setState(() {}),
+                          decoration: const InputDecoration(
+                            hintText: 'সর্বনিম্ন',
+                            prefixText: '৳ ',
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: _maxPrice,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          onChanged: (_) => setState(() {}),
+                          decoration: const InputDecoration(
+                            hintText: 'সর্বোচ্চ',
+                            prefixText: '৳ ',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+
+          // Active-filter summary bar.
+          if (activeCount > 0) ...[
+            Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.accent.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.accent.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.filter_alt,
+                      size: 18, color: AppColors.accent),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '${Bn.d(activeCount)} ফিল্টার সক্রিয়',
+                      style: const TextStyle(
+                        color: AppColors.accent,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  InkWell(
+                    onTap: _resetFilters,
+                    borderRadius: BorderRadius.circular(8),
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      child: Text(
+                        'রিসেট',
+                        style: TextStyle(
+                          color: AppColors.accent,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+
           if (filtered.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 60),
@@ -81,6 +346,161 @@ class _MarketplaceBrowseScreenState
                   ),
                 )),
         ],
+      ),
+    );
+  }
+}
+
+class _SortDropdown extends StatelessWidget {
+  const _SortDropdown({required this.value, required this.onChanged});
+  final _SortOption value;
+  final ValueChanged<_SortOption> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<_SortOption>(
+      initialValue: value,
+      onSelected: onChanged,
+      itemBuilder: (_) => [
+        for (final opt in _SortOption.values)
+          PopupMenuItem(
+            value: opt,
+            child: Row(
+              children: [
+                Icon(
+                  opt == value
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_off,
+                  size: 18,
+                  color: opt == value
+                      ? AppColors.accent
+                      : AppColors.textSecondary,
+                ),
+                const SizedBox(width: 8),
+                Text(opt.label),
+              ],
+            ),
+          ),
+      ],
+      child: Container(
+        padding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.sort,
+                size: 18, color: AppColors.textSecondary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                value.label,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const Icon(Icons.keyboard_arrow_down,
+                size: 20, color: AppColors.textSecondary),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _IconToggleButton extends StatelessWidget {
+  const _IconToggleButton({
+    required this.icon,
+    required this.active,
+    required this.onTap,
+  });
+  final IconData icon;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          color: active ? AppColors.accent : AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: active ? AppColors.accent : AppColors.border,
+          ),
+        ),
+        child: Icon(
+          icon,
+          color: active ? Colors.white : AppColors.textPrimary,
+        ),
+      ),
+    );
+  }
+}
+
+class _ChipRowLabel extends StatelessWidget {
+  const _ChipRowLabel({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      label,
+      style: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        color: AppColors.textSecondary,
+      ),
+    );
+  }
+}
+
+/// Chip styled to match `_FilterChip` in `buyer_orders_screen.dart`.
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.accent : AppColors.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: selected ? AppColors.accent : AppColors.border,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: selected ? Colors.white : AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
       ),
     );
   }

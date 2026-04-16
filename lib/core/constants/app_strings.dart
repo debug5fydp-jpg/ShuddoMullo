@@ -156,6 +156,10 @@ class S {
   static const blockUser = 'ব্লক করুন';
   static const unblockUser = 'আনব্লক করুন';
 
+  // Notifications
+  static const notifications = 'বিজ্ঞপ্তি';
+  static const noNotifications = 'এখনো কোনো বিজ্ঞপ্তি নেই';
+
   // Errors / feedback
   static const somethingWrong = 'কিছু একটা ভুল হয়েছে';
   static const noData = 'কোনো তথ্য নেই';

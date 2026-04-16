@@ -121,8 +121,12 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
           const SizedBox(height: 16),
           _Card(
             title: S.farmInfo,
-            action: const Text(S.edit,
-                style: TextStyle(color: AppColors.accent)),
+            action: InkWell(
+              onTap: () => context.go('/edit-profile'),
+              child: const Text(S.edit,
+                  style: TextStyle(
+                      color: AppColors.accent, fontWeight: FontWeight.w700)),
+            ),
             children: [
               _Row(
                 label: S.totalLand,
@@ -159,8 +163,12 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
           const SizedBox(height: 16),
           _Card(
             title: S.paymentInfo,
-            action: const Text(S.edit,
-                style: TextStyle(color: AppColors.accent)),
+            action: InkWell(
+              onTap: () => context.go('/edit-profile'),
+              child: const Text(S.edit,
+                  style: TextStyle(
+                      color: AppColors.accent, fontWeight: FontWeight.w700)),
+            ),
             children: [
               _PaymentRow(
                 icon: Icons.phone_android,

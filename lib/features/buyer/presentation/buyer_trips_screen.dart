@@ -1,43 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
-import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../data/models/order.dart';
-import '../providers/buyer_providers.dart';
+import '../../../data/models/trip.dart';
+import '../providers/trip_providers.dart';
 
-/// Trips tab — groups buyer orders into trip cards by rough pickup window.
-/// The first card with status `transport` is highlighted as "চলমান";
-/// others show start time and a "start trip" CTA.
+/// Trips tab — lists every trip the signed-in buyer has planned, ordered
+/// by date (newest first). Tap a card to edit it; use the primary CTA to
+/// create a new one. Mirrors the "ট্রিপ #02 / শুরু: 2:00 PM" card layout
+/// from the middleman mockups.
 class BuyerTripsScreen extends ConsumerWidget {
   const BuyerTripsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final orders = ref.watch(buyerOrdersProvider).valueOrNull ?? const [];
-
-    // Group orders into trips by pickup hour. Cheap heuristic that makes the
-    // demo behave sensibly without requiring a real trip-planning backend.
-    final grouped = <String, List<PurchaseOrder>>{};
-    for (final o in orders) {
-      if (o.status == OrderStatus.completed) continue;
-      final k = o.pickupAt != null ? formatTime12(o.pickupAt!) : 'অনির্ধারিত';
-      (grouped[k] ??= []).add(o);
-    }
+    final tripsAsync = ref.watch(buyerTripsProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
+            // Header — keeps the same brand row the other buyer tabs use.
             Row(
               children: [
-                IconButton(
-                  icon: const Icon(Icons.menu),
-                  onPressed: () {},
+                Builder(
+                  builder: (ctx) => IconButton(
+                    icon: const Icon(Icons.menu),
+                    onPressed: () => Scaffold.of(ctx).openDrawer(),
+                  ),
                 ),
                 const Spacer(),
                 const Column(
@@ -69,229 +65,228 @@ class BuyerTripsScreen extends ConsumerWidget {
               style: TextStyle(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 16),
-            if (grouped.isEmpty)
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.border),
+            // Primary CTA — matches the floating "+" icon on the mockup
+            // but rendered inline so it stays visible even with no data.
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.accent,
+                  foregroundColor: AppColors.textOnPrimary,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                child: const Row(
+                onPressed: () => context.go('/buyer/trips/add'),
+                icon: const Icon(Icons.add),
+                label: const Text(
+                  'নতুন ট্রিপ তৈরি করুন',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            tripsAsync.when(
+              loading: () => const Padding(
+                padding: EdgeInsets.symmetric(vertical: 40),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+              error: (e, _) => _EmptyOrError(
+                icon: Icons.error_outline,
+                text: S.somethingWrong,
+              ),
+              data: (trips) {
+                if (trips.isEmpty) {
+                  return const _EmptyOrError(
+                    icon: Icons.local_shipping_outlined,
+                    text: 'এখনো কোনো ট্রিপ নেই — উপরের বাটন থেকে একটি তৈরি করুন।',
+                  );
+                }
+                return Column(
                   children: [
-                    Icon(Icons.local_shipping_outlined,
-                        color: AppColors.textMuted),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'আজকের জন্য কোনো ট্রিপ পরিকল্পিত নেই।',
-                        style: TextStyle(color: AppColors.textSecondary),
-                      ),
-                    ),
+                    for (var i = 0; i < trips.length; i++) ...[
+                      _TripCard(index: i + 1, trip: trips[i]),
+                      const SizedBox(height: 14),
+                    ],
                   ],
-                ),
-              )
-            else
-              ..._buildTripCards(grouped),
+                );
+              },
+            ),
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        backgroundColor: AppColors.accent,
-        child: const Icon(Icons.add, color: Colors.white),
-      ),
     );
   }
+}
 
-  List<Widget> _buildTripCards(Map<String, List<PurchaseOrder>> grouped) {
-    final keys = grouped.keys.toList();
-    final widgets = <Widget>[];
-    for (var i = 0; i < keys.length; i++) {
-      final list = grouped[keys[i]]!;
-      final running = list.any((o) => o.status == OrderStatus.transport);
-      widgets.add(_TripCard(
-        index: i + 1,
-        startLabel: keys[i],
-        orders: list,
-        running: running,
-      ));
-      widgets.add(const SizedBox(height: 14));
-    }
-    return widgets;
+class _EmptyOrError extends StatelessWidget {
+  const _EmptyOrError({required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: AppColors.textMuted),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
 class _TripCard extends StatelessWidget {
-  const _TripCard({
-    required this.index,
-    required this.startLabel,
-    required this.orders,
-    required this.running,
-  });
+  const _TripCard({required this.index, required this.trip});
 
   final int index;
-  final String startLabel;
-  final List<PurchaseOrder> orders;
-  final bool running;
+  final Trip trip;
+
+  (Color, Color, String) get _statusStyle => switch (trip.status) {
+        TripStatus.planned => (
+            AppColors.textMuted,
+            AppColors.background,
+            S.notStarted,
+          ),
+        TripStatus.inProgress => (
+            AppColors.statOrange,
+            AppColors.statOrangeBg,
+            S.running,
+          ),
+        TripStatus.completed => (
+            AppColors.statusCompleted,
+            AppColors.statusCompletedBg,
+            S.completed,
+          ),
+      };
 
   @override
   Widget build(BuildContext context) {
-    final totalKg = orders.fold<double>(0, (s, o) => s + o.quantityKg);
-    final origin = orders.first.farmerLocation.isNotEmpty
-        ? orders.first.farmerLocation
-        : 'কৃষক';
-    final dest = orders.first.buyerLocation.isNotEmpty
-        ? orders.first.buyerLocation
-        : 'বাজার';
+    final running = trip.status == TripStatus.inProgress;
+    final (statusColor, statusBg, statusLabel) = _statusStyle;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: running ? AppColors.statOrange : AppColors.border,
-          width: running ? 1.5 : 1,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: running
-                      ? AppColors.statOrangeBg
-                      : AppColors.statBlueBg,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  Icons.local_shipping,
-                  color: running ? AppColors.statOrange : AppColors.statBlue,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${S.trip} #${Bn.d(index.toString().padLeft(2, '0'))}',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    Text(
-                      'শুরু: $startLabel',
-                      style:
-                          const TextStyle(color: AppColors.textSecondary),
-                    ),
-                  ],
-                ),
-              ),
-              _Chip(
-                label: running ? S.running : S.notStarted,
-                color: running ? AppColors.statOrange : AppColors.textMuted,
-                bg: running
-                    ? AppColors.statOrangeBg
-                    : AppColors.background,
-              ),
-            ],
+    return InkWell(
+      onTap: () => context.go('/buyer/trips/edit/${trip.id}'),
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: running ? AppColors.statOrange : AppColors.border,
+            width: running ? 1.5 : 1,
           ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.background,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Column(
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    const Icon(Icons.location_on,
-                        size: 18, color: AppColors.accent),
-                    const SizedBox(width: 6),
-                    Text(origin,
-                        style:
-                            const TextStyle(fontWeight: FontWeight.w700)),
-                  ],
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Container(
-                    height: 16,
-                    width: 2,
-                    margin: const EdgeInsets.only(left: 8),
-                    color: AppColors.border,
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: running
+                        ? AppColors.statOrangeBg
+                        : AppColors.statBlueBg,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.local_shipping,
+                    color:
+                        running ? AppColors.statOrange : AppColors.statBlue,
                   ),
                 ),
-                Row(
-                  children: [
-                    const Icon(Icons.flag,
-                        size: 18, color: AppColors.error),
-                    const SizedBox(width: 6),
-                    Text(dest,
-                        style:
-                            const TextStyle(fontWeight: FontWeight.w700)),
-                  ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${S.trip} #${Bn.d(index.toString().padLeft(2, '0'))} · ${trip.title}',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        formatDateBn(trip.date),
+                        style: const TextStyle(
+                            color: AppColors.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+                _Chip(label: statusLabel, color: statusColor, bg: statusBg),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (trip.regions.isNotEmpty)
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final r in trip.regions)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: AppColors.accentBg,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.location_on,
+                              size: 14, color: AppColors.accent),
+                          const SizedBox(width: 4),
+                          Text(
+                            r,
+                            style: const TextStyle(
+                              color: AppColors.accent,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            if (trip.plannedCropNames.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Text(
+                trip.plannedCropNames.join(' · '),
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+            ],
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                const Icon(Icons.account_balance_wallet_outlined,
+                    size: 18, color: AppColors.statPurple),
+                const SizedBox(width: 6),
+                Text(
+                  'বাজেট: ${Bn.taka(trip.budget)}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _TripStat(
-                  label: S.tabOrders,
-                  value: Bn.d(orders.length),
-                  color: AppColors.statBlue,
-                  bg: AppColors.statBlueBg,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _TripStat(
-                  label: 'কেজি',
-                  value: Bn.d(totalKg.round()),
-                  color: AppColors.statPurple,
-                  bg: AppColors.statPurpleBg,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _TripStat(
-                  label: 'ভ্যান',
-                  value: 'ট্রাক',
-                  color: AppColors.accent,
-                  bg: AppColors.accentBg,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    running ? AppColors.statOrange : AppColors.accentLight,
-              ),
-              onPressed: () {},
-              icon: Icon(running
-                  ? Icons.my_location
-                  : Icons.play_arrow_rounded),
-              label: Text(running ? S.trackTrip : S.startTrip),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -314,48 +309,6 @@ class _Chip extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(color: color, fontWeight: FontWeight.w700),
-      ),
-    );
-  }
-}
-
-class _TripStat extends StatelessWidget {
-  const _TripStat({
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.bg,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-  final Color bg;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: TextStyle(
-              color: color,
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: TextStyle(color: color),
-          ),
-        ],
       ),
     );
   }
