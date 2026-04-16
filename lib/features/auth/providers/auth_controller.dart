@@ -74,6 +74,56 @@ class AuthController extends StateNotifier<AsyncValue<void>> {
 
   Future<void> sendPasswordReset(String email) =>
       _ref.read(authRepositoryProvider).sendPasswordReset(email);
+
+  /// Kicks off Google sign-in. Returns the existing profile if the user
+  /// has signed in with Google before (or signed up with email and has
+  /// the same email); returns null to signal the UI should show the
+  /// complete-profile flow.
+  Future<UserProfile?> signInWithGoogle() async {
+    state = const AsyncValue.loading();
+    try {
+      final profile =
+          await _ref.read(authRepositoryProvider).signInWithGoogle();
+      if (profile != null) {
+        await _ref
+            .read(notificationServiceProvider)
+            .subscribeForUser(profile.uid);
+      }
+      state = const AsyncValue.data(null);
+      return profile;
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+      rethrow;
+    }
+  }
+
+  Future<UserProfile> completeGoogleProfile({
+    required UserRole role,
+    required String name,
+    required String phone,
+    required String village,
+    required String union,
+  }) async {
+    state = const AsyncValue.loading();
+    try {
+      final profile =
+          await _ref.read(authRepositoryProvider).completeGoogleProfile(
+                role: role,
+                name: name,
+                phone: phone,
+                village: village,
+                union: union,
+              );
+      await _ref
+          .read(notificationServiceProvider)
+          .subscribeForUser(profile.uid);
+      state = const AsyncValue.data(null);
+      return profile;
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+      rethrow;
+    }
+  }
 }
 
 final authControllerProvider =

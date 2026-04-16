@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../data/models/user_profile.dart';
+import 'widgets/google_signin_button.dart';
 
 /// First-run screen prompting the user to pick a role before creating an
 /// account. Three cards — Farmer / Buyer / Admin — each navigates to
@@ -100,6 +101,26 @@ class RoleSelectScreen extends StatelessWidget {
                 bg: AppColors.statBlueBg,
               ),
               const Spacer(),
+              Row(
+                children: [
+                  const Expanded(child: Divider()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(
+                      'অথবা',
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const Expanded(child: Divider()),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const GoogleSignInButton(
+                  label: 'Continue with Google'),
+              const SizedBox(height: 8),
               TextButton(
                 onPressed: () => context.go('/login'),
                 child: const Text('ইতিমধ্যেই একাউন্ট আছে? লগইন করুন'),

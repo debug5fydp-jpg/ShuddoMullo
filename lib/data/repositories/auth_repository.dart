@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../models/user_profile.dart';
 
@@ -9,10 +10,20 @@ import '../models/user_profile.dart';
 /// directly — makes it easy to swap for a mock during widget tests and
 /// keeps signup/role-creation atomic (user + profile doc created together).
 class AuthRepository {
-  AuthRepository(this._auth, this._firestore);
+  AuthRepository(this._auth, this._firestore, {GoogleSignIn? google})
+      : _google = google ??
+            GoogleSignIn(
+              // Web-client id from google-services.json (client_type 3). Needed
+              // so the serverAuthCode / idToken is issued for the Firebase
+              // project rather than the Android app's client.
+              serverClientId:
+                  '984932756097-o9rs9v7rstujulmpmm7l6m77nukq4a6l.apps.googleusercontent.com',
+              scopes: const ['email', 'profile'],
+            );
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
+  final GoogleSignIn _google;
 
   Stream<User?> authStateChanges() => _auth.authStateChanges();
 
@@ -94,7 +105,83 @@ class AuthRepository {
   Future<void> sendPasswordReset(String email) =>
       _auth.sendPasswordResetEmail(email: email);
 
-  Future<void> signOut() => _auth.signOut();
+  Future<void> signOut() async {
+    // Also disconnect from Google — otherwise the next sign-in button tap
+    // auto-returns the cached account instead of letting the user switch.
+    try {
+      await _google.signOut();
+    } catch (_) {/* ignore — Google session may not exist */}
+    await _auth.signOut();
+  }
+
+  /// Runs the Google OAuth consent flow, exchanges the resulting id-token
+  /// for a Firebase credential, and signs the user in. Returns the
+  /// Firestore [UserProfile] if one already exists (returning user); null
+  /// if this is a brand-new Google account and the caller should send the
+  /// user through the complete-profile flow (role select + village / union
+  /// / phone).
+  Future<UserProfile?> signInWithGoogle() async {
+    final account = await _google.signIn();
+    if (account == null) {
+      // User cancelled the consent screen.
+      throw FirebaseAuthException(
+        code: 'cancelled',
+        message: 'Google লগইন বাতিল করা হয়েছে',
+      );
+    }
+
+    final auth = await account.authentication;
+    final credential = GoogleAuthProvider.credential(
+      idToken: auth.idToken,
+      accessToken: auth.accessToken,
+    );
+    final cred = await _auth.signInWithCredential(credential);
+    final uid = cred.user!.uid;
+
+    // Profile doc may not exist yet for first-time Google sign-ins — the
+    // caller is responsible for detecting this and routing to the
+    // complete-profile screen.
+    return fetchProfile(uid);
+  }
+
+  /// Finalises a profile for a Google-authenticated user once they've
+  /// picked a role and filled in their village / union / phone.
+  Future<UserProfile> completeGoogleProfile({
+    required UserRole role,
+    required String name,
+    required String phone,
+    required String village,
+    required String union,
+  }) async {
+    final user = _auth.currentUser!;
+    final profile = UserProfile(
+      uid: user.uid,
+      role: role,
+      name: name.trim().isNotEmpty ? name : (user.displayName ?? ''),
+      phone: phone,
+      email: user.email,
+      village: village,
+      union: union,
+      createdAt: DateTime.now(),
+      profilePhotoUrl: user.photoURL,
+      totalOrders: 0,
+      rating: role == UserRole.buyer ? 5.0 : 0,
+      successRate: role == UserRole.buyer ? 100 : 0,
+    );
+    await _firestore.collection('users').doc(user.uid).set(profile.toMap());
+
+    final roleCollection = switch (role) {
+      UserRole.farmer => 'farmers',
+      UserRole.buyer => 'buyers',
+      UserRole.admin => 'admins',
+    };
+    await _firestore
+        .collection(roleCollection)
+        .doc(user.uid)
+        .set({'uid': user.uid, 'createdAt': Timestamp.now()});
+
+    return profile;
+  }
 
   Future<void> updateProfile(UserProfile profile) async {
     await _firestore

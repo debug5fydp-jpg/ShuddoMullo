@@ -8,6 +8,7 @@ import '../../features/admin/presentation/admin_dashboard_screen.dart';
 import '../../features/admin/presentation/admin_listings_screen.dart';
 import '../../features/admin/presentation/admin_transactions_screen.dart';
 import '../../features/admin/presentation/admin_users_screen.dart';
+import '../../features/auth/presentation/complete_profile_screen.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/role_select_screen.dart';
@@ -58,9 +59,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return isAuthRoute && loc != '/splash' ? null : '/role';
       }
 
-      // Signed in — once the profile doc has loaded, redirect to the
-      // role-specific shell. If the profile hasn't synced yet show splash.
-      if (me == null) return '/splash';
+      // Signed in via Google but no Firestore profile yet — send the user
+      // to the complete-profile flow. currentUserProvider returns null in
+      // two scenarios: (a) profile doc is still loading, (b) it genuinely
+      // doesn't exist. We disambiguate by peeking at the async value: if
+      // it has settled with null, route to /complete-profile.
+      final profileAsync = ref.read(currentUserProvider);
+      if (me == null) {
+        if (profileAsync.hasValue && profileAsync.value == null) {
+          return loc == '/complete-profile' ? null : '/complete-profile';
+        }
+        return '/splash';
+      }
 
       if (isAuthRoute) {
         return switch (me.role) {
@@ -104,6 +114,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/forgot',
         builder: (_, __) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/complete-profile',
+        builder: (_, __) => const CompleteProfileScreen(),
       ),
 
       // ── Farmer shell ─────────────────────────────────────────────────
