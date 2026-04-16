@@ -21,15 +21,14 @@ class TransactionRepository {
             .toList());
   }
 
+  /// Returns transactions where the given [uid] appears as either payer or
+  /// payee. Firestore's query API can't express an OR across two different
+  /// fields with equality filters, so we reuse the broader [watchAll] stream
+  /// and filter in memory. This caps at the 200 most recent transactions,
+  /// which is plenty for the demo's income-history view.
   Stream<List<PaymentTransaction>> watchForUser(String uid) {
-    return _firestore
-        .collection('transactions')
-        .where('payeeId', isEqualTo: uid)
-        .orderBy('timestamp', descending: true)
-        .limit(50)
-        .snapshots()
-        .map((snap) => snap.docs
-            .map((d) => PaymentTransaction.fromMap(d.id, d.data()))
-            .toList());
+    return watchAll().map((all) => all
+        .where((t) => t.payerId == uid || t.payeeId == uid)
+        .toList());
   }
 }

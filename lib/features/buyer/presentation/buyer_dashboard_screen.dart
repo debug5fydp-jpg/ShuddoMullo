@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/widgets/notification_bell.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../data/services/providers.dart';
 import '../providers/buyer_providers.dart';
@@ -51,28 +52,7 @@ class BuyerDashboardScreen extends ConsumerWidget {
                   ],
                 ),
                 const Spacer(),
-                Stack(
-                  alignment: Alignment.topRight,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.notifications_none,
-                          color: AppColors.textPrimary),
-                      onPressed: () {},
-                    ),
-                    Positioned(
-                      right: 10,
-                      top: 10,
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: const BoxDecoration(
-                          color: AppColors.error,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                const NotificationBell(),
               ],
             ),
             const SizedBox(height: 8),

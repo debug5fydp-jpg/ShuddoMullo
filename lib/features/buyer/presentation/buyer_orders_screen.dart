@@ -7,6 +7,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/phone_launcher.dart';
 import '../../../core/widgets/crop_icon.dart';
+import '../../../core/widgets/notification_bell.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../data/models/order.dart';
 import '../../../data/services/providers.dart';
@@ -72,7 +73,7 @@ class _BuyerOrdersScreenState extends ConsumerState<BuyerOrdersScreen> {
                   ],
                 ),
                 const Spacer(),
-                const Icon(Icons.notifications_none),
+                const NotificationBell(),
               ],
             ),
             const SizedBox(height: 4),

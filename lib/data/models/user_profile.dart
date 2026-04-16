@@ -13,6 +13,11 @@ UserRole roleFromString(String? raw) => switch (raw) {
 
 String roleToString(UserRole role) => role.name;
 
+/// Where a user stands in the NID verification flow. `pending` means the
+/// user has uploaded an NID image but an admin hasn't flipped
+/// `nidVerified=true` yet.
+enum NidStatus { notSubmitted, pending, verified }
+
 /// Shared profile used by all three roles. Optional fields (nid, farmSize,
 /// rating etc.) live here so we can show one profile screen regardless of
 /// role — the screen reads the fields relevant to the role.
@@ -29,6 +34,7 @@ class UserProfile {
     this.profilePhotoUrl,
     this.nidNumber,
     this.nidVerified = false,
+    this.nidImageUrl,
     this.totalLandAcres,
     this.bkashNumber,
     this.nagadNumber,
@@ -51,6 +57,7 @@ class UserProfile {
   final String? profilePhotoUrl;
   final String? nidNumber;
   final bool nidVerified;
+  final String? nidImageUrl;
   final double? totalLandAcres;
   final String? bkashNumber;
   final String? nagadNumber;
@@ -64,6 +71,13 @@ class UserProfile {
   bool get isBuyer => role == UserRole.buyer;
   bool get isAdmin => role == UserRole.admin;
 
+  /// Derived NID state used by profile screens and the verification flow.
+  NidStatus get nidStatus {
+    if (nidVerified) return NidStatus.verified;
+    if (nidImageUrl != null) return NidStatus.pending;
+    return NidStatus.notSubmitted;
+  }
+
   UserProfile copyWith({
     String? name,
     String? phone,
@@ -72,6 +86,7 @@ class UserProfile {
     String? profilePhotoUrl,
     String? nidNumber,
     bool? nidVerified,
+    String? nidImageUrl,
     double? totalLandAcres,
     String? bkashNumber,
     String? nagadNumber,
@@ -93,6 +108,7 @@ class UserProfile {
       profilePhotoUrl: profilePhotoUrl ?? this.profilePhotoUrl,
       nidNumber: nidNumber ?? this.nidNumber,
       nidVerified: nidVerified ?? this.nidVerified,
+      nidImageUrl: nidImageUrl ?? this.nidImageUrl,
       totalLandAcres: totalLandAcres ?? this.totalLandAcres,
       bkashNumber: bkashNumber ?? this.bkashNumber,
       nagadNumber: nagadNumber ?? this.nagadNumber,
@@ -117,6 +133,7 @@ class UserProfile {
       profilePhotoUrl: m['profilePhotoUrl'] as String?,
       nidNumber: m['nidNumber'] as String?,
       nidVerified: m['nidVerified'] as bool? ?? false,
+      nidImageUrl: m['nidImageUrl'] as String?,
       totalLandAcres: (m['totalLandAcres'] as num?)?.toDouble(),
       bkashNumber: m['bkashNumber'] as String?,
       nagadNumber: m['nagadNumber'] as String?,
@@ -139,6 +156,7 @@ class UserProfile {
         if (profilePhotoUrl != null) 'profilePhotoUrl': profilePhotoUrl,
         if (nidNumber != null) 'nidNumber': nidNumber,
         'nidVerified': nidVerified,
+        if (nidImageUrl != null) 'nidImageUrl': nidImageUrl,
         if (totalLandAcres != null) 'totalLandAcres': totalLandAcres,
         if (bkashNumber != null) 'bkashNumber': bkashNumber,
         if (nagadNumber != null) 'nagadNumber': nagadNumber,

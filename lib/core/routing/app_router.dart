@@ -10,11 +10,13 @@ import '../../features/admin/presentation/admin_listing_detail_screen.dart';
 import '../../features/admin/presentation/admin_listings_screen.dart';
 import '../../features/admin/presentation/admin_transaction_detail_screen.dart';
 import '../../features/admin/presentation/admin_transactions_screen.dart';
+import '../../features/admin/presentation/admin_user_detail_screen.dart';
 import '../../features/admin/presentation/admin_users_screen.dart';
 import '../../features/auth/presentation/complete_profile_screen.dart';
 import '../../features/auth/presentation/edit_profile_screen.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/nid_verification_screen.dart';
 import '../../features/auth/presentation/role_select_screen.dart';
 import '../../features/auth/presentation/signup_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
@@ -30,6 +32,7 @@ import '../../features/buyer/presentation/marketplace_browse_screen.dart';
 import '../../features/buyer/providers/trip_providers.dart';
 import '../../features/farmer/presentation/add_cost_screen.dart';
 import '../../features/farmer/presentation/add_crop_screen.dart';
+import '../../features/farmer/presentation/edit_crop_screen.dart';
 import '../../features/farmer/presentation/farmer_crops_screen.dart';
 import '../../features/farmer/presentation/farmer_dashboard_screen.dart';
 import '../../features/farmer/presentation/farmer_orders_screen.dart';
@@ -38,6 +41,8 @@ import '../../features/farmer/presentation/farmer_profile_screen.dart';
 import '../../features/farmer/presentation/farmer_shell.dart';
 import '../../features/farmer/presentation/sell_crop_screen.dart';
 import '../../features/notifications/presentation/notification_inbox_screen.dart';
+import '../../features/orders/presentation/order_detail_screen.dart';
+import '../../features/shared/presentation/income_history_screen.dart';
 
 /// Central go_router setup. The redirect logic keeps unauth users on the
 /// auth routes and auth'd users on their role-specific shell.
@@ -88,10 +93,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       }
 
       // Routes every signed-in role can visit — profile edit, in-app
-      // notifications. Skip the role-prefix check for these so a buyer or
-      // admin can open `/edit-profile` without being bounced back to their
-      // shell.
-      const sharedAuthedRoutes = {'/edit-profile', '/notifications'};
+      // notifications, income history, NID verification. Skip the
+      // role-prefix check for these so a buyer or admin can open
+      // `/edit-profile` without being bounced back to their shell.
+      const sharedAuthedRoutes = {
+        '/edit-profile',
+        '/notifications',
+        '/income-history',
+        '/nid-verification',
+      };
       if (sharedAuthedRoutes.contains(loc)) return null;
 
       // Defensive — prevent a farmer from deep-linking into /admin etc.
@@ -143,6 +153,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/notifications',
         builder: (_, __) => const NotificationInboxScreen(),
       ),
+      GoRoute(
+        path: '/income-history',
+        builder: (_, __) => const IncomeHistoryScreen(),
+      ),
+      GoRoute(
+        path: '/nid-verification',
+        builder: (_, __) => const NidVerificationScreen(),
+      ),
 
       // ── Farmer shell ─────────────────────────────────────────────────
       ShellRoute(
@@ -193,6 +211,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           cropId: state.uri.queryParameters['cropId'] ?? '',
         ),
       ),
+      GoRoute(
+        path: '/farmer/crop/:cropId/edit',
+        builder: (_, state) => EditCropScreen(
+          cropId: state.pathParameters['cropId']!,
+        ),
+      ),
+      GoRoute(
+        path: '/farmer/order/:orderId',
+        builder: (_, state) => OrderDetailScreen(
+          orderId: state.pathParameters['orderId']!,
+        ),
+      ),
 
       // ── Buyer shell ──────────────────────────────────────────────────
       ShellRoute(
@@ -238,6 +268,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, __) => const AddTripScreen(),
       ),
       GoRoute(
+        path: '/buyer/order/:orderId',
+        builder: (_, state) => OrderDetailScreen(
+          orderId: state.pathParameters['orderId']!,
+        ),
+      ),
+      GoRoute(
         // Edit flow — wrap in a small consumer that fetches the trip so
         // the screen receives a full Trip, not just an id. Mirrors how
         // crop_detail_screen.dart does its one-shot fetch.
@@ -255,6 +291,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/admin/users',
         builder: (_, __) => const AdminUsersScreen(),
+      ),
+      GoRoute(
+        path: '/admin/users/:uid',
+        builder: (_, state) => AdminUserDetailScreen(
+          uid: state.pathParameters['uid']!,
+        ),
       ),
       GoRoute(
         path: '/admin/listings',

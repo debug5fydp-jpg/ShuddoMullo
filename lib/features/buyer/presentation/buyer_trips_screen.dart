@@ -6,6 +6,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/notification_bell.dart';
 import '../../../data/models/trip.dart';
 import '../providers/trip_providers.dart';
 
@@ -48,7 +49,7 @@ class BuyerTripsScreen extends ConsumerWidget {
                   ],
                 ),
                 const Spacer(),
-                const Icon(Icons.notifications_none),
+                const NotificationBell(),
               ],
             ),
             const SizedBox(height: 8),

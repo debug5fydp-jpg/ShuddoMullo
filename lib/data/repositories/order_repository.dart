@@ -47,6 +47,11 @@ class OrderRepository {
             .toList());
   }
 
+  Future<PurchaseOrder?> fetch(String orderId) async {
+    final doc = await _orders.doc(orderId).get();
+    return doc.exists ? PurchaseOrder.fromMap(doc.id, doc.data()!) : null;
+  }
+
   Future<PurchaseOrder> create(PurchaseOrder order) async {
     final doc = await _orders.add(order.toMap());
     // Ping the farmer about the new request.

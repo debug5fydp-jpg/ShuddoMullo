@@ -1,0 +1,359 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/constants/app_strings.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_scaffold.dart';
+import '../../../data/models/user_profile.dart';
+import '../../../data/services/cloudinary_service.dart';
+import '../../../data/services/providers.dart';
+
+/// Dedicated screen for NID card verification. Lets the user enter/adjust
+/// their NID number, upload a photo of the card, and submit for admin
+/// review. The submit flips `nidVerified` to false so we return to the
+/// pending state on re-submission.
+class NidVerificationScreen extends ConsumerStatefulWidget {
+  const NidVerificationScreen({super.key});
+
+  @override
+  ConsumerState<NidVerificationScreen> createState() =>
+      _NidVerificationScreenState();
+}
+
+class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
+  final _nid = TextEditingController();
+  String? _uploadedUrl;
+  bool _prefilled = false;
+  bool _uploading = false;
+  bool _saving = false;
+  bool _allowEdit = false;
+
+  @override
+  void dispose() {
+    _nid.dispose();
+    super.dispose();
+  }
+
+  void _prefill(UserProfile me) {
+    if (_prefilled) return;
+    _prefilled = true;
+    _nid.text = me.nidNumber ?? '';
+    _uploadedUrl = me.nidImageUrl;
+  }
+
+  Future<void> _pickImage(UserProfile me) async {
+    if (_uploading) return;
+    final file = await CloudinaryService.pickFromGallery();
+    if (file == null || !mounted) return;
+    setState(() => _uploading = true);
+    try {
+      final url = await ref
+          .read(cloudinaryServiceProvider)
+          .uploadAvatar(file, uid: me.uid);
+      if (!mounted) return;
+      setState(() => _uploadedUrl = url);
+    } on Object catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('আপলোড ব্যর্থ: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
+
+  Future<void> _submit(UserProfile me) async {
+    if (_uploadedUrl == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('অনুগ্রহ করে NID কার্ডের ছবি যোগ করুন')),
+      );
+      return;
+    }
+    if (_nid.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('NID নম্বর দিন')),
+      );
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      final updated = me.copyWith(
+        nidNumber: _nid.text.trim(),
+        nidImageUrl: _uploadedUrl,
+        nidVerified: false,
+      );
+      await ref.read(authRepositoryProvider).updateProfile(updated);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('NID যাচাইকরণের জন্য জমা দেওয়া হয়েছে'),
+        ),
+      );
+      if (context.canPop()) context.pop();
+    } on Object catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('ত্রুটি: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final async = ref.watch(currentUserProvider);
+    final me = async.valueOrNull;
+    if (me == null) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+    _prefill(me);
+
+    final status = me.nidStatus;
+    // When already verified, we keep the form read-only until the user
+    // explicitly taps "পরিবর্তন করুন" — this avoids accidentally flipping
+    // a verified account back to pending.
+    final readOnly = status == NidStatus.verified && !_allowEdit;
+
+    return AppScaffold(
+      title: 'NID যাচাইকরণ',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _StatusBanner(status: status),
+          const SizedBox(height: 20),
+          const Text(
+            'NID নম্বর',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _nid,
+            readOnly: readOnly,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: S.nidNumber,
+              prefixIcon: Icon(Icons.badge_outlined),
+            ),
+          ),
+          const SizedBox(height: 20),
+          const Text(
+            'NID কার্ডের ছবি',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          _ImagePickerCard(
+            url: _uploadedUrl,
+            uploading: _uploading,
+            disabled: readOnly,
+            onTap: () => _pickImage(me),
+          ),
+          const SizedBox(height: 24),
+          if (status == NidStatus.verified && !_allowEdit)
+            OutlinedButton.icon(
+              onPressed: () => setState(() => _allowEdit = true),
+              icon: const Icon(Icons.edit),
+              label: const Text('পরিবর্তন করুন'),
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+            )
+          else
+            ElevatedButton(
+              onPressed: _saving ? null : () => _submit(me),
+              child: _saving
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Text('জমা দিন'),
+            ),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: (_saving || _uploading)
+                ? null
+                : () {
+                    if (context.canPop()) context.pop();
+                  },
+            child: const Text(S.cancel),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Top banner mirroring the current NID status — colour + icon + copy
+/// change with the derived `NidStatus`.
+class _StatusBanner extends StatelessWidget {
+  const _StatusBanner({required this.status});
+  final NidStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg, icon, title, subtitle) = switch (status) {
+      NidStatus.verified => (
+          AppColors.accentBg,
+          AppColors.accent,
+          Icons.verified,
+          'যাচাইকৃত ✓',
+          'আপনার NID যাচাই করা হয়েছে।',
+        ),
+      NidStatus.pending => (
+          const Color(0xFFFFF4E0),
+          const Color(0xFFB8780C),
+          Icons.hourglass_top,
+          'পর্যালোচনাধীন',
+          'অ্যাডমিন পর্যালোচনার অপেক্ষায় রয়েছে।',
+        ),
+      NidStatus.notSubmitted => (
+          AppColors.surface,
+          AppColors.textSecondary,
+          Icons.info_outline,
+          'জমা দেওয়া হয়নি',
+          'NID কার্ডের ছবি ও নম্বর জমা দিন।',
+        ),
+    };
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: fg.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: fg),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: fg,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    color: fg.withValues(alpha: 0.85),
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Dotted-border card that either shows the uploaded NID image or the
+/// "NID কার্ডের ছবি যোগ করুন" placeholder.
+class _ImagePickerCard extends StatelessWidget {
+  const _ImagePickerCard({
+    required this.url,
+    required this.uploading,
+    required this.disabled,
+    required this.onTap,
+  });
+
+  final String? url;
+  final bool uploading;
+  final bool disabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: disabled ? null : onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        height: 200,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: AppColors.border,
+            width: 1.5,
+          ),
+          image: url != null
+              ? DecorationImage(
+                  image: NetworkImage(url!),
+                  fit: BoxFit.cover,
+                )
+              : null,
+        ),
+        alignment: Alignment.center,
+        child: uploading
+            ? const CircularProgressIndicator()
+            : url == null
+                ? Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: const [
+                      Icon(Icons.add_a_photo_outlined,
+                          size: 40, color: AppColors.accent),
+                      SizedBox(height: 8),
+                      Text(
+                        'NID কার্ডের ছবি যোগ করুন',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  )
+                : disabled
+                    ? const SizedBox.shrink()
+                    : Align(
+                        alignment: Alignment.bottomRight,
+                        child: Container(
+                          margin: const EdgeInsets.all(10),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.black54,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.camera_alt,
+                                  color: Colors.white, size: 14),
+                              SizedBox(width: 4),
+                              Text(
+                                'পরিবর্তন',
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+      ),
+    );
+  }
+}

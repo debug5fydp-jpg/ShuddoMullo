@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/crop_icon.dart';
+import '../../../core/widgets/notification_bell.dart';
 import '../providers/buyer_providers.dart';
 
 /// "বাজার দর" tab — aggregates marketplace crops into per-crop market
@@ -47,7 +48,7 @@ class BuyerMarketScreen extends ConsumerWidget {
                   ],
                 ),
                 const Spacer(),
-                const Icon(Icons.notifications_none),
+                const NotificationBell(),
               ],
             ),
             const SizedBox(height: 8),

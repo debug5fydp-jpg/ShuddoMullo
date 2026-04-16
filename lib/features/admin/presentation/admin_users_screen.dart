@@ -1,5 +1,7 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
@@ -7,8 +9,10 @@ import '../../../core/widgets/app_scaffold.dart';
 import '../../../data/models/user_profile.dart';
 import '../../../data/services/providers.dart';
 
-/// Admin — list all users, toggle block status. Clicking the button calls
-/// `AuthRepository.setBlocked` which writes to `/users/{uid}.blocked`.
+/// Admin — list all users. Tapping a row drills into
+/// `/admin/users/:uid` where the block / unblock action now lives
+/// (confirmed via AlertDialog). The inline block button was removed so the
+/// list stays scannable — the "ব্লকড" badge still flags blocked users.
 class AdminUsersScreen extends ConsumerWidget {
   const AdminUsersScreen({super.key});
 
@@ -40,78 +44,96 @@ final _users = StreamProvider.autoDispose(
   (ref) => ref.watch(userRepositoryProvider).watchAll(),
 );
 
-class _UserTile extends ConsumerWidget {
+class _UserTile extends StatelessWidget {
   const _UserTile({required this.user});
   final UserProfile user;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final roleLabel = switch (user.role) {
       UserRole.farmer => S.roleFarmer,
       UserRole.buyer => S.roleBuyer,
       UserRole.admin => S.roleAdmin,
     };
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
+    final photo = user.profilePhotoUrl;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: AppColors.accentBg,
-            child: const Icon(Icons.person, color: AppColors.accent),
+        onTap: () => context.go('/admin/users/${user.uid}'),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.border),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(user.name,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: 15)),
-                Text(
-                  '$roleLabel  •  ${user.phone}',
-                  style: const TextStyle(
-                      color: AppColors.textSecondary, fontSize: 13),
+          child: Row(
+            children: [
+              ClipOval(
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: (photo != null && photo.isNotEmpty)
+                      ? CachedNetworkImage(
+                          imageUrl: photo,
+                          fit: BoxFit.cover,
+                          placeholder: (_, __) =>
+                              Container(color: AppColors.accentBg),
+                          errorWidget: (_, __, ___) => Container(
+                            color: AppColors.accentBg,
+                            alignment: Alignment.center,
+                            child: const Icon(Icons.person,
+                                color: AppColors.accent),
+                          ),
+                        )
+                      : Container(
+                          color: AppColors.accentBg,
+                          alignment: Alignment.center,
+                          child: const Icon(Icons.person,
+                              color: AppColors.accent),
+                        ),
                 ),
-                if (user.blocked)
-                  Container(
-                    margin: const EdgeInsets.only(top: 4),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AppColors.statusRejectedBg,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Text(
-                      'ব্লকড',
-                      style: TextStyle(
-                        color: AppColors.error,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          TextButton(
-            onPressed: () => ref
-                .read(authRepositoryProvider)
-                .setBlocked(user.uid, !user.blocked),
-            child: Text(
-              user.blocked ? S.unblockUser : S.blockUser,
-              style: TextStyle(
-                color: user.blocked ? AppColors.accent : AppColors.error,
-                fontWeight: FontWeight.w700,
               ),
-            ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(user.name,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 15)),
+                    Text(
+                      '$roleLabel  •  ${user.phone}',
+                      style: const TextStyle(
+                          color: AppColors.textSecondary, fontSize: 13),
+                    ),
+                    if (user.blocked)
+                      Container(
+                        margin: const EdgeInsets.only(top: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppColors.statusRejectedBg,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Text(
+                          'ব্লকড',
+                          style: TextStyle(
+                            color: AppColors.error,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right,
+                  color: AppColors.textSecondary),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

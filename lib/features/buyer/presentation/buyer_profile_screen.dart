@@ -6,7 +6,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/editable_avatar.dart';
+import '../../../core/widgets/notification_bell.dart';
 import '../../../data/services/providers.dart';
+import '../../../data/services/settings_service.dart';
 import '../../auth/providers/auth_controller.dart';
 
 /// Buyer (মধ্যস্থতাকারী) profile — hero card with avatar, name, role label,
@@ -24,6 +26,28 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
   bool _newOrder = true;
   bool _payment = true;
   bool _pickup = true;
+
+  @override
+  void initState() {
+    super.initState();
+    // Hydrate toggles from SharedPreferences once it's ready. The
+    // FutureProvider caches the SettingsService after the first resolve,
+    // so later `ref.read`s from the onChanged callbacks are near-instant.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final service = await ref.read(settingsServiceProvider.future);
+      if (!mounted) return;
+      setState(() {
+        _newOrder = service.getBool(kNewOrder, defaultValue: true);
+        _payment = service.getBool(kPaymentAlert, defaultValue: true);
+        _pickup = service.getBool(kPickupReminder, defaultValue: true);
+      });
+    });
+  }
+
+  Future<void> _persistBool(String key, bool value) async {
+    final service = await ref.read(settingsServiceProvider.future);
+    await service.setBool(key, value);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +81,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                   ],
                 ),
                 const Spacer(),
-                const Icon(Icons.notifications_none),
+                const NotificationBell(),
               ],
             ),
             const SizedBox(height: 8),
@@ -103,18 +127,11 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                               style: TextStyle(color: Colors.white70),
                             ),
                             const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                const Icon(Icons.verified,
-                                    color: Colors.white, size: 16),
-                                const SizedBox(width: 4),
-                                Text(
-                                  me.nidVerified
-                                      ? 'NID ${S.nidVerified}'
-                                      : 'NID অযাচাইকৃত',
-                                  style: const TextStyle(color: Colors.white),
-                                ),
-                              ],
+                            _BuyerNidBadge(
+                              verified: me.nidVerified,
+                              onTap: me.nidVerified
+                                  ? null
+                                  : () => context.go('/nid-verification'),
                             ),
                           ],
                         ),
@@ -187,7 +204,10 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                       color: AppColors.accent),
                   title: const Text(S.newOrderNotification),
                   value: _newOrder,
-                  onChanged: (v) => setState(() => _newOrder = v),
+                  onChanged: (v) {
+                    setState(() => _newOrder = v);
+                    _persistBool(kNewOrder, v);
+                  },
                 ),
                 const Divider(),
                 SwitchListTile(
@@ -197,7 +217,10 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                       color: AppColors.accent),
                   title: const Text(S.paymentNotification),
                   value: _payment,
-                  onChanged: (v) => setState(() => _payment = v),
+                  onChanged: (v) {
+                    setState(() => _payment = v);
+                    _persistBool(kPaymentAlert, v);
+                  },
                 ),
                 const Divider(),
                 SwitchListTile(
@@ -207,13 +230,16 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                       color: AppColors.accent),
                   title: const Text(S.pickupReminder),
                   value: _pickup,
-                  onChanged: (v) => setState(() => _pickup = v),
+                  onChanged: (v) {
+                    setState(() => _pickup = v);
+                    _persistBool(kPickupReminder, v);
+                  },
                 ),
               ],
             ),
             const SizedBox(height: 16),
             OutlinedButton.icon(
-              onPressed: () {},
+              onPressed: () => context.go('/income-history'),
               icon: const Icon(Icons.show_chart),
               label: const Text(S.viewIncomeHistory),
               style: OutlinedButton.styleFrom(
@@ -354,6 +380,41 @@ class _PaymentRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Small pill shown on the buyer hero card reflecting NID state. When not
+/// verified, becomes a tap target that deep-links to the verification
+/// screen; when verified, renders as a plain badge.
+class _BuyerNidBadge extends StatelessWidget {
+  const _BuyerNidBadge({required this.verified, this.onTap});
+  final bool verified;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = verified ? 'NID ${S.nidVerified}' : 'NID অযাচাইকৃত';
+    final badge = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.verified, color: Colors.white, size: 16),
+        const SizedBox(width: 4),
+        Text(label, style: const TextStyle(color: Colors.white)),
+        if (!verified) ...[
+          const SizedBox(width: 4),
+          const Icon(Icons.chevron_right, color: Colors.white, size: 16),
+        ],
+      ],
+    );
+    if (onTap == null) return badge;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        child: badge,
       ),
     );
   }

@@ -8,6 +8,9 @@ import '../../../core/widgets/app_scaffold.dart';
 import '../providers/farmer_providers.dart';
 import '../widgets/farmer_crop_card.dart';
 
+// Full crop list: unlike the farmer dashboard, tapping a card here routes
+// into the edit flow. The trailing pencil icon hints at that affordance.
+
 /// Full crop list for the farmer (reached via the "সব দেখুন" link from the
 /// dashboard). Same card UI as the dashboard, unbounded.
 class FarmerCropsScreen extends ConsumerWidget {
@@ -42,14 +45,32 @@ class FarmerCropsScreen extends ConsumerWidget {
           else
             ...crops.map((c) => Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: FarmerCropCard(
-                    crop: c,
-                    onTap: () =>
-                        context.go('/farmer/price?cropId=${c.id}'),
-                    onAddCost: () =>
-                        context.go('/farmer/add-cost?cropId=${c.id}'),
-                    onSell: () =>
-                        context.go('/farmer/sell?cropId=${c.id}'),
+                  child: Stack(
+                    children: [
+                      FarmerCropCard(
+                        crop: c,
+                        onTap: () =>
+                            context.go('/farmer/crop/${c.id}/edit'),
+                        onAddCost: () =>
+                            context.go('/farmer/add-cost?cropId=${c.id}'),
+                        onSell: () =>
+                            context.go('/farmer/sell?cropId=${c.id}'),
+                      ),
+                      // Small pencil overlay to signal the tile is
+                      // tappable-to-edit. Ignores pointer events so the
+                      // underlying card InkWell still receives taps.
+                      const Positioned(
+                        top: 10,
+                        right: 10,
+                        child: IgnorePointer(
+                          child: Icon(
+                            Icons.edit_outlined,
+                            size: 18,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 )),
         ],

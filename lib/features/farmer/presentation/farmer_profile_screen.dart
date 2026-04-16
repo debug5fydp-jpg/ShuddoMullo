@@ -7,7 +7,9 @@ import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/editable_avatar.dart';
+import '../../../data/models/user_profile.dart';
 import '../../../data/services/providers.dart';
+import '../../../data/services/settings_service.dart';
 import '../../auth/providers/auth_controller.dart';
 
 /// Farmer profile — big dark-green header card with avatar, village/union
@@ -23,6 +25,28 @@ class FarmerProfileScreen extends ConsumerStatefulWidget {
 class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
   bool _dailyAlert = true;
   bool _offerAlert = true;
+
+  @override
+  void initState() {
+    super.initState();
+    // Hydrate toggles from SharedPreferences once it's ready. We read
+    // lazily via `ref.read` so this doesn't re-fire on every rebuild; the
+    // FutureProvider caches the service instance for the lifetime of the
+    // app, so subsequent reads after the first resolve are synchronous.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final service = await ref.read(settingsServiceProvider.future);
+      if (!mounted) return;
+      setState(() {
+        _dailyAlert = service.getBool(kDailyAlert, defaultValue: true);
+        _offerAlert = service.getBool(kOfferAlert, defaultValue: true);
+      });
+    });
+  }
+
+  Future<void> _persistBool(String key, bool value) async {
+    final service = await ref.read(settingsServiceProvider.future);
+    await service.setBool(key, value);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -141,20 +165,9 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
               Row(
                 children: [
                   const Expanded(child: Text('NID যাচাই')),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: AppColors.accentBg,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Text(
-                      '${S.nidVerified} ✓',
-                      style: TextStyle(
-                        color: AppColors.accent,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                  _NidStatusChip(
+                    status: me.nidStatus,
+                    onTap: () => context.go('/nid-verification'),
                   ),
                 ],
               ),
@@ -210,7 +223,10 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
                     color: AppColors.accent),
                 title: const Text(S.dailyPriceAlert),
                 value: _dailyAlert,
-                onChanged: (v) => setState(() => _dailyAlert = v),
+                onChanged: (v) {
+                  setState(() => _dailyAlert = v);
+                  _persistBool(kDailyAlert, v);
+                },
               ),
               const Divider(),
               SwitchListTile(
@@ -220,13 +236,16 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
                     color: AppColors.accent),
                 title: const Text(S.newOfferAlert),
                 value: _offerAlert,
-                onChanged: (v) => setState(() => _offerAlert = v),
+                onChanged: (v) {
+                  setState(() => _offerAlert = v);
+                  _persistBool(kOfferAlert, v);
+                },
               ),
             ],
           ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
-            onPressed: () {},
+            onPressed: () => context.go('/income-history'),
             icon: const Icon(Icons.show_chart),
             label: const Text(S.viewIncomeHistory),
             style: OutlinedButton.styleFrom(
@@ -409,6 +428,62 @@ class _PaymentRow extends StatelessWidget {
           else
             const SizedBox.shrink(),
         ],
+      ),
+    );
+  }
+}
+
+/// Right-aligned chip in the Farm Info card's NID row. Displays the
+/// verified ✓ badge when verified, or a clickable
+/// "যাচাইকরণ শুরু করুন" / "পর্যালোচনাধীন" button that deep-links into the
+/// upload flow.
+class _NidStatusChip extends StatelessWidget {
+  const _NidStatusChip({required this.status, required this.onTap});
+  final NidStatus status;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    if (status == NidStatus.verified) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: AppColors.accentBg,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const Text(
+          '${S.nidVerified} ✓',
+          style: TextStyle(
+            color: AppColors.accent,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      );
+    }
+    final isPending = status == NidStatus.pending;
+    final bg = isPending ? const Color(0xFFFFF4E0) : AppColors.accentBg;
+    final fg = isPending ? const Color(0xFFB8780C) : AppColors.accent;
+    final label = isPending ? 'পর্যালোচনাধীন' : 'যাচাইকরণ শুরু করুন';
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: TextStyle(color: fg, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(width: 4),
+            Icon(Icons.chevron_right, size: 16, color: fg),
+          ],
+        ),
       ),
     );
   }
