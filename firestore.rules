@@ -51,7 +51,14 @@ service cloud.firestore {
       allow create: if signedIn() && myUid() == uid;
       allow update: if signedIn() && (
         (myUid() == uid && !('blocked' in request.resource.data.diff(resource.data).affectedKeys())) ||
-        isAdmin()
+        isAdmin() ||
+        // Rating submission — a signed-in user may merge `rating` +
+        // `ratingCount` on someone else's doc when rating them. Guarded
+        // to exactly those two keys so no other profile fields can be
+        // overwritten cross-user.
+        (myUid() != uid &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['rating', 'ratingCount']))
       );
       allow delete: if isAdmin();
     }
@@ -143,6 +150,18 @@ service cloud.firestore {
       );
       allow create: if signedIn() &&
                        request.resource.data.payerId == myUid();
+      allow update, delete: if isAdmin();
+    }
+
+    // ── /ratings/{ratingId} ────────────────────────────────────────────
+    // Post-order ratings. One rater per order per ratee. Reads open to any
+    // signed-in user so profile pages can show aggregate stars; create is
+    // locked to the authenticated rater, and they can't rate themselves.
+    match /ratings/{ratingId} {
+      allow read: if signedIn();
+      allow create: if signedIn() &&
+                       request.resource.data.raterId == myUid() &&
+                       request.resource.data.raterId != request.resource.data.rateeId;
       allow update, delete: if isAdmin();
     }
 

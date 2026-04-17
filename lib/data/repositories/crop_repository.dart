@@ -165,4 +165,17 @@ class CropRepository {
             .map((d) => CostRecord.fromMap(d.id, d.data()))
             .toList());
   }
+
+  /// Fair-price snapshots for a single crop ordered oldest → newest. The
+  /// crop-history chart plots these chronologically so ascending order is
+  /// the natural fit (index 0 is the earliest calculation).
+  Stream<List<PriceCalculation>> watchPriceCalculations(String cropId) {
+    return _priceCalcs
+        .where('cropId', isEqualTo: cropId)
+        .orderBy('createdAt')
+        .snapshots()
+        .map((snap) => snap.docs
+            .map((d) => PriceCalculation.fromMap(d.id, d.data()))
+            .toList());
+  }
 }

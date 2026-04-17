@@ -9,6 +9,7 @@ import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/editable_avatar.dart';
 import '../../../data/models/user_profile.dart';
 import '../../../data/services/providers.dart';
+import '../providers/auth_controller.dart';
 
 /// Shared edit-profile screen used by both farmers and buyers. Prefills the
 /// form from `currentUserProvider`, then writes the updated profile via
@@ -38,6 +39,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   String? _uploadedPhotoUrl;
   bool _prefilled = false;
   bool _saving = false;
+  bool _sendingVerification = false;
+  bool _checkingVerification = false;
+  // Cached so we can flip the banner to "verified" without waiting for a
+  // full Firebase rebuild after the user taps "check".
+  bool? _emailVerifiedOverride;
 
   @override
   void dispose() {
@@ -163,7 +169,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
+            _buildEmailVerificationBanner(),
+            const SizedBox(height: 4),
             _section('ব্যক্তিগত তথ্য'),
             _field(_name, 'নাম', Icons.person_outline, V.required),
             _field(_phone, 'ফোন নম্বর', Icons.phone, V.phone,
@@ -217,10 +225,174 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     },
               child: const Text(S.cancel),
             ),
+            if (_hasPasswordProvider()) ...[
+              const SizedBox(height: 18),
+              OutlinedButton.icon(
+                onPressed: _saving
+                    ? null
+                    : () => context.push('/change-password'),
+                icon: const Icon(Icons.lock_reset),
+                label: const Text('পাসওয়ার্ড পরিবর্তন'),
+              ),
+            ],
           ],
         ),
       ),
     );
+  }
+
+  /// Only email/password users can change their password — Google users
+  /// authenticate via Google and don't have a Firebase-managed password.
+  bool _hasPasswordProvider() {
+    final user = ref.read(firebaseAuthProvider).currentUser;
+    return user?.providerData.any((p) => p.providerId == 'password') ?? false;
+  }
+
+  Widget _buildEmailVerificationBanner() {
+    final user = ref.read(firebaseAuthProvider).currentUser;
+    // No email at all (shouldn't happen for signed-in users, but guard
+    // anyway so we don't render a misleading banner).
+    if (user == null || (user.email ?? '').isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final verified = _emailVerifiedOverride ?? user.emailVerified;
+    if (verified) {
+      return Row(
+        children: [
+          const Icon(Icons.verified, color: AppColors.accent, size: 18),
+          const SizedBox(width: 6),
+          Text(
+            'ইমেইল যাচাইকৃত ✓',
+            style: TextStyle(
+              color: AppColors.accent,
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF3E0),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.orange.withValues(alpha: 0.45)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: const [
+              Icon(Icons.warning_amber_rounded, color: Colors.orange),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'ইমেইল যাচাই করুন',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'আপনার ইমেইল ঠিকানাটি এখনও যাচাই করা হয়নি। ইনবক্সে পাঠানো লিংকে ক্লিক করে যাচাই সম্পন্ন করুন।',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: _sendingVerification ? null : _sendVerification,
+                  icon: _sendingVerification
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.mail_outline, size: 18),
+                  label: const Text('যাচাইকরণ ইমেইল পাঠান'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.orange,
+                    foregroundColor: Colors.white,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              TextButton.icon(
+                onPressed: _checkingVerification ? null : _checkVerification,
+                icon: _checkingVerification
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.refresh, size: 18),
+                label: const Text('চেক করুন'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _sendVerification() async {
+    setState(() => _sendingVerification = true);
+    try {
+      await ref
+          .read(authControllerProvider.notifier)
+          .sendEmailVerificationLink();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('যাচাইকরণ ইমেইল পাঠানো হয়েছে — ইনবক্স দেখুন'),
+        ),
+      );
+    } on Object catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('ত্রুটি: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _sendingVerification = false);
+    }
+  }
+
+  Future<void> _checkVerification() async {
+    setState(() => _checkingVerification = true);
+    try {
+      final verified = await ref
+          .read(authControllerProvider.notifier)
+          .reloadAndCheckEmailVerified();
+      if (!mounted) return;
+      setState(() => _emailVerifiedOverride = verified);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(verified
+              ? 'ইমেইল যাচাইকৃত ✓'
+              : 'এখনও যাচাই হয়নি — ইনবক্সে লিংকে ক্লিক করুন'),
+        ),
+      );
+    } on Object catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('ত্রুটি: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _checkingVerification = false);
+    }
   }
 
   Widget _section(String label) {

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'main.dart';
 
 /// Root widget. The router + theme + Bangla locale set here apply globally.
 class ShuddhoMulloApp extends ConsumerWidget {
@@ -15,6 +16,7 @@ class ShuddhoMulloApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'ShuddhoMullo',
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: rootScaffoldMessengerKey,
       theme: AppTheme.light(),
       // Bangla + English support. Locale list is Bangla-first so the
       // system shows Bangla when the device is in either language.

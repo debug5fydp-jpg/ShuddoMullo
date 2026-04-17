@@ -199,4 +199,42 @@ class AuthRepository {
         .doc(uid)
         .set({'blocked': blocked}, SetOptions(merge: true));
   }
+
+  /// In-app password change for email/password users. Google-provider
+  /// accounts don't have a Firebase-managed password, so we reject them
+  /// early with a clear Bangla message instead of a generic
+  /// `requires-recent-login` from the server.
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final user = _auth.currentUser!;
+    final isGoogle =
+        user.providerData.any((p) => p.providerId == 'google.com');
+    if (isGoogle) {
+      throw FirebaseAuthException(
+        code: 'google-account',
+        message: 'Google অ্যাকাউন্টের পাসওয়ার্ড পরিবর্তন করা যাবে না',
+      );
+    }
+    final credential = EmailAuthProvider.credential(
+      email: user.email!,
+      password: currentPassword,
+    );
+    await user.reauthenticateWithCredential(credential);
+    await user.updatePassword(newPassword);
+  }
+
+  /// Triggers Firebase's email-verification mail to the current user.
+  Future<void> sendEmailVerificationLink() async {
+    await _auth.currentUser!.sendEmailVerification();
+  }
+
+  /// Forces a refresh of the Firebase user object and returns whether the
+  /// email is now verified — used by the "check" button after the user
+  /// clicks the link in their inbox.
+  Future<bool> reloadAndCheckEmailVerified() async {
+    await _auth.currentUser!.reload();
+    return _auth.currentUser!.emailVerified;
+  }
 }

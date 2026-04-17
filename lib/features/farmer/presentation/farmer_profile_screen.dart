@@ -7,6 +7,7 @@ import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/editable_avatar.dart';
+import '../../../core/widgets/nid_image_viewer.dart';
 import '../../../data/models/user_profile.dart';
 import '../../../data/services/providers.dart';
 import '../../../data/services/settings_service.dart';
@@ -157,9 +158,21 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
                 value: Bn.acres(me.totalLandAcres ?? 3.5),
               ),
               const Divider(),
-              _Row(
-                label: S.nidNumber,
-                value: Bn.d(me.nidNumber ?? '১২৩৪৫৬৭৮৯০১২৩'),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  children: [
+                    const Expanded(child: Text(S.nidNumber)),
+                    if (me.nidImageUrl != null) ...[
+                      NidImageThumbnail(imageUrl: me.nidImageUrl!),
+                      const SizedBox(width: 10),
+                    ],
+                    Text(
+                      Bn.d(me.nidNumber ?? '১২৩৪৫৬৭৮৯০১২৩'),
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ],
+                ),
               ),
               const Divider(),
               Row(

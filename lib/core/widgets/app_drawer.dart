@@ -1,0 +1,256 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../constants/app_strings.dart';
+import '../theme/app_colors.dart';
+import '../../data/models/user_profile.dart';
+import '../../data/services/providers.dart';
+import '../../features/auth/providers/auth_controller.dart';
+
+/// Role-aware side drawer used across farmer, buyer, and admin shells.
+/// Watches `currentUserProvider` and renders the right set of destinations
+/// for the signed-in role. Dead-menu IconButtons across the app now open
+/// this drawer instead of doing nothing.
+class AppDrawer extends ConsumerWidget {
+  const AppDrawer({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final me = ref.watch(currentUserProvider).valueOrNull;
+    final role = me?.role;
+
+    return Drawer(
+      backgroundColor: AppColors.surface,
+      child: SafeArea(
+        child: Column(
+          children: [
+            _Header(profile: me),
+            const Divider(height: 1, color: AppColors.divider),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                children: [
+                  ..._itemsForRole(context, role),
+                  const Divider(color: AppColors.divider),
+                  ListTile(
+                    leading: const Icon(Icons.logout, color: AppColors.error),
+                    title: const Text(
+                      S.signOut,
+                      style: TextStyle(
+                        color: AppColors.error,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    onTap: () async {
+                      // Close the drawer first so the route change happens
+                      // after the pop animation finishes.
+                      Navigator.of(context).pop();
+                      await ref
+                          .read(authControllerProvider.notifier)
+                          .signOut();
+                      if (context.mounted) context.go('/role');
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _itemsForRole(BuildContext context, UserRole? role) {
+    switch (role) {
+      case UserRole.farmer:
+        return [
+          _DrawerItem(icon: Icons.home, label: S.tabHome, route: '/farmer'),
+          _DrawerItem(
+              icon: Icons.assignment_outlined,
+              label: S.tabOrders,
+              route: '/farmer/orders'),
+          _DrawerItem(
+              icon: Icons.grass,
+              label: 'ফসল',
+              route: '/farmer/crops'),
+          _DrawerItem(
+              icon: Icons.trending_up,
+              label: 'দর',
+              route: '/farmer/price'),
+          _DrawerItem(
+              icon: Icons.notifications_none,
+              label: S.notifications,
+              route: '/notifications'),
+          _DrawerItem(
+              icon: Icons.person_outline,
+              label: S.tabProfile,
+              route: '/farmer/profile'),
+          _DrawerItem(
+              icon: Icons.show_chart,
+              label: 'আয়ের ইতিহাস',
+              route: '/income-history'),
+        ];
+      case UserRole.buyer:
+        return [
+          _DrawerItem(icon: Icons.home, label: S.tabHome, route: '/buyer'),
+          _DrawerItem(
+              icon: Icons.assignment_outlined,
+              label: S.tabOrders,
+              route: '/buyer/orders'),
+          _DrawerItem(
+              icon: Icons.local_shipping_outlined,
+              label: S.tabTrips,
+              route: '/buyer/trips'),
+          _DrawerItem(
+              icon: Icons.storefront_outlined,
+              label: 'বাজার',
+              route: '/buyer/marketplace'),
+          _DrawerItem(
+              icon: Icons.notifications_none,
+              label: S.notifications,
+              route: '/notifications'),
+          _DrawerItem(
+              icon: Icons.person_outline,
+              label: S.tabProfile,
+              route: '/buyer/profile'),
+          _DrawerItem(
+              icon: Icons.show_chart,
+              label: 'আয়ের ইতিহাস',
+              route: '/income-history'),
+        ];
+      case UserRole.admin:
+        return [
+          _DrawerItem(
+              icon: Icons.dashboard_outlined,
+              label: 'ড্যাশবোর্ড',
+              route: '/admin'),
+          _DrawerItem(
+              icon: Icons.people_alt_outlined,
+              label: 'ইউজার',
+              route: '/admin/users'),
+          _DrawerItem(
+              icon: Icons.list_alt_outlined,
+              label: 'লিস্টিং',
+              route: '/admin/listings'),
+          _DrawerItem(
+              icon: Icons.receipt_long_outlined,
+              label: 'ট্রানজ্যাকশন',
+              route: '/admin/transactions'),
+          _DrawerItem(
+              icon: Icons.notifications_none,
+              label: S.notifications,
+              route: '/notifications'),
+        ];
+      case null:
+        return const [];
+    }
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.profile});
+  final UserProfile? profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = profile?.name ?? '';
+    final roleLabel = switch (profile?.role) {
+      UserRole.farmer => S.roleFarmer,
+      UserRole.buyer => S.roleBuyer,
+      UserRole.admin => S.roleAdmin,
+      null => '',
+    };
+    final photoUrl = profile?.profilePhotoUrl;
+    final initial =
+        name.isNotEmpty ? name.characters.first.toUpperCase() : '?';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+      decoration: const BoxDecoration(color: AppColors.primary),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 28,
+            backgroundColor: Colors.white.withValues(alpha: 0.15),
+            backgroundImage:
+                (photoUrl != null && photoUrl.isNotEmpty)
+                    ? NetworkImage(photoUrl)
+                    : null,
+            child: (photoUrl == null || photoUrl.isEmpty)
+                ? Text(
+                    initial,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  )
+                : null,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name.isEmpty ? S.appName : name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (roleLabel.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    roleLabel,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DrawerItem extends StatelessWidget {
+  const _DrawerItem({
+    required this.icon,
+    required this.label,
+    required this.route,
+  });
+
+  final IconData icon;
+  final String label;
+  final String route;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(icon, color: AppColors.textPrimary),
+      title: Text(
+        label,
+        style: const TextStyle(
+          color: AppColors.textPrimary,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      onTap: () {
+        // Close the drawer before routing so the back animation doesn't
+        // interrupt go_router's navigation.
+        Navigator.of(context).pop();
+        context.go(route);
+      },
+    );
+  }
+}

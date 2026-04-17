@@ -97,6 +97,23 @@ class AuthController extends StateNotifier<AsyncValue<void>> {
     }
   }
 
+  /// Changes the signed-in user's password. Does not touch controller
+  /// state — the calling screen handles its own submit/error UI.
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) =>
+      _ref.read(authRepositoryProvider).changePassword(
+            currentPassword: currentPassword,
+            newPassword: newPassword,
+          );
+
+  Future<void> sendEmailVerificationLink() =>
+      _ref.read(authRepositoryProvider).sendEmailVerificationLink();
+
+  Future<bool> reloadAndCheckEmailVerified() =>
+      _ref.read(authRepositoryProvider).reloadAndCheckEmailVerified();
+
   Future<UserProfile> completeGoogleProfile({
     required UserRole role,
     required String name,

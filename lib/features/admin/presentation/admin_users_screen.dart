@@ -13,28 +13,82 @@ import '../../../data/services/providers.dart';
 /// `/admin/users/:uid` where the block / unblock action now lives
 /// (confirmed via AlertDialog). The inline block button was removed so the
 /// list stays scannable — the "ব্লকড" badge still flags blocked users.
-class AdminUsersScreen extends ConsumerWidget {
+///
+/// An in-memory search bar filters the already-loaded list by name, phone,
+/// village, union, or email — cheap because `UserRepository.watchAll` is
+/// capped at 200 docs.
+class AdminUsersScreen extends ConsumerStatefulWidget {
   const AdminUsersScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AdminUsersScreen> createState() => _AdminUsersScreenState();
+}
+
+class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final usersAsync = ref.watch(_users);
+    final q = _search.text.trim().toLowerCase();
     return AppScaffold(
       title: S.allUsers,
-      child: usersAsync.when(
-        loading: () => const Padding(
-          padding: EdgeInsets.all(40),
-          child: Center(child: CircularProgressIndicator()),
-        ),
-        error: (e, _) => Text('ত্রুটি: $e'),
-        data: (users) => Column(
-          children: users
-              .map((u) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: _UserTile(user: u),
-                  ))
-              .toList(),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _search,
+            onChanged: (_) => setState(() {}),
+            decoration: const InputDecoration(
+              hintText: 'নাম, ফোন বা গ্রাম',
+              prefixIcon: Icon(Icons.search),
+            ),
+          ),
+          const SizedBox(height: 12),
+          usersAsync.when(
+            loading: () => const Padding(
+              padding: EdgeInsets.all(40),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+            error: (e, _) => Text('ত্রুটি: $e'),
+            data: (users) {
+              final filtered = q.isEmpty
+                  ? users
+                  : users.where((u) {
+                      return u.name.toLowerCase().contains(q) ||
+                          u.phone.toLowerCase().contains(q) ||
+                          u.village.toLowerCase().contains(q) ||
+                          u.union.toLowerCase().contains(q) ||
+                          (u.email ?? '').toLowerCase().contains(q);
+                    }).toList();
+              if (filtered.isEmpty) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 60),
+                  child: Center(
+                    child: Text(
+                      'কোনো ইউজার পাওয়া যায়নি',
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
+                  ),
+                );
+              }
+              return Column(
+                children: filtered
+                    .map((u) => Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: _UserTile(user: u),
+                        ))
+                    .toList(),
+              );
+            },
+          ),
+        ],
       ),
     );
   }

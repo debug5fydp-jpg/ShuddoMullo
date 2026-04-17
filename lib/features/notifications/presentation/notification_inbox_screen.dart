@@ -18,11 +18,43 @@ class NotificationInboxScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(myNotificationsProvider);
+    final items = async.valueOrNull ?? const <AppNotification>[];
+    final hasUnread = items.any((n) => !n.read);
 
     return AppScaffold(
       title: S.notifications,
       scrollable: false,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      actions: [
+        IconButton(
+          tooltip: 'সব পড়া হিসেবে চিহ্নিত করুন',
+          // Greyed out while there's nothing unread — still tappable so
+          // screen-readers can announce the label.
+          icon: Icon(
+            Icons.done_all,
+            color: hasUnread ? null : Colors.white54,
+          ),
+          onPressed: hasUnread
+              ? () async {
+                  // No batch helper on the service — just iterate the
+                  // unread items and fire `markRead` for each. 50-doc
+                  // cap on the stream keeps this bounded.
+                  final unread = items.where((n) => !n.read).toList();
+                  final service = ref.read(notificationServiceProvider);
+                  for (final n in unread) {
+                    await service.markRead(n.id);
+                  }
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('সব পড়া হিসেবে চিহ্নিত'),
+                      ),
+                    );
+                  }
+                }
+              : null,
+        ),
+      ],
       child: async.when(
         loading: () => const Center(
           child: Padding(

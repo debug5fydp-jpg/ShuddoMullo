@@ -1,4 +1,8 @@
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,6 +28,10 @@ class NidVerificationScreen extends ConsumerStatefulWidget {
 class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
   final _nid = TextEditingController();
   String? _uploadedUrl;
+  // Local preview of the freshly picked image. When non-null we prefer
+  // showing this over the network URL so the user sees feedback immediately
+  // (before the upload round-trip finishes).
+  XFile? _pickedImage;
   bool _prefilled = false;
   bool _uploading = false;
   bool _saving = false;
@@ -46,7 +54,10 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
     if (_uploading) return;
     final file = await CloudinaryService.pickFromGallery();
     if (file == null || !mounted) return;
-    setState(() => _uploading = true);
+    setState(() {
+      _pickedImage = file;
+      _uploading = true;
+    });
     try {
       final url = await ref
           .read(cloudinaryServiceProvider)
@@ -124,6 +135,47 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _StatusBanner(status: status),
+          if (_pickedImage != null || me.nidImageUrl != null) ...[
+            const SizedBox(height: 16),
+            const Text(
+              'বর্তমান NID ছবি',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: _pickedImage != null
+                  ? Image.file(
+                      File(_pickedImage!.path),
+                      height: 200,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    )
+                  : CachedNetworkImage(
+                      imageUrl: me.nidImageUrl!,
+                      height: 200,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      placeholder: (_, __) => Container(
+                        height: 200,
+                        color: AppColors.border,
+                        alignment: Alignment.center,
+                        child:
+                            const CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      errorWidget: (_, __, ___) => Container(
+                        height: 200,
+                        color: AppColors.border,
+                        alignment: Alignment.center,
+                        child: const Icon(Icons.broken_image_outlined),
+                      ),
+                    ),
+            ),
+          ],
           const SizedBox(height: 20),
           const Text(
             'NID নম্বর',

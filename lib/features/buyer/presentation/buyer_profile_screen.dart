@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/editable_avatar.dart';
+import '../../../core/widgets/nid_image_viewer.dart';
 import '../../../core/widgets/notification_bell.dart';
 import '../../../data/services/providers.dart';
 import '../../../data/services/settings_service.dart';
@@ -58,15 +60,18 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      drawer: const AppDrawer(),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             Row(
               children: [
-                IconButton(
-                  icon: const Icon(Icons.menu),
-                  onPressed: () {},
+                Builder(
+                  builder: (ctx) => IconButton(
+                    icon: const Icon(Icons.menu),
+                    onPressed: () => Scaffold.of(ctx).openDrawer(),
+                  ),
                 ),
                 const Spacer(),
                 const Column(
@@ -172,6 +177,30 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                 ],
               ),
             ),
+            if (me.nidNumber != null || me.nidImageUrl != null) ...[
+              const SizedBox(height: 16),
+              _Card(
+                title: 'প্রোফাইল তথ্য',
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: [
+                        const Expanded(child: Text(S.nidNumber)),
+                        if (me.nidImageUrl != null) ...[
+                          NidImageThumbnail(imageUrl: me.nidImageUrl!),
+                          const SizedBox(width: 10),
+                        ],
+                        Text(
+                          Bn.d(me.nidNumber ?? '—'),
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 16),
             _Card(
               title: S.paymentInfo,

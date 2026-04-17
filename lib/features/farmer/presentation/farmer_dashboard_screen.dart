@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/widgets/app_drawer.dart';
+import '../../../core/widgets/notification_bell.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/services/providers.dart';
@@ -53,6 +55,7 @@ class FarmerDashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      drawer: const AppDrawer(),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
@@ -63,6 +66,22 @@ class FarmerDashboardScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             children: [
+              // Top row mirrors the buyer dashboard: drawer button on the
+              // left and the notification bell on the right. Bell routes
+              // to the shared inbox and wears an unread-count badge.
+              Row(
+                children: [
+                  Builder(
+                    builder: (ctx) => IconButton(
+                      icon: const Icon(Icons.menu,
+                          color: AppColors.textPrimary),
+                      onPressed: () => Scaffold.of(ctx).openDrawer(),
+                    ),
+                  ),
+                  const Spacer(),
+                  const NotificationBell(),
+                ],
+              ),
               _Header(
                 farmerName: me?.name ?? 'কৃষক',
                 village: me?.village ?? '',

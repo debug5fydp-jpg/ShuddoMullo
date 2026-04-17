@@ -6,6 +6,7 @@ import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/phone_launcher.dart';
+import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/crop_icon.dart';
 import '../../../core/widgets/notification_bell.dart';
 import '../../../core/widgets/status_chip.dart';
@@ -49,15 +50,18 @@ class _BuyerOrdersScreenState extends ConsumerState<BuyerOrdersScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      drawer: const AppDrawer(),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             Row(
               children: [
-                IconButton(
-                  icon: const Icon(Icons.menu),
-                  onPressed: () {},
+                Builder(
+                  builder: (ctx) => IconButton(
+                    icon: const Icon(Icons.menu),
+                    onPressed: () => Scaffold.of(ctx).openDrawer(),
+                  ),
                 ),
                 const Spacer(),
                 const Column(
@@ -123,17 +127,6 @@ class _BuyerOrdersScreenState extends ConsumerState<BuyerOrdersScreen> {
                         () => _statusFilter = OrderStatus.completed),
                   ),
                 ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () {},
-              icon: const Icon(Icons.filter_alt_outlined),
-              label: const Text(S.filter),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.textPrimary,
-                side: const BorderSide(color: AppColors.border),
-                padding: const EdgeInsets.symmetric(vertical: 14),
               ),
             ),
             const SizedBox(height: 12),

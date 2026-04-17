@@ -44,6 +44,7 @@ class UserProfile {
     this.totalOrders = 0,
     this.rating = 0,
     this.successRate = 0,
+    this.ratingCount,
   });
 
   final String uid;
@@ -66,6 +67,11 @@ class UserProfile {
   final int totalOrders;
   final double rating;
   final int successRate;
+
+  /// Number of ratings that have contributed to the rolling [rating]
+  /// average. Nullable because older profiles pre-date the rating flow;
+  /// treat `null` as `0` for the first rating.
+  final int? ratingCount;
 
   bool get isFarmer => role == UserRole.farmer;
   bool get isBuyer => role == UserRole.buyer;
@@ -95,6 +101,7 @@ class UserProfile {
     int? totalOrders,
     double? rating,
     int? successRate,
+    int? ratingCount,
   }) {
     return UserProfile(
       uid: uid,
@@ -117,6 +124,7 @@ class UserProfile {
       totalOrders: totalOrders ?? this.totalOrders,
       rating: rating ?? this.rating,
       successRate: successRate ?? this.successRate,
+      ratingCount: ratingCount ?? this.ratingCount,
     );
   }
 
@@ -142,6 +150,7 @@ class UserProfile {
       totalOrders: (m['totalOrders'] as num?)?.toInt() ?? 0,
       rating: (m['rating'] as num?)?.toDouble() ?? 0,
       successRate: (m['successRate'] as num?)?.toInt() ?? 0,
+      ratingCount: (m['ratingCount'] as num?)?.toInt(),
     );
   }
 
@@ -165,5 +174,6 @@ class UserProfile {
         'totalOrders': totalOrders,
         'rating': rating,
         'successRate': successRate,
+        if (ratingCount != null) 'ratingCount': ratingCount,
       };
 }

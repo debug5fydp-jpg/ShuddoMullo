@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
@@ -10,7 +11,9 @@ import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/models/order.dart';
+import '../../../data/models/rating.dart';
 import '../../../data/services/providers.dart';
+import '../providers/rating_providers.dart';
 
 /// Shared purchase-order detail screen for both buyer and farmer.
 ///
@@ -187,11 +190,104 @@ class _OrderDetailBody extends ConsumerWidget {
               const SizedBox(height: 12),
               _PaymentBadge(),
             ],
+
+            // Rating CTA — only once the order reaches completed. The
+            // widget itself decides whether to show the "Rate" button or
+            // the "you've rated" line based on a cached hasRated lookup.
+            if (order.status == OrderStatus.completed) ...[
+              const SizedBox(height: 12),
+              _RatingCta(order: order),
+            ],
+
             const SizedBox(height: 20),
 
             // Timeline
             _StatusTimeline(status: order.status),
           ],
+        );
+      },
+    );
+  }
+}
+
+// ── Rating CTA ─────────────────────────────────────────────────────────────
+
+class _RatingCta extends ConsumerWidget {
+  const _RatingCta({required this.order});
+  final PurchaseOrder order;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final me = ref.watch(currentUserProvider).valueOrNull;
+    if (me == null) return const SizedBox.shrink();
+    // Only the two transacting parties should see this CTA. Admins
+    // peeking at the order have no business rating anybody.
+    if (me.uid != order.buyerId && me.uid != order.farmerId) {
+      return const SizedBox.shrink();
+    }
+
+    final ratedAsync = ref.watch(
+      hasRatedProvider((orderId: order.id, raterId: me.uid)),
+    );
+    return ratedAsync.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (hasRated) {
+        if (hasRated) {
+          return FutureBuilder<List<Rating>>(
+            future: ref
+                .read(ratingRepositoryProvider)
+                .getByOrder(order.id),
+            builder: (context, snap) {
+              final ratings = snap.data ?? const <Rating>[];
+              int stars = 0;
+              for (final r in ratings) {
+                if (r.raterId == me.uid) {
+                  stars = r.stars;
+                  break;
+                }
+              }
+              final filled = '★' * stars;
+              final empty = '☆' * (5 - stars);
+              return Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.check_circle,
+                        size: 18, color: AppColors.success),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'আপনি রেটিং দিয়েছেন $filled$empty',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          );
+        }
+        return ElevatedButton.icon(
+          onPressed: () => context.push('/rate-order/${order.id}'),
+          icon: const Icon(Icons.star),
+          label: const Text('রেটিং দিন'),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.accent,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+          ),
         );
       },
     );

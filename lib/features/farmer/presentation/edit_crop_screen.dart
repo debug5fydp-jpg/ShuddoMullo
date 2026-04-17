@@ -225,6 +225,20 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
                   )
                 : const Text('সংরক্ষণ করুন'),
           ),
+          const SizedBox(height: 12),
+          // History shortcut — routes to the crop-history screen where the
+          // farmer can scrub through every cost entry and the resulting
+          // fair-price snapshots. Kept as an OutlinedButton so it sits
+          // visually below the primary Save CTA.
+          OutlinedButton.icon(
+            onPressed: _saving
+                ? null
+                : () => context.go(
+                      '/farmer/crop/${widget.cropId}/history',
+                    ),
+            icon: const Icon(Icons.history),
+            label: const Text('ইতিহাস দেখুন'),
+          ),
         ],
       ),
     );

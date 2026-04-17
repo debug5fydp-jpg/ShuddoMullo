@@ -11,16 +11,55 @@ import '../providers/admin_providers.dart';
 
 /// Admin-side marketplace listing table. Tapping a tile drills into
 /// `AdminListingDetailScreen` where admin can inspect + delete / mark-sold.
-class AdminListingsScreen extends ConsumerWidget {
+///
+/// An in-memory search bar filters the already-loaded stream by crop name,
+/// variety, or location — `adminCropsStreamProvider` is capped at 200 docs
+/// so no Firestore round-trip is needed.
+class AdminListingsScreen extends ConsumerStatefulWidget {
   const AdminListingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AdminListingsScreen> createState() =>
+      _AdminListingsScreenState();
+}
+
+class _AdminListingsScreenState extends ConsumerState<AdminListingsScreen> {
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final crops = ref.watch(adminCropsStreamProvider).valueOrNull ?? const [];
+    final q = _search.text.trim().toLowerCase();
+    final filtered = q.isEmpty
+        ? crops
+        : crops.where((c) {
+            return c.cropName.toLowerCase().contains(q) ||
+                c.variety.toLowerCase().contains(q) ||
+                c.location.toLowerCase().contains(q);
+          }).toList();
+
     return AppScaffold(
       title: S.allListings,
-      child: crops.isEmpty
-          ? const Padding(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _search,
+            onChanged: (_) => setState(() {}),
+            decoration: const InputDecoration(
+              hintText: 'ফসল, জাত বা এলাকা',
+              prefixIcon: Icon(Icons.search),
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (crops.isEmpty)
+            const Padding(
               padding: EdgeInsets.only(top: 60),
               child: Center(
                 child: Text(
@@ -29,8 +68,19 @@ class AdminListingsScreen extends ConsumerWidget {
                 ),
               ),
             )
-          : Column(
-              children: crops.map((c) {
+          else if (filtered.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 60),
+              child: Center(
+                child: Text(
+                  'কোনো লিস্টিং পাওয়া যায়নি',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
+              ),
+            )
+          else
+            Column(
+              children: filtered.map((c) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: InkWell(
@@ -93,6 +143,8 @@ class AdminListingsScreen extends ConsumerWidget {
                 );
               }).toList(),
             ),
+        ],
+      ),
     );
   }
 }
