@@ -38,15 +38,14 @@ service cloud.firestore {
     }
 
     // ── /users/{uid} ───────────────────────────────────────────────────
-    // Signed-in users may read their own profile + any profile the admin
-    // needs. Writes are limited to the owner (except `blocked` which only
-    // admins can flip).
+    // Any signed-in user may read any profile. In this app users must
+    // see each other's names/roles/phones across orders, trips, ratings
+    // (the post-order rating transaction reads the ratee's doc to bump
+    // the rolling average), and the aggregate profile surfaces. Writes
+    // are still tightly scoped to the owner, admin, or the narrow
+    // rating-bump path below.
     match /users/{uid} {
-      allow read: if signedIn() && (myUid() == uid || isAdmin() ||
-                                     // Buyers need to read farmer name/
-                                     // location when sending purchase
-                                     // requests.
-                                     resource.data.role == 'farmer');
+      allow read: if signedIn();
 
       allow create: if signedIn() && myUid() == uid;
       allow update: if signedIn() && (
