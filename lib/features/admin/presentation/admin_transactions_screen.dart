@@ -35,7 +35,7 @@ class AdminTransactionsScreen extends ConsumerWidget {
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: InkWell(
-              onTap: () => context.go('/admin/transactions/${t.id}'),
+              onTap: () => context.push('/admin/transactions/${t.id}'),
               borderRadius: BorderRadius.circular(14),
               child: Container(
                 padding: const EdgeInsets.all(14),

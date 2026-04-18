@@ -27,7 +27,7 @@ class FarmerCropsScreen extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: () => context.go('/farmer/add-crop'),
+              onPressed: () => context.push('/farmer/add-crop'),
               icon: const Icon(Icons.add),
               label: Text(S.addCrop),
             ),
@@ -51,11 +51,11 @@ class FarmerCropsScreen extends ConsumerWidget {
                       FarmerCropCard(
                         crop: c,
                         onTap: () =>
-                            context.go('/farmer/crop/${c.id}/edit'),
+                            context.push('/farmer/crop/${c.id}/edit'),
                         onAddCost: () =>
-                            context.go('/farmer/add-cost?cropId=${c.id}'),
+                            context.push('/farmer/add-cost?cropId=${c.id}'),
                         onSell: () =>
-                            context.go('/farmer/sell?cropId=${c.id}'),
+                            context.push('/farmer/sell?cropId=${c.id}'),
                       ),
                       // Small pencil overlay to signal the tile is
                       // tappable-to-edit. Ignores pointer events so the

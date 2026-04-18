@@ -30,7 +30,7 @@ class FarmerOrdersScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ElevatedButton.icon(
-            onPressed: () => context.go('/farmer/add-crop'),
+            onPressed: () => context.push('/farmer/add-crop'),
             icon: const Icon(Icons.add_circle_outline),
             label: Text(tr('নতুন অফার তৈরি করুন', 'Create new offer')),
             style: ElevatedButton.styleFrom(
@@ -311,7 +311,7 @@ class _OrderCard extends ConsumerWidget {
         return SizedBox(
           width: double.infinity,
           child: OutlinedButton(
-            onPressed: () => context.go('/farmer/order/${order.id}'),
+            onPressed: () => context.push('/farmer/order/${order.id}'),
             child: Text(S.viewDetails),
           ),
         );

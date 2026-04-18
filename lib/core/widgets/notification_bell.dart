@@ -28,7 +28,7 @@ class NotificationBell extends ConsumerWidget {
             Icons.notifications_none,
             color: AppColors.textPrimary,
           ),
-          onPressed: () => context.go('/notifications'),
+          onPressed: () => context.push('/notifications'),
         ),
         if (hasUnread)
           Positioned(

@@ -79,7 +79,7 @@ class BuyerTripsScreen extends ConsumerWidget {
                   foregroundColor: AppColors.textOnPrimary,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                onPressed: () => context.go('/buyer/trips/add'),
+                onPressed: () => context.push('/buyer/trips/add'),
                 icon: const Icon(Icons.add),
                 label: Text(
                   tr('নতুন ট্রিপ তৈরি করুন', 'Create new trip'),
@@ -184,7 +184,7 @@ class _TripCard extends StatelessWidget {
     final (statusColor, statusBg, statusLabel) = _statusStyle;
 
     return InkWell(
-      onTap: () => context.go('/buyer/trips/edit/${trip.id}'),
+      onTap: () => context.push('/buyer/trips/edit/${trip.id}'),
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.all(16),

@@ -70,7 +70,7 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(tr('অনুরোধ পাঠানো হয়েছে', 'Request sent'))),
       );
-      context.go('/buyer/orders');
+      context.push('/buyer/orders');
     } finally {
       if (mounted) setState(() => _sending = false);
     }

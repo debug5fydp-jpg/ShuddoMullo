@@ -86,7 +86,7 @@ class _AdminListingsScreenState extends ConsumerState<AdminListingsScreen> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(14),
-                    onTap: () => context.go('/admin/listings/${c.id}'),
+                    onTap: () => context.push('/admin/listings/${c.id}'),
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(

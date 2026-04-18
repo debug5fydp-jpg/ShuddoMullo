@@ -148,7 +148,7 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
           _Card(
             title: S.farmInfo,
             action: InkWell(
-              onTap: () => context.go('/edit-profile'),
+              onTap: () => context.push('/edit-profile'),
               child: Text(S.edit,
                   style: TextStyle(
                       color: AppColors.accent, fontWeight: FontWeight.w700)),
@@ -190,7 +190,7 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
                   Expanded(child: Text(tr('NID যাচাই', 'NID verification'))),
                   _NidStatusChip(
                     status: me.nidStatus,
-                    onTap: () => context.go('/nid-verification'),
+                    onTap: () => context.push('/nid-verification'),
                   ),
                 ],
               ),
@@ -200,7 +200,7 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
           _Card(
             title: S.paymentInfo,
             action: InkWell(
-              onTap: () => context.go('/edit-profile'),
+              onTap: () => context.push('/edit-profile'),
               child: Text(S.edit,
                   style: TextStyle(
                       color: AppColors.accent, fontWeight: FontWeight.w700)),
@@ -272,7 +272,7 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
           ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
-            onPressed: () => context.go('/income-history'),
+            onPressed: () => context.push('/income-history'),
             icon: const Icon(Icons.show_chart),
             label: Text(S.viewIncomeHistory),
             style: OutlinedButton.styleFrom(

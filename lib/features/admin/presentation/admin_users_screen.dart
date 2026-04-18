@@ -115,7 +115,7 @@ class _UserTile extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: () => context.go('/admin/users/${user.uid}'),
+        onTap: () => context.push('/admin/users/${user.uid}'),
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(

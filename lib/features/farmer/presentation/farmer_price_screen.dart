@@ -264,7 +264,7 @@ class FarmerPriceScreen extends ConsumerWidget {
                     ),
                   ),
                   onPressed: () =>
-                      context.go('/farmer/sell?cropId=${crop.id}'),
+                      context.push('/farmer/sell?cropId=${crop.id}'),
                   child: Text(
                     S.sellNow,
                     maxLines: 1,

@@ -140,17 +140,17 @@ class AdminDashboardScreen extends ConsumerWidget {
           _Link(
             icon: Icons.people_outline,
             label: S.allUsers,
-            onTap: () => context.go('/admin/users'),
+            onTap: () => context.push('/admin/users'),
           ),
           _Link(
             icon: Icons.storefront_outlined,
             label: S.allListings,
-            onTap: () => context.go('/admin/listings'),
+            onTap: () => context.push('/admin/listings'),
           ),
           _Link(
             icon: Icons.receipt_long_outlined,
             label: S.transactions,
-            onTap: () => context.go('/admin/transactions'),
+            onTap: () => context.push('/admin/transactions'),
           ),
         ],
       ),

@@ -403,7 +403,7 @@ class _RecentCropsCard extends ConsumerWidget {
           : [
               for (final c in recent)
                 InkWell(
-                  onTap: () => context.go('/admin/listings/${c.id}'),
+                  onTap: () => context.push('/admin/listings/${c.id}'),
                   borderRadius: BorderRadius.circular(8),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),

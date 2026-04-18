@@ -17,7 +17,7 @@ class BuyerOrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => context.go('/buyer/order/${order.id}'),
+      onTap: () => context.push('/buyer/order/${order.id}'),
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.all(14),

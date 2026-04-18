@@ -125,21 +125,21 @@ class FarmerDashboardScreen extends ConsumerWidget {
               const SizedBox(height: 20),
               SectionHeader(
                 title: S.myActiveCrops,
-                onViewAll: () => context.go('/farmer/crops'),
+                onViewAll: () => context.push('/farmer/crops'),
               ),
               const SizedBox(height: 12),
               if (crops.isEmpty)
-                _EmptyCrops(onAdd: () => context.go('/farmer/add-crop'))
+                _EmptyCrops(onAdd: () => context.push('/farmer/add-crop'))
               else
                 ...crops.take(3).map((c) => Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: FarmerCropCard(
                         crop: c,
                         onTap: () =>
-                            context.go('/farmer/price?cropId=${c.id}'),
+                            context.push('/farmer/price?cropId=${c.id}'),
                         onAddCost: () =>
-                            context.go('/farmer/add-cost?cropId=${c.id}'),
-                        onSell: () => context.go(
+                            context.push('/farmer/add-cost?cropId=${c.id}'),
+                        onSell: () => context.push(
                             '/farmer/sell?cropId=${c.id}'),
                       ),
                     )),
@@ -152,7 +152,7 @@ class FarmerDashboardScreen extends ConsumerWidget {
                     child: _QuickAction(
                       icon: Icons.add_circle_outline,
                       label: S.addCrop,
-                      onTap: () => context.go('/farmer/add-crop'),
+                      onTap: () => context.push('/farmer/add-crop'),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -160,7 +160,7 @@ class FarmerDashboardScreen extends ConsumerWidget {
                     child: _QuickAction(
                       icon: Icons.shopping_cart_outlined,
                       label: S.newOffer,
-                      onTap: () => context.go('/farmer/orders'),
+                      onTap: () => context.push('/farmer/orders'),
                     ),
                   ),
                 ],

@@ -421,7 +421,7 @@ class _MarketCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: () => context.go(
+              onPressed: () => context.push(
                 '/buyer/marketplace?crop=${Uri.encodeComponent(cropName)}',
               ),
               icon: const Icon(Icons.shopping_cart_outlined, size: 18),

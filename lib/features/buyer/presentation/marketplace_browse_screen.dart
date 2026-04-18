@@ -582,7 +582,7 @@ class _MarketTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => context.go('/buyer/crop/$cropId'),
+      onTap: () => context.push('/buyer/crop/$cropId'),
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.all(14),

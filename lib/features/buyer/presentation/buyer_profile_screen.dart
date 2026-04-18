@@ -137,7 +137,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                               verified: me.nidVerified,
                               onTap: me.nidVerified
                                   ? null
-                                  : () => context.go('/nid-verification'),
+                                  : () => context.push('/nid-verification'),
                             ),
                           ],
                         ),
@@ -145,7 +145,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                       IconButton(
                         tooltip: S.edit,
                         icon: const Icon(Icons.edit, color: Colors.white),
-                        onPressed: () => context.go('/edit-profile'),
+                        onPressed: () => context.push('/edit-profile'),
                       ),
                     ],
                   ),
@@ -211,7 +211,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                   subtitle: Bn.d(me.bkashNumber ?? '+৮৮০১৭১২৩৪৫৬৭৮'),
                   iconBg: AppColors.bkashBg,
                   iconColor: AppColors.bkashPink,
-                  onEdit: () => context.go('/edit-profile'),
+                  onEdit: () => context.push('/edit-profile'),
                 ),
                 const Divider(),
                 _PaymentRow(
@@ -219,7 +219,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                   subtitle: Bn.d(me.nagadNumber ?? '+৮৮০১৮১২৩৪৫৬৭৮'),
                   iconBg: AppColors.nagadBg,
                   iconColor: AppColors.nagadOrange,
-                  onEdit: () => context.go('/edit-profile'),
+                  onEdit: () => context.push('/edit-profile'),
                 ),
               ],
             ),
@@ -282,7 +282,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
             ),
             const SizedBox(height: 16),
             OutlinedButton.icon(
-              onPressed: () => context.go('/income-history'),
+              onPressed: () => context.push('/income-history'),
               icon: const Icon(Icons.show_chart),
               label: Text(S.viewIncomeHistory),
               style: OutlinedButton.styleFrom(
