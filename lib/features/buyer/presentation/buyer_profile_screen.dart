@@ -446,7 +446,18 @@ class _BuyerNidBadge extends StatelessWidget {
       children: [
         const Icon(Icons.verified, color: Colors.white, size: 16),
         const SizedBox(width: 4),
-        Text(label, style: const TextStyle(color: Colors.white)),
+        // Flexible so the longer English label ("NID not verified")
+        // can ellipsise inside the tight 144 px constraint imposed
+        // by the hero panel instead of overflowing the row.
+        Flexible(
+          child: Text(
+            label,
+            style: const TextStyle(color: Colors.white),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            softWrap: false,
+          ),
+        ),
         if (!verified) ...[
           const SizedBox(width: 4),
           const Icon(Icons.chevron_right, color: Colors.white, size: 16),
