@@ -9,6 +9,20 @@ import '../../../core/widgets/app_scaffold.dart';
 import '../../../data/models/transaction.dart';
 import '../../../data/services/providers.dart';
 
+/// Stream of transactions the signed-in user participated in, as either
+/// payer or payee. Lifted here (instead of being created inline inside
+/// the screen's build method) so Riverpod reuses the same provider
+/// identity across rebuilds — the previous inline
+/// `ref.watch(StreamProvider.autoDispose(...))` pattern spawned a fresh
+/// provider every build, which resubscribed the underlying Firestore
+/// query repeatedly and never let the UI see an emitted value.
+final _userTransactionsProvider =
+    StreamProvider.autoDispose<List<PaymentTransaction>>((ref) {
+  final me = ref.watch(currentUserProvider).valueOrNull;
+  if (me == null) return Stream.value(const <PaymentTransaction>[]);
+  return ref.watch(transactionRepositoryProvider).watchForUser(me.uid);
+});
+
 /// Shared income / payment history screen for farmers and buyers. Lists
 /// every transaction the signed-in user participated in (as payer OR
 /// payee), with a running total split by direction at the top.
@@ -24,10 +38,7 @@ class IncomeHistoryScreen extends ConsumerWidget {
       );
     }
 
-    final txs = ref
-            .watch(StreamProvider.autoDispose((ref) =>
-                ref.watch(transactionRepositoryProvider).watchForUser(me.uid)))
-            .valueOrNull ??
+    final txs = ref.watch(_userTransactionsProvider).valueOrNull ??
         const <PaymentTransaction>[];
 
     double received = 0;
