@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../constants/app_version.dart';
 import '../constants/app_strings.dart';
 import '../l10n/app_locale.dart';
 import '../theme/app_colors.dart';
@@ -82,6 +83,22 @@ class AppDrawer extends ConsumerWidget {
                     },
                   ),
                 ],
+              ),
+            ),
+            // Version footer — always reflects the installed build,
+            // read from AppVersion.current (seeded from pubspec.yaml via
+            // package_info_plus at startup). Auto-updates after each
+            // release because the release.sh bump + install refreshes
+            // the installed APK's versionName.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+              child: Text(
+                'v${AppVersion.current}',
+                style: const TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
