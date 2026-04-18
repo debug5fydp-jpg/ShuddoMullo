@@ -3,13 +3,15 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-/// Central ThemeData factory. Uses Hind Siliguri for Bangla rendering —
-/// it has full Bengali coverage and pairs well with Latin characters.
+/// Central ThemeData factory. Uses Noto Sans Bengali — Google's default
+/// Bangla face, the same glyphs Android / Messenger / WhatsApp / Chrome
+/// render everywhere in Bangladesh. Maximally familiar, extremely
+/// readable at small sizes, no stylised strokes.
 class AppTheme {
   AppTheme._();
 
   static ThemeData light() {
-    final baseText = GoogleFonts.hindSiliguriTextTheme().apply(
+    final baseText = GoogleFonts.notoSansBengaliTextTheme().apply(
       bodyColor: AppColors.textPrimary,
       displayColor: AppColors.textPrimary,
     );
@@ -34,7 +36,7 @@ class AppTheme {
         foregroundColor: AppColors.textOnPrimary,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: GoogleFonts.hindSiliguri(
+        titleTextStyle: GoogleFonts.notoSansBengali(
           color: Colors.white,
           fontSize: 20,
           fontWeight: FontWeight.w700,
@@ -83,7 +85,7 @@ class AppTheme {
           foregroundColor: Colors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          textStyle: GoogleFonts.hindSiliguri(
+          textStyle: GoogleFonts.notoSansBengali(
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
@@ -97,7 +99,7 @@ class AppTheme {
           foregroundColor: AppColors.accent,
           side: const BorderSide(color: AppColors.accent, width: 1.4),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          textStyle: GoogleFonts.hindSiliguri(
+          textStyle: GoogleFonts.notoSansBengali(
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
@@ -109,7 +111,7 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.accent,
-          textStyle: GoogleFonts.hindSiliguri(
+          textStyle: GoogleFonts.notoSansBengali(
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -124,11 +126,11 @@ class AppTheme {
         backgroundColor: Colors.white,
         selectedItemColor: AppColors.accent,
         unselectedItemColor: AppColors.textSecondary,
-        selectedLabelStyle: GoogleFonts.hindSiliguri(
+        selectedLabelStyle: GoogleFonts.notoSansBengali(
           fontSize: 12,
           fontWeight: FontWeight.w600,
         ),
-        unselectedLabelStyle: GoogleFonts.hindSiliguri(
+        unselectedLabelStyle: GoogleFonts.notoSansBengali(
           fontSize: 12,
           fontWeight: FontWeight.w500,
         ),
@@ -136,7 +138,7 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.primary,
-        contentTextStyle: GoogleFonts.hindSiliguri(color: Colors.white),
+        contentTextStyle: GoogleFonts.notoSansBengali(color: Colors.white),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),

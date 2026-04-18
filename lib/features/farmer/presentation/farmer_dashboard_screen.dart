@@ -104,7 +104,15 @@ class FarmerDashboardScreen extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: _MiniStat(
-                      icon: Icons.currency_rupee_rounded,
+                      iconChild: const Text(
+                        '৳',
+                        style: TextStyle(
+                          color: AppColors.accentLight,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          height: 1,
+                        ),
+                      ),
                       iconColor: AppColors.accentLight,
                       iconBg: AppColors.accentBg,
                       value: Bn.d(estProfit.round().toString().replaceAllMapped(
@@ -249,15 +257,21 @@ class _Header extends StatelessWidget {
 
 class _MiniStat extends StatelessWidget {
   const _MiniStat({
-    required this.icon,
+    this.icon,
+    this.iconChild,
     required this.iconColor,
     required this.iconBg,
     required this.value,
     required this.label,
     this.subLabel,
-  });
+  }) : assert(icon != null || iconChild != null,
+            'Provide either icon or iconChild');
 
-  final IconData icon;
+  /// Material icon shown in the tinted square. Ignored when [iconChild]
+  /// is set — useful when a text glyph (e.g. the Taka ৳ sign) suits the
+  /// stat better than any packaged icon.
+  final IconData? icon;
+  final Widget? iconChild;
   final Color iconColor;
   final Color iconBg;
   final String value;
@@ -279,11 +293,12 @@ class _MiniStat extends StatelessWidget {
           Container(
             width: 36,
             height: 36,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               color: iconBg,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, color: iconColor, size: 22),
+            child: iconChild ?? Icon(icon, color: iconColor, size: 22),
           ),
           const SizedBox(height: 12),
           Text(
