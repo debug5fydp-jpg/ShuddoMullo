@@ -14,6 +14,7 @@ import '../../../data/models/crop.dart';
 import '../../../data/models/order.dart';
 import '../../../data/models/rating.dart';
 import '../../../data/services/providers.dart';
+import '../../payment/presentation/payment_sheet.dart';
 import '../providers/rating_providers.dart';
 
 /// Shared purchase-order detail screen for both buyer and farmer.
@@ -193,6 +194,9 @@ class _OrderDetailBody extends ConsumerWidget {
             if (order.paid) ...[
               const SizedBox(height: 12),
               _PaymentBadge(),
+            ] else if (_canPay(order)) ...[
+              const SizedBox(height: 12),
+              _PayNowCta(order: order),
             ],
 
             // Rating CTA — only once the order reaches completed. The
@@ -210,6 +214,68 @@ class _OrderDetailBody extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Payment is unlocked once the order leaves the negotiation stages. A
+/// buyer typically settles at pickup, transport, or on completion — any
+/// earlier and there's no goods to pay for; rejected orders never pay.
+bool _canPay(PurchaseOrder order) {
+  return !order.paid &&
+      (order.status == OrderStatus.accepted ||
+          order.status == OrderStatus.pickup ||
+          order.status == OrderStatus.transport ||
+          order.status == OrderStatus.completed);
+}
+
+// ── Pay-now CTA ────────────────────────────────────────────────────────────
+
+/// Gated to the buyer side only — the farmer is the payee, not the payer.
+/// Tap opens the bottom-sheet payment simulator; success writes a real
+/// transaction doc to Firestore (visible on the income-history screen for
+/// both parties) and flips `order.paid = true`.
+class _PayNowCta extends ConsumerWidget {
+  const _PayNowCta({required this.order});
+  final PurchaseOrder order;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final me = ref.watch(currentUserProvider).valueOrNull;
+    if (me == null || me.uid != order.buyerId) {
+      // Only the buyer pays. Farmers see the order without this button.
+      return const SizedBox.shrink();
+    }
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        onPressed: () async {
+          final tx = await showPaymentSheet(
+            context,
+            orderId: order.id,
+            payerId: order.buyerId,
+            payeeId: order.farmerId,
+            amount: order.totalAmount,
+          );
+          if (tx != null && context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  tr('পেমেন্ট সফল হয়েছে', 'Payment successful'),
+                ),
+              ),
+            );
+          }
+        },
+        icon: const Icon(Icons.payments_outlined),
+        label: Text(
+          '${tr('এখন পেমেন্ট করুন', 'Pay now')} · ${Bn.taka(order.totalAmount)}',
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.accent,
+          padding: const EdgeInsets.symmetric(vertical: 14),
+        ),
+      ),
     );
   }
 }
