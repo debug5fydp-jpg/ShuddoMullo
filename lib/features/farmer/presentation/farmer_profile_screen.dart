@@ -156,7 +156,9 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
             children: [
               _Row(
                 label: S.totalLand,
-                value: Bn.acres(me.totalLandAcres ?? 3.5),
+                value: me.totalLandAcres != null
+                    ? Bn.acres(me.totalLandAcres!)
+                    : tr('যোগ করুন', 'Add'),
               ),
               const Divider(),
               Padding(
@@ -169,8 +171,15 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
                       const SizedBox(width: 10),
                     ],
                     Text(
-                      Bn.d(me.nidNumber ?? '১২৩৪৫৬৭৮৯০১২৩'),
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+                      me.nidNumber != null && me.nidNumber!.isNotEmpty
+                          ? Bn.d(me.nidNumber!)
+                          : tr('যোগ করুন', 'Add'),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: me.nidNumber != null
+                            ? AppColors.textPrimary
+                            : AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -202,7 +211,9 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
                 iconBg: AppColors.bkashBg,
                 iconColor: AppColors.bkashPink,
                 title: tr('বিকাশ', 'bKash'),
-                subtitle: Bn.d(me.bkashNumber ?? '০৬৭৬২৩৪৫৬৭৮'),
+                subtitle: me.bkashNumber != null && me.bkashNumber!.isNotEmpty
+                    ? Bn.d(me.bkashNumber!)
+                    : tr('যোগ করুন', 'Add'),
                 verified: me.bkashNumber != null,
               ),
               const Divider(),
@@ -211,7 +222,9 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
                 iconBg: AppColors.nagadBg,
                 iconColor: AppColors.nagadOrange,
                 title: tr('নগদ', 'Nagad'),
-                subtitle: Bn.d(me.nagadNumber ?? '০৬৭৬২৩৪৫৬৭৮'),
+                subtitle: me.nagadNumber != null && me.nagadNumber!.isNotEmpty
+                    ? Bn.d(me.nagadNumber!)
+                    : tr('যোগ করুন', 'Add'),
                 verified: me.nagadNumber != null,
               ),
               const Divider(),

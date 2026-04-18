@@ -68,10 +68,12 @@ class AuthRepository {
       village: village,
       union: union,
       createdAt: DateTime.now(),
-      // Default demo stats for new buyers — zeroed out, grow from activity.
+      // Brand-new accounts start at zero across the board — ratings and
+      // success-rate grow from genuine activity, not an inflated bootstrap
+      // value that made every fresh buyer look like a 5-star veteran.
       totalOrders: 0,
-      rating: role == UserRole.buyer ? 5.0 : 0,
-      successRate: role == UserRole.buyer ? 100 : 0,
+      rating: 0,
+      successRate: 0,
     );
 
     await _firestore.collection('users').doc(uid).set(profile.toMap());

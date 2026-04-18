@@ -29,31 +29,19 @@ class FarmerDashboardScreen extends ConsumerWidget {
     final pending = ref.watch(farmerPendingOrderCountProvider);
     final estProfit = ref.watch(farmerEstimatedProfitProvider);
 
-    // Pick a "featured" crop for the banner — prefer one with a fair-price
-    // already computed; otherwise fall back to the most recent crop or
-    // a placeholder when the farmer hasn't added any yet.
+    // Pick a "featured" crop for the banner — prefer one with a real
+    // fair-price already computed, else the most recent crop. If the
+    // farmer has added zero crops, we skip the banner entirely rather
+    // than filling it with fabricated data (the previous placeholder
+    // had a hardcoded "বোরো ধান" with invented ৳27-30 numbers).
     final Crop? firstWithPrice = () {
       for (final c in crops) {
         if (c.fairPriceLow > 0) return c;
       }
       return null;
     }();
-    final featured = firstWithPrice ??
-        (crops.isNotEmpty
-            ? crops.first
-            : Crop(
-                id: '',
-                farmerId: '',
-                cropName: 'বোরো ধান',
-                variety: 'ব্রি ধান-২৮',
-                landAcres: 0,
-                expectedYieldKg: 0,
-                quantityKg: 0,
-                location: '',
-                createdAt: DateTime.now(),
-                fairPriceLow: 27,
-                fairPriceHigh: 30,
-              ));
+    final Crop? featured =
+        firstWithPrice ?? (crops.isNotEmpty ? crops.first : null);
 
     return UpdateCheckBootstrap(
       child: Scaffold(
@@ -90,17 +78,15 @@ class FarmerDashboardScreen extends ConsumerWidget {
                 village: me?.village ?? '',
               ),
               const SizedBox(height: 16),
-              FairPriceBanner(
-                cropName: featured.cropName,
-                variety: featured.variety,
-                fairPriceLow: featured.fairPriceLow > 0
-                    ? featured.fairPriceLow
-                    : 27,
-                fairPriceHigh: featured.fairPriceHigh > 0
-                    ? featured.fairPriceHigh
-                    : 30,
-              ),
-              const SizedBox(height: 16),
+              if (featured != null && featured.fairPriceLow > 0) ...[
+                FairPriceBanner(
+                  cropName: featured.cropName,
+                  variety: featured.variety,
+                  fairPriceLow: featured.fairPriceLow,
+                  fairPriceHigh: featured.fairPriceHigh,
+                ),
+                const SizedBox(height: 16),
+              ],
               Row(
                 children: [
                   Expanded(
