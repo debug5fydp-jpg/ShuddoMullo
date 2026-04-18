@@ -10,6 +10,7 @@ import '../../../core/widgets/notification_bell.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/services/providers.dart';
+import '../../updates/presentation/update_check_bootstrap.dart';
 import '../providers/farmer_providers.dart';
 import '../widgets/fair_price_banner.dart';
 import '../widgets/farmer_crop_card.dart';
@@ -53,7 +54,8 @@ class FarmerDashboardScreen extends ConsumerWidget {
                 fairPriceHigh: 30,
               ));
 
-    return Scaffold(
+    return UpdateCheckBootstrap(
+      child: Scaffold(
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       body: SafeArea(
@@ -171,6 +173,7 @@ class FarmerDashboardScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

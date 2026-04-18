@@ -9,6 +9,7 @@ import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/notification_bell.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../data/services/providers.dart';
+import '../../updates/presentation/update_check_bootstrap.dart';
 import '../providers/buyer_providers.dart';
 import '../widgets/buyer_order_card.dart';
 
@@ -23,7 +24,8 @@ class BuyerDashboardScreen extends ConsumerWidget {
     final orders = ref.watch(buyerOrdersProvider).valueOrNull ?? const [];
     final stats = ref.watch(buyerDashboardStatsProvider);
 
-    return Scaffold(
+    return UpdateCheckBootstrap(
+      child: Scaffold(
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       body: SafeArea(
@@ -165,6 +167,7 @@ class BuyerDashboardScreen extends ConsumerWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

@@ -10,6 +10,7 @@ import '../../../data/models/crop.dart';
 import '../../../data/models/transaction.dart';
 import '../../../data/models/user_profile.dart';
 import '../../auth/providers/auth_controller.dart';
+import '../../updates/presentation/update_check_bootstrap.dart';
 import '../providers/admin_providers.dart';
 
 /// Admin dashboard — four count tiles + three charts:
@@ -34,7 +35,8 @@ class AdminDashboardScreen extends ConsumerWidget {
     final farmers = users.where((u) => u.role == UserRole.farmer).length;
     final buyers = users.where((u) => u.role == UserRole.buyer).length;
 
-    return Scaffold(
+    return UpdateCheckBootstrap(
+      child: Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text(S.adminDashboard),
@@ -150,6 +152,7 @@ class AdminDashboardScreen extends ConsumerWidget {
             onTap: () => context.go('/admin/transactions'),
           ),
         ],
+      ),
       ),
     );
   }

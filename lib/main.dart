@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
+import 'core/constants/app_version.dart';
 import 'core/routing/app_router.dart';
 import 'data/services/providers.dart';
 import 'firebase_options.dart';
@@ -24,6 +25,10 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  // Load the installed version string so UpdateChecker can compare it
+  // against Firestore `app_config/settings.latestVersion` on app open.
+  await AppVersion.init();
 
   runApp(
     const ProviderScope(

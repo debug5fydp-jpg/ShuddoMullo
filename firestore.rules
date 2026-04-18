@@ -165,6 +165,17 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // ── /app_config/{doc} ──────────────────────────────────────────────
+    // Single `/app_config/settings` doc drives the in-app update system.
+    // Readable by every signed-in user so the update check fires for all
+    // roles; writes come from the release.sh script via gcloud access
+    // token (Firebase Owner → bypasses rules), so app-level write access
+    // only needs to cover admins for manual hotfixes.
+    match /app_config/{doc=**} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
     // ── /notifications/{id} ────────────────────────────────────────────
     // User-scoped. Recipients can mark as read; anyone signed-in may
     // create (in a production build you'd restrict this to a Cloud
