@@ -630,9 +630,19 @@ class _MarketTile extends StatelessWidget {
                       const Icon(Icons.location_on,
                           size: 14, color: AppColors.textSecondary),
                       const SizedBox(width: 2),
-                      Text(location,
+                      // Flexible + ellipsis — a long location (e.g.
+                      // "Charnobipur") paired with the quantity to its
+                      // right was overflowing the 154 px slot.
+                      Flexible(
+                        child: Text(
+                          location,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          softWrap: false,
                           style: const TextStyle(
-                              color: AppColors.textSecondary, fontSize: 13)),
+                              color: AppColors.textSecondary, fontSize: 13),
+                        ),
+                      ),
                       const SizedBox(width: 12),
                       const Icon(Icons.scale,
                           size: 14, color: AppColors.textSecondary),
