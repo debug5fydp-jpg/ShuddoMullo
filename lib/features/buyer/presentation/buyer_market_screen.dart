@@ -13,15 +13,43 @@ import '../providers/buyer_providers.dart';
 /// "বাজার দর" tab — aggregates marketplace crops into per-crop market
 /// snapshots (local price, fair range, average margin by route). The
 /// mockup style uses three tinted boxes per card.
-class BuyerMarketScreen extends ConsumerWidget {
+class BuyerMarketScreen extends ConsumerStatefulWidget {
   const BuyerMarketScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BuyerMarketScreen> createState() => _BuyerMarketScreenState();
+}
+
+class _BuyerMarketScreenState extends ConsumerState<BuyerMarketScreen> {
+  String? _cropFilter; // null → all crops
+  String? _areaFilter; // null → all areas
+
+  @override
+  Widget build(BuildContext context) {
     final crops = ref.watch(marketplaceProvider).valueOrNull ?? const [];
-    // Group by crop name for the aggregated view.
+
+    // Distinct dropdown options drawn from whatever's currently listed.
+    final cropOptions = <String>{
+      for (final c in crops)
+        if ((c.cropName as String).trim().isNotEmpty) c.cropName.trim(),
+    }.toList()
+      ..sort();
+    final areaOptions = <String>{
+      for (final c in crops)
+        if ((c.location as String).trim().isNotEmpty) c.location.trim(),
+    }.toList()
+      ..sort();
+
+    // Apply filters before grouping so the aggregate card only rolls up
+    // listings the user actually selected.
+    final filtered = crops.where((c) {
+      if (_cropFilter != null && c.cropName != _cropFilter) return false;
+      if (_areaFilter != null && c.location != _areaFilter) return false;
+      return true;
+    }).toList();
+
     final byName = <String, List<dynamic>>{};
-    for (final c in crops) {
+    for (final c in filtered) {
       (byName[c.cropName] ??= []).add(c);
     }
 
@@ -68,9 +96,31 @@ class BuyerMarketScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                Expanded(child: _dropdown(label: S.allCrops)),
+                Expanded(
+                  child: _dropdown(
+                    label: _cropFilter ?? S.allCrops,
+                    active: _cropFilter != null,
+                    onTap: () => _pickFilter(
+                      title: S.allCrops,
+                      options: cropOptions,
+                      current: _cropFilter,
+                      onPicked: (v) => setState(() => _cropFilter = v),
+                    ),
+                  ),
+                ),
                 const SizedBox(width: 10),
-                Expanded(child: _dropdown(label: S.allAreas)),
+                Expanded(
+                  child: _dropdown(
+                    label: _areaFilter ?? S.allAreas,
+                    active: _areaFilter != null,
+                    onTap: () => _pickFilter(
+                      title: S.allAreas,
+                      options: areaOptions,
+                      current: _areaFilter,
+                      onPicked: (v) => setState(() => _areaFilter = v),
+                    ),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -97,20 +147,126 @@ class BuyerMarketScreen extends ConsumerWidget {
     );
   }
 
-  Widget _dropdown({required String label}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+  Widget _dropdown({
+    required String label,
+    required bool active,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        decoration: BoxDecoration(
+          color: active ? AppColors.accentBg : AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: active ? AppColors.accent : AppColors.border,
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: active ? AppColors.accent : AppColors.textPrimary,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ),
+            Icon(
+              Icons.keyboard_arrow_down,
+              color: active ? AppColors.accent : AppColors.textSecondary,
+            ),
+          ],
+        ),
       ),
-      child: Row(
-        children: [
-          Expanded(child: Text(label)),
-          const Icon(Icons.keyboard_arrow_down),
-        ],
+    );
+  }
+
+  /// Bottom-sheet list of options. `null` stands for "show all" so the
+  /// user can clear a filter from the same picker.
+  Future<void> _pickFilter({
+    required String title,
+    required List<String> options,
+    required String? current,
+    required ValueChanged<String?> onPicked,
+  }) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
+      builder: (ctx) {
+        return SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                child: Row(
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (options.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    tr('এই মুহূর্তে কোনো লিস্টিং নেই',
+                        'No listings at the moment'),
+                    style: const TextStyle(color: AppColors.textSecondary),
+                  ),
+                )
+              else ...[
+                Flexible(
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      RadioListTile<String?>(
+                        value: null,
+                        groupValue: current,
+                        activeColor: AppColors.accent,
+                        title: Text(
+                          title, // "সব ফসল" / "সব এলাকা" — reset option
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        onChanged: (v) {
+                          onPicked(v);
+                          Navigator.of(ctx).pop();
+                        },
+                      ),
+                      for (final opt in options)
+                        RadioListTile<String?>(
+                          value: opt,
+                          groupValue: current,
+                          activeColor: AppColors.accent,
+                          title: Text(opt),
+                          onChanged: (v) {
+                            onPicked(v);
+                            Navigator.of(ctx).pop();
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }
