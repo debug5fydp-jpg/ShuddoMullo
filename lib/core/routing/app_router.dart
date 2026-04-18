@@ -46,6 +46,7 @@ import '../../features/notifications/presentation/notification_inbox_screen.dart
 import '../../features/orders/presentation/order_detail_screen.dart';
 import '../../features/orders/presentation/rate_order_screen.dart';
 import '../../features/shared/presentation/income_history_screen.dart';
+import '../widgets/exit_scope.dart';
 
 /// Central go_router setup. The redirect logic keeps unauth users on the
 /// auth routes and auth'd users on their role-specific shell.
@@ -125,6 +126,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
+      // Top-level shell: wraps EVERY screen with ExitScope so pressing
+      // the Android back button from any root entry point (splash,
+      // login, dashboards, etc.) prompts the user before closing the
+      // app. Deep pushes still pop normally via GoRouter.canPop.
+      ShellRoute(
+        builder: (context, state, child) => ExitScope(child: child),
+        routes: [
       GoRoute(
         path: '/splash',
         builder: (_, __) => const SplashScreen(),
@@ -340,6 +348,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => AdminTransactionDetailScreen(
           transactionId: state.pathParameters['transactionId']!,
         ),
+      ),
+        ],
       ),
     ],
     errorBuilder: (_, state) => Scaffold(
