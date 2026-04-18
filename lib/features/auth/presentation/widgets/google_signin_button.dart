@@ -93,47 +93,21 @@ class _GoogleSignInButtonState extends ConsumerState<GoogleSignInButton> {
   }
 }
 
-/// Lightweight painted "G" that stands in for Google's multicolour logo.
-/// Keeps the dependency tree minimal — no asset or SVG packages needed.
+/// Canonical Google "G" mark — pulled from Google's official brand
+/// assets (developers.google.com/identity/images/g-logo.png) and bundled
+/// as assets/images/google_g.png. Rendering the real 4-colour arc logo
+/// matches what users recognise from every other Google-auth screen,
+/// instead of the earlier sweep-gradient approximation.
 class _GoogleMark extends StatelessWidget {
   const _GoogleMark();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 24,
-      height: 24,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const SweepGradient(
-          colors: [
-            Color(0xFF4285F4), // blue
-            Color(0xFF34A853), // green
-            Color(0xFFFBBC05), // yellow
-            Color(0xFFEA4335), // red
-            Color(0xFF4285F4),
-          ],
-        ),
-      ),
-      alignment: Alignment.center,
-      child: Container(
-        width: 18,
-        height: 18,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          shape: BoxShape.circle,
-        ),
-        alignment: Alignment.center,
-        child: const Text(
-          'G',
-          style: TextStyle(
-            color: Color(0xFF4285F4),
-            fontWeight: FontWeight.w900,
-            fontSize: 13,
-            height: 1,
-          ),
-        ),
-      ),
+    return Image.asset(
+      'assets/images/google_g.png',
+      width: 20,
+      height: 20,
+      fit: BoxFit.contain,
     );
   }
 }
