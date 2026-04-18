@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
@@ -387,6 +388,21 @@ class _MarketCard extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () => context.go(
+                '/buyer/marketplace?crop=${Uri.encodeComponent(cropName)}',
+              ),
+              icon: const Icon(Icons.shopping_cart_outlined, size: 18),
+              label: Text(tr('দেখুন ও ক্রয় করুন', 'View & buy listings')),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.accent,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
             ),
           ),
         ],

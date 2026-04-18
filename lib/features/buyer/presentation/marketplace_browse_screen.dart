@@ -29,8 +29,14 @@ extension on _SortOption {
 
 /// Marketplace browse for buyers — search bar, crop list with seller
 /// location and listed price, tap to view detail / send purchase request.
+///
+/// [initialCropFilter] is an optional seed used when the user arrives here
+/// from the market-rates screen ("View & buy listings" CTA) — the in-memory
+/// crop chip filter starts with that value applied.
 class MarketplaceBrowseScreen extends ConsumerStatefulWidget {
-  const MarketplaceBrowseScreen({super.key});
+  const MarketplaceBrowseScreen({super.key, this.initialCropFilter});
+
+  final String? initialCropFilter;
 
   @override
   ConsumerState<MarketplaceBrowseScreen> createState() =>
@@ -47,6 +53,14 @@ class _MarketplaceBrowseScreenState
   String? _cropFilter; // null = all
   String? _locationFilter; // null = all
   bool _priceExpanded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Seed the crop filter when we were launched with an explicit pick
+    // (e.g. the "View & buy" button on a market-rate card).
+    _cropFilter = widget.initialCropFilter;
+  }
 
   @override
   void dispose() {

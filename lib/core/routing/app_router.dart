@@ -286,7 +286,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/buyer/marketplace',
-        builder: (_, __) => const MarketplaceBrowseScreen(),
+        builder: (_, state) => MarketplaceBrowseScreen(
+          initialCropFilter: state.uri.queryParameters['crop'],
+        ),
       ),
       GoRoute(
         path: '/buyer/crop/:cropId',
