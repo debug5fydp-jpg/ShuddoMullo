@@ -129,9 +129,36 @@ class _BuyerMarketScreenState extends ConsumerState<BuyerMarketScreen> {
               Padding(
                 padding: const EdgeInsets.all(40),
                 child: Center(
-                  child: Text(
-                      tr('কোনো বাজার দর পাওয়া যায়নি', 'No market rates found'),
-                      style: const TextStyle(color: AppColors.textSecondary)),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.insights_outlined,
+                          size: 48, color: AppColors.textMuted),
+                      const SizedBox(height: 12),
+                      Text(
+                        crops.isEmpty
+                            ? tr('কোনো বাজার দর পাওয়া যায়নি',
+                                'No market rates yet')
+                            : tr('আপনার ফিল্টারের সাথে মিলছে না',
+                                'Nothing matches your filters'),
+                        textAlign: TextAlign.center,
+                        style:
+                            const TextStyle(color: AppColors.textSecondary),
+                      ),
+                      if (_cropFilter != null || _areaFilter != null) ...[
+                        const SizedBox(height: 12),
+                        OutlinedButton.icon(
+                          onPressed: () => setState(() {
+                            _cropFilter = null;
+                            _areaFilter = null;
+                          }),
+                          icon: const Icon(Icons.filter_alt_off_outlined),
+                          label: Text(
+                              tr('ফিল্টার রিসেট করুন', 'Reset filters')),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               )
             else

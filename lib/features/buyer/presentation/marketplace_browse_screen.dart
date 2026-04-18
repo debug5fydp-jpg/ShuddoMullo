@@ -342,12 +342,41 @@ class _MarketplaceBrowseScreenState
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 60),
               child: Center(
-                child: Text(
-                  tr(
-                    'এই মুহূর্তে কোনো ফসল তালিকাভুক্ত নেই',
-                    'No crops listed at the moment',
-                  ),
-                  style: const TextStyle(color: AppColors.textSecondary),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.grass,
+                        size: 48, color: AppColors.textMuted),
+                    const SizedBox(height: 12),
+                    Text(
+                      crops.isEmpty
+                          // Real empty market — no listings anywhere yet.
+                          ? tr(
+                              'এই মুহূর্তে কোনো ফসল তালিকাভুক্ত নেই',
+                              'No crops listed at the moment',
+                            )
+                          // Filter squeezed the list to zero — point the
+                          // user back to a neutral state so they're not
+                          // trapped behind their own filters.
+                          : tr(
+                              'আপনার ফিল্টারের সাথে মিলছে না',
+                              'Nothing matches your filters',
+                            ),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
+                    if (activeCount > 0 || q.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          _search.clear();
+                          _resetFilters();
+                        },
+                        icon: const Icon(Icons.filter_alt_off_outlined),
+                        label: Text(tr('ফিল্টার রিসেট করুন', 'Reset filters')),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             )

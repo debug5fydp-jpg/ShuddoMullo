@@ -152,24 +152,24 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                   const SizedBox(height: 16),
                   Row(
                     children: [
+                      // Real values only — the previous hardcoded demo
+                      // fallbacks (156 / 4.8 / 95%) were misleading for
+                      // a freshly-signed-up buyer and inflated the demo.
                       Expanded(
                         child: _BigStat(
-                          value:
-                              Bn.d(me.totalOrders == 0 ? 156 : me.totalOrders),
+                          value: Bn.d(me.totalOrders),
                           label: tr('মোট অর্ডার', 'Total orders'),
                         ),
                       ),
                       Expanded(
                         child: _BigStat(
-                          value:
-                              Bn.d(me.rating == 0 ? '4.8' : me.rating.toStringAsFixed(1)),
+                          value: Bn.d(me.rating.toStringAsFixed(1)),
                           label: tr('রেটিং', 'Rating'),
                         ),
                       ),
                       Expanded(
                         child: _BigStat(
-                          value:
-                              '${Bn.d(me.successRate == 0 ? 95 : me.successRate)}%',
+                          value: '${Bn.d(me.successRate)}%',
                           label: tr('সফলতা', 'Success'),
                         ),
                       ),
