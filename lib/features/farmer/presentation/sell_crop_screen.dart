@@ -100,7 +100,20 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
               decoration: const InputDecoration(
                 labelText: 'বিক্রয় মূল্য (প্রতি কেজি)',
                 suffixText: 'টাকা',
-                prefixIcon: Icon(Icons.currency_rupee),
+                prefixIcon: SizedBox(
+                  width: 48,
+                  child: Center(
+                    child: Text(
+                      '৳',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textSecondary,
+                        height: 1,
+                      ),
+                    ),
+                  ),
+                ),
               ),
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),

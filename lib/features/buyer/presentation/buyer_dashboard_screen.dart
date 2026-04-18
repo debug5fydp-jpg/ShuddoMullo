@@ -114,7 +114,15 @@ class BuyerDashboardScreen extends ConsumerWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _StatTile(
-                    icon: Icons.currency_rupee,
+                    iconChild: const Text(
+                      '৳',
+                      style: TextStyle(
+                        color: AppColors.statPurple,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        height: 1,
+                      ),
+                    ),
                     iconColor: AppColors.statPurple,
                     bg: AppColors.statPurpleBg,
                     value: Bn.taka(stats.todayIncome),
@@ -175,14 +183,19 @@ class BuyerDashboardScreen extends ConsumerWidget {
 
 class _StatTile extends StatelessWidget {
   const _StatTile({
-    required this.icon,
+    this.icon,
+    this.iconChild,
     required this.iconColor,
     required this.bg,
     required this.value,
     required this.label,
-  });
+  }) : assert(icon != null || iconChild != null,
+            'Provide either icon or iconChild');
 
-  final IconData icon;
+  /// Either a Material icon or a custom widget (e.g. a '৳' text glyph)
+  /// shown at the top-left of the tile. iconChild wins when both set.
+  final IconData? icon;
+  final Widget? iconChild;
   final Color iconColor;
   final Color bg;
   final String value;
@@ -199,7 +212,7 @@ class _StatTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: iconColor, size: 28),
+          iconChild ?? Icon(icon, color: iconColor, size: 28),
           const SizedBox(height: 22),
           Text(
             value,

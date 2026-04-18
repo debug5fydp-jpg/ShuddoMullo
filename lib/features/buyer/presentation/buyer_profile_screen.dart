@@ -242,8 +242,21 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   activeColor: AppColors.accent,
-                  secondary: const Icon(Icons.currency_rupee,
-                      color: AppColors.accent),
+                  secondary: const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: Center(
+                      child: Text(
+                        '৳',
+                        style: TextStyle(
+                          color: AppColors.accent,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          height: 1,
+                        ),
+                      ),
+                    ),
+                  ),
                   title: const Text(S.paymentNotification),
                   value: _payment,
                   onChanged: (v) {

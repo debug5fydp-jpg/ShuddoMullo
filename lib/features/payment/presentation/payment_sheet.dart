@@ -108,8 +108,15 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.currency_rupee,
-                              color: AppColors.accent),
+                          const Text(
+                            '৳',
+                            style: TextStyle(
+                              color: AppColors.accent,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                              height: 1,
+                            ),
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
