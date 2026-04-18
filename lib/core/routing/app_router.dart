@@ -46,6 +46,7 @@ import '../../features/notifications/presentation/notification_inbox_screen.dart
 import '../../features/orders/presentation/order_detail_screen.dart';
 import '../../features/orders/presentation/rate_order_screen.dart';
 import '../../features/shared/presentation/income_history_screen.dart';
+import '../l10n/app_locale.dart';
 import '../widgets/exit_scope.dart';
 
 /// Central go_router setup. The redirect logic keeps unauth users on the
@@ -355,8 +356,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
     ],
     errorBuilder: (_, state) => Scaffold(
-      appBar: AppBar(title: const Text('Not found')),
-      body: Center(child: Text('পথ পাওয়া যায়নি: ${state.matchedLocation}')),
+      appBar: AppBar(title: Text(tr('পাওয়া যায়নি', 'Not found'))),
+      body: Center(
+        child: Text(
+          tr(
+            'পথ পাওয়া যায়নি: ${state.matchedLocation}',
+            'Route not found: ${state.matchedLocation}',
+          ),
+        ),
+      ),
     ),
   );
 });
@@ -390,8 +398,10 @@ class _EditTripRoute extends ConsumerWidget {
         final trip = snap.data;
         if (trip == null) {
           return Scaffold(
-            appBar: AppBar(title: const Text('ট্রিপ')),
-            body: const Center(child: Text('ট্রিপ পাওয়া যায়নি')),
+            appBar: AppBar(title: Text(tr('ট্রিপ', 'Trip'))),
+            body: Center(
+              child: Text(tr('ট্রিপ পাওয়া যায়নি', 'Trip not found')),
+            ),
           );
         }
         return AddTripScreen(existing: trip);

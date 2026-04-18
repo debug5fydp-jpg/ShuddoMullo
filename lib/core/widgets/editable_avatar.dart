@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/services/cloudinary_service.dart';
 import '../../data/services/providers.dart';
+import '../l10n/app_locale.dart';
 import '../theme/app_colors.dart';
 
 /// Circle avatar with a camera overlay that lets the user pick a new photo,
@@ -70,7 +71,7 @@ class _EditableAvatarState extends ConsumerState<EditableAvatar> {
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('আপলোড ব্যর্থ: $e')),
+        SnackBar(content: Text(tr('আপলোড ব্যর্থ: $e', 'Upload failed: $e'))),
       );
     } finally {
       if (mounted) setState(() => _busy = false);

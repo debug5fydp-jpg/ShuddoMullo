@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/l10n/app_locale.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../providers/auth_controller.dart';
 
@@ -41,7 +42,11 @@ class _GoogleSignInButtonState extends ConsumerState<GoogleSignInButton> {
       final msg = e.toString();
       if (!msg.contains('cancelled')) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Google লগইন ব্যর্থ: $msg')),
+          SnackBar(
+            content: Text(
+              tr('Google লগইন ব্যর্থ: $msg', 'Google sign-in failed: $msg'),
+            ),
+          ),
         );
       }
     } finally {
