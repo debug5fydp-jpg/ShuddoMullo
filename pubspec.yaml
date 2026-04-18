@@ -1,7 +1,7 @@
 name: shuddhomullo
 description: "ShuddhoMullo — Fair crop pricing marketplace for farmers (thesis demo)."
 publish_to: 'none'
-version: 1.0.1+2
+version: 1.0.3+4
 
 environment:
   sdk: ^3.11.0
