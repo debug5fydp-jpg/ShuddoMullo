@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
@@ -36,6 +37,15 @@ class AppTheme {
         foregroundColor: AppColors.textOnPrimary,
         elevation: 0,
         centerTitle: false,
+        // Dark-green AppBar → light status-bar icons so the phone's
+        // time/signal/battery stay legible against the primary colour.
+        // Screens without an AppBar fall back to the global dark-icon
+        // default set in main().
+        systemOverlayStyle: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+        ),
         titleTextStyle: GoogleFonts.notoSansBengali(
           color: Colors.white,
           fontSize: 20,

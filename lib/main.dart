@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
@@ -29,6 +30,20 @@ Future<void> main() async {
   // Load the installed version string so UpdateChecker can compare it
   // against Firestore `app_config/settings.latestVersion` on app open.
   await AppVersion.init();
+
+  // Force the system status bar to render DARK icons on a transparent
+  // background — the screens with no AppBar (farmer/buyer dashboards,
+  // auth flow) sit over the cream AppColors.background, and the stock
+  // light-mode status-bar icons were invisible against it. AppBars keep
+  // their own systemOverlayStyle (light icons on dark green) via the
+  // AppBarTheme, so this only affects screens that don't supply one.
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+    ),
+  );
 
   runApp(
     const ProviderScope(
