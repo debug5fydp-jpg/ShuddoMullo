@@ -102,24 +102,37 @@ class _NotificationTile extends ConsumerWidget {
                 .markRead(item.id);
           }
         },
+        // Outer: rounded container with a uniform border. A non-uniform
+        // border (4 px accent left + 1 px grey elsewhere) cannot coexist
+        // with `borderRadius` — Flutter throws "borderRadius can only be
+        // given on borders with uniform colors" at paint time. Instead,
+        // stretch a colored strip inside the first Row slot to mark
+        // unread items, matching the farmer-orders card pattern.
         child: Container(
-          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(16),
-            // Accent-coloured left edge for unread items — same visual
-            // language as the status chips on the order cards.
-            border: Border(
-              top: const BorderSide(color: AppColors.border),
-              right: const BorderSide(color: AppColors.border),
-              bottom: const BorderSide(color: AppColors.border),
-              left: BorderSide(
-                color: isUnread ? AppColors.accent : AppColors.border,
-                width: isUnread ? 4 : 1,
-              ),
-            ),
+            border: Border.all(color: AppColors.border),
           ),
-          child: Row(
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (isUnread)
+                  Container(
+                    width: 4,
+                    decoration: const BoxDecoration(
+                      color: AppColors.accent,
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(16),
+                        bottomLeft: Radius.circular(16),
+                      ),
+                    ),
+                  ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Round icon chip coloured by notification type.
@@ -185,6 +198,11 @@ class _NotificationTile extends ConsumerWidget {
                 ),
               ),
             ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
