@@ -132,7 +132,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // login, dashboards, etc.) prompts the user before closing the
       // app. Deep pushes still pop normally via GoRouter.canPop.
       ShellRoute(
-        builder: (context, state, child) => ExitScope(child: child),
+        builder: (context, state, child) => ExitScope(
+          location: state.matchedLocation,
+          child: child,
+        ),
         routes: [
       GoRoute(
         path: '/splash',

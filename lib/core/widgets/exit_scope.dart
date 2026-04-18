@@ -1,38 +1,51 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 
 import '../l10n/app_locale.dart';
 import '../theme/app_colors.dart';
 
 /// Global back-button interceptor. Mounted once at the top of the router
 /// tree (inside a shell route) so every screen gets the same behaviour:
-/// * if the router has history to pop → pop normally
-/// * otherwise → show a Bangla exit-confirmation dialog; `SystemNavigator.pop`
-///   closes the app only after explicit confirmation.
 ///
-/// Lives here (not as a StatefulWidget) because there's no per-screen state
-/// to keep; PopScope reads the go_router instance via the build context
-/// each time back is pressed.
+/// * On drill-down screens → `canPop: true`, so the nested Navigator pops
+///   naturally (which is what the user wants: back → previous screen).
+/// * On app-root screens (home dashboards, tab targets, auth roots)
+///   → `canPop: false` and we prompt to confirm exit.
+///
+/// Earlier revisions used `GoRouter.canPop()` to decide, but with nested
+/// ShellRoutes that value doesn't reliably reflect pushed detail screens,
+/// so every back press was falling through to the exit dialog. Driving
+/// the decision off the matched location is far more predictable.
 class ExitScope extends StatelessWidget {
-  const ExitScope({super.key, required this.child});
+  const ExitScope({super.key, required this.child, required this.location});
 
   final Widget child;
+  final String location;
+
+  static const _rootLocations = {
+    '/splash',
+    '/role',
+    '/complete-profile',
+    '/farmer',
+    '/farmer/price',
+    '/farmer/orders',
+    '/farmer/profile',
+    '/buyer',
+    '/buyer/orders',
+    '/buyer/trips',
+    '/buyer/market',
+    '/buyer/profile',
+    '/admin',
+  };
+
+  bool get _isRoot => _rootLocations.contains(location);
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: false,
+      canPop: !_isRoot,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        final router = GoRouter.of(context);
-        // History inside the router (e.g. a pushed detail screen) pops
-        // normally. Only bail to the exit dialog when we're truly at a
-        // root entry point.
-        if (router.canPop()) {
-          router.pop();
-          return;
-        }
         final confirm = await _askExit(context);
         if (confirm == true) {
           await SystemNavigator.pop();
