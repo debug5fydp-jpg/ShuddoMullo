@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/editable_avatar.dart';
 import '../../../core/widgets/nid_image_viewer.dart';
@@ -59,7 +60,7 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
     }
 
     return AppScaffold(
-      title: 'প্রোফাইল',
+      title: tr('প্রোফাইল', 'Profile'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -177,7 +178,7 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
               const Divider(),
               Row(
                 children: [
-                  const Expanded(child: Text('NID যাচাই')),
+                  Expanded(child: Text(tr('NID যাচাই', 'NID verification'))),
                   _NidStatusChip(
                     status: me.nidStatus,
                     onTap: () => context.go('/nid-verification'),
@@ -200,7 +201,7 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
                 icon: Icons.phone_android,
                 iconBg: AppColors.bkashBg,
                 iconColor: AppColors.bkashPink,
-                title: 'বিকাশ',
+                title: tr('বিকাশ', 'bKash'),
                 subtitle: Bn.d(me.bkashNumber ?? '০৬৭৬২৩৪৫৬৭৮'),
                 verified: me.bkashNumber != null,
               ),
@@ -209,7 +210,7 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
                 icon: Icons.phone_android,
                 iconBg: AppColors.nagadBg,
                 iconColor: AppColors.nagadOrange,
-                title: 'নগদ',
+                title: tr('নগদ', 'Nagad'),
                 subtitle: Bn.d(me.nagadNumber ?? '০৬৭৬২৩৪৫৬৭৮'),
                 verified: me.nagadNumber != null,
               ),
@@ -476,7 +477,9 @@ class _NidStatusChip extends StatelessWidget {
     final isPending = status == NidStatus.pending;
     final bg = isPending ? const Color(0xFFFFF4E0) : AppColors.accentBg;
     final fg = isPending ? const Color(0xFFB8780C) : AppColors.accent;
-    final label = isPending ? 'পর্যালোচনাধীন' : 'যাচাইকরণ শুরু করুন';
+    final label = isPending
+        ? tr('পর্যালোচনাধীন', 'Under review')
+        : tr('যাচাইকরণ শুরু করুন', 'Start verification');
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),

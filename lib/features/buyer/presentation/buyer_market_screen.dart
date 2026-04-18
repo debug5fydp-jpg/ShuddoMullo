@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
@@ -74,11 +75,12 @@ class BuyerMarketScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             if (byName.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(40),
+              Padding(
+                padding: const EdgeInsets.all(40),
                 child: Center(
-                  child: Text('কোনো বাজার দর পাওয়া যায়নি',
-                      style: TextStyle(color: AppColors.textSecondary)),
+                  child: Text(
+                      tr('কোনো বাজার দর পাওয়া যায়নি', 'No market rates found'),
+                      style: const TextStyle(color: AppColors.textSecondary)),
                 ),
               )
             else
@@ -141,7 +143,9 @@ class _MarketCard extends StatelessWidget {
 
   String get route {
     final origin = crops.first.location as String;
-    return origin.isNotEmpty ? '$origin→ঢাকা' : 'বাজার রুট';
+    return origin.isNotEmpty
+        ? '$origin→${tr('ঢাকা', 'Dhaka')}'
+        : tr('বাজার রুট', 'Market route');
   }
 
   @override
@@ -186,7 +190,7 @@ class _MarketCard extends StatelessWidget {
               Expanded(
                 child: _RateBox(
                   label: S.localMarket,
-                  value: '৳${Bn.d(avgLocal.round())}/কেজি',
+                  value: '৳${Bn.d(avgLocal.round())}/${tr('কেজি', 'kg')}',
                   bg: AppColors.statBlueBg,
                   fg: AppColors.statBlue,
                 ),
@@ -196,7 +200,7 @@ class _MarketCard extends StatelessWidget {
                 child: _RateBox(
                   label: S.fairRate,
                   value:
-                      '৳${Bn.d(avgFairLow.round())}-${Bn.d(avgFairHigh.round())}/কেজি',
+                      '৳${Bn.d(avgFairLow.round())}-${Bn.d(avgFairHigh.round())}/${tr('কেজি', 'kg')}',
                   bg: AppColors.accentBg,
                   fg: AppColors.accentLight,
                 ),
@@ -219,7 +223,7 @@ class _MarketCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '৳${Bn.d(margin.abs().round())}/কেজি',
+                  '৳${Bn.d(margin.abs().round())}/${tr('কেজি', 'kg')}',
                   style: const TextStyle(
                     color: AppColors.statPurple,
                     fontWeight: FontWeight.w800,

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../providers/farmer_providers.dart';
 import '../widgets/farmer_crop_card.dart';
@@ -33,12 +34,12 @@ class FarmerCropsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           if (crops.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(40),
+            Padding(
+              padding: const EdgeInsets.all(40),
               child: Center(
                 child: Text(
-                  'এখনও কোনো ফসল যোগ করা হয়নি',
-                  style: TextStyle(color: AppColors.textSecondary),
+                  tr('এখনও কোনো ফসল যোগ করা হয়নি', 'No crops added yet'),
+                  style: const TextStyle(color: AppColors.textSecondary),
                 ),
               ),
             )

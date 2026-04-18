@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
@@ -96,13 +97,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       await ref.read(authRepositoryProvider).updateProfile(updated);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('প্রোফাইল আপডেট হয়েছে')),
+        SnackBar(content: Text(tr('প্রোফাইল আপডেট হয়েছে', 'Profile updated'))),
       );
       if (context.canPop()) context.pop();
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('ত্রুটি: $e')),
+        SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -121,7 +122,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _prefill(me);
 
     return AppScaffold(
-      title: 'প্রোফাইল ${S.edit}',
+      title: tr('প্রোফাইল ${S.edit}', '${S.edit} Profile'),
       child: Form(
         key: _formKey,
         child: Column(
@@ -172,9 +173,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             const SizedBox(height: 16),
             _buildEmailVerificationBanner(),
             const SizedBox(height: 4),
-            _section('ব্যক্তিগত তথ্য'),
-            _field(_name, 'নাম', Icons.person_outline, V.required),
-            _field(_phone, 'ফোন নম্বর', Icons.phone, V.phone,
+            _section(tr('ব্যক্তিগত তথ্য', 'Personal information')),
+            _field(_name, tr('নাম', 'Name'), Icons.person_outline, V.required),
+            _field(_phone, tr('ফোন নম্বর', 'Phone number'), Icons.phone, V.phone,
                 keyboard: TextInputType.phone),
             _field(_village, S.village, Icons.location_on_outlined, V.required),
             _field(_union, S.union, Icons.map_outlined, V.required),
@@ -183,12 +184,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             if (me.isFarmer)
               _field(
                 _totalLand,
-                '${S.totalLand} (একর)',
+                tr('${S.totalLand} (একর)', '${S.totalLand} (acres)'),
                 Icons.terrain_outlined,
                 (v) {
                   if (v == null || v.trim().isEmpty) return null;
                   return double.tryParse(v.trim()) == null
-                      ? 'সঠিক সংখ্যা দিন'
+                      ? tr('সঠিক সংখ্যা দিন', 'Enter a valid number')
                       : null;
                 },
                 keyboard:
@@ -196,11 +197,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               ),
             const SizedBox(height: 8),
             _section(S.paymentInfo),
-            _field(_bkash, 'বিকাশ নম্বর', Icons.phone_android, null,
+            _field(_bkash, tr('বিকাশ নম্বর', 'bKash number'), Icons.phone_android, null,
                 keyboard: TextInputType.phone),
-            _field(_nagad, 'নগদ নম্বর', Icons.phone_android, null,
+            _field(_nagad, tr('নগদ নম্বর', 'Nagad number'), Icons.phone_android, null,
                 keyboard: TextInputType.phone),
-            _field(_bank, 'ব্যাংক অ্যাকাউন্ট',
+            _field(_bank, tr('ব্যাংক অ্যাকাউন্ট', 'Bank account'),
                 Icons.account_balance_outlined, null),
             const SizedBox(height: 10),
             ElevatedButton(
@@ -214,7 +215,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         strokeWidth: 2,
                       ),
                     )
-                  : const Text('সংরক্ষণ করুন'),
+                  : Text(tr('সংরক্ষণ করুন', 'Save')),
             ),
             const SizedBox(height: 8),
             OutlinedButton(
@@ -232,7 +233,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     ? null
                     : () => context.push('/change-password'),
                 icon: const Icon(Icons.lock_reset),
-                label: const Text('পাসওয়ার্ড পরিবর্তন'),
+                label: Text(tr('পাসওয়ার্ড পরিবর্তন', 'Change password')),
               ),
             ],
           ],
@@ -262,7 +263,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           const Icon(Icons.verified, color: AppColors.accent, size: 18),
           const SizedBox(width: 6),
           Text(
-            'ইমেইল যাচাইকৃত ✓',
+            tr('ইমেইল যাচাইকৃত ✓', 'Email verified ✓'),
             style: TextStyle(
               color: AppColors.accent,
               fontWeight: FontWeight.w700,
@@ -283,13 +284,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: const [
-              Icon(Icons.warning_amber_rounded, color: Colors.orange),
-              SizedBox(width: 8),
+            children: [
+              const Icon(Icons.warning_amber_rounded, color: Colors.orange),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'ইমেইল যাচাই করুন',
-                  style: TextStyle(
+                  tr('ইমেইল যাচাই করুন', 'Verify your email'),
+                  style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     color: AppColors.textPrimary,
                   ),
@@ -298,9 +299,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             ],
           ),
           const SizedBox(height: 6),
-          const Text(
-            'আপনার ইমেইল ঠিকানাটি এখনও যাচাই করা হয়নি। ইনবক্সে পাঠানো লিংকে ক্লিক করে যাচাই সম্পন্ন করুন।',
-            style: TextStyle(
+          Text(
+            tr(
+              'আপনার ইমেইল ঠিকানাটি এখনও যাচাই করা হয়নি। ইনবক্সে পাঠানো লিংকে ক্লিক করে যাচাই সম্পন্ন করুন।',
+              'Your email address has not been verified yet. Click the link sent to your inbox to complete verification.',
+            ),
+            style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
               height: 1.4,
@@ -322,7 +326,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           ),
                         )
                       : const Icon(Icons.mail_outline, size: 18),
-                  label: const Text('যাচাইকরণ ইমেইল পাঠান'),
+                  label: Text(tr('যাচাইকরণ ইমেইল পাঠান', 'Send verification email')),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.orange,
                     foregroundColor: Colors.white,
@@ -339,7 +343,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.refresh, size: 18),
-                label: const Text('চেক করুন'),
+                label: Text(tr('চেক করুন', 'Check')),
               ),
             ],
           ),
@@ -356,14 +360,15 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           .sendEmailVerificationLink();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('যাচাইকরণ ইমেইল পাঠানো হয়েছে — ইনবক্স দেখুন'),
+        SnackBar(
+          content: Text(tr('যাচাইকরণ ইমেইল পাঠানো হয়েছে — ইনবক্স দেখুন',
+              'Verification email sent — check your inbox')),
         ),
       );
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('ত্রুটি: $e')),
+        SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))),
       );
     } finally {
       if (mounted) setState(() => _sendingVerification = false);
@@ -381,14 +386,15 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(verified
-              ? 'ইমেইল যাচাইকৃত ✓'
-              : 'এখনও যাচাই হয়নি — ইনবক্সে লিংকে ক্লিক করুন'),
+              ? tr('ইমেইল যাচাইকৃত ✓', 'Email verified ✓')
+              : tr('এখনও যাচাই হয়নি — ইনবক্সে লিংকে ক্লিক করুন',
+                  'Not verified yet — click the link in your inbox')),
         ),
       );
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('ত্রুটি: $e')),
+        SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))),
       );
     } finally {
       if (mounted) setState(() => _checkingVerification = false);

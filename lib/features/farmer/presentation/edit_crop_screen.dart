@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
@@ -63,7 +64,7 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
       if (crop == null) {
         setState(() {
           _loading = false;
-          _loadError = 'ফসল খুঁজে পাওয়া যায়নি';
+          _loadError = tr('ফসল খুঁজে পাওয়া যায়নি', 'Crop not found');
         });
         return;
       }
@@ -82,7 +83,7 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _loadError = 'ত্রুটি: $e';
+        _loadError = tr('ত্রুটি: $e', 'Error: $e');
       });
     }
   }
@@ -153,13 +154,13 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
       await ref.read(cropRepositoryProvider).update(updated);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ফসল আপডেট করা হয়েছে')),
+        SnackBar(content: Text(tr('ফসল আপডেট করা হয়েছে', 'Crop updated'))),
       );
       context.go('/farmer/crops');
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('ত্রুটি: $e')),
+        SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -169,7 +170,7 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      title: 'ফসল সম্পাদনা',
+      title: tr('ফসল সম্পাদনা', 'Edit crop'),
       child: _buildBody(),
     );
   }
@@ -223,7 +224,7 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
                       strokeWidth: 2,
                     ),
                   )
-                : const Text('সংরক্ষণ করুন'),
+                : Text(tr('সংরক্ষণ করুন', 'Save')),
           ),
           const SizedBox(height: 12),
           // History shortcut — routes to the crop-history screen where the
@@ -237,7 +238,7 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
                       '/farmer/crop/${widget.cropId}/history',
                     ),
             icon: const Icon(Icons.history),
-            label: const Text('ইতিহাস দেখুন'),
+            label: Text(tr('ইতিহাস দেখুন', 'View history')),
           ),
         ],
       ),
@@ -315,16 +316,16 @@ class _EditImageTile extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: onPick,
                 icon: const Icon(Icons.photo_camera_outlined),
-                label: const Text('ছবি পরিবর্তন করুন'),
+                label: Text(tr('ছবি পরিবর্তন করুন', 'Change photo')),
               ),
             ),
             if (_hasImage) ...[
               const SizedBox(width: 8),
               TextButton(
                 onPressed: onClear,
-                child: const Text(
-                  'ছবি মুছুন',
-                  style: TextStyle(color: AppColors.error),
+                child: Text(
+                  tr('ছবি মুছুন', 'Remove photo'),
+                  style: const TextStyle(color: AppColors.error),
                 ),
               ),
             ],
@@ -361,12 +362,12 @@ class _EditImageTile extends StatelessWidget {
     }
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
-      children: const [
-        Icon(Icons.add_a_photo_outlined, size: 36, color: AppColors.accent),
-        SizedBox(height: 8),
+      children: [
+        const Icon(Icons.add_a_photo_outlined, size: 36, color: AppColors.accent),
+        const SizedBox(height: 8),
         Text(
-          'ফসলের ছবি যোগ করুন',
-          style: TextStyle(
+          tr('ফসলের ছবি যোগ করুন', 'Add crop photo'),
+          style: const TextStyle(
             color: AppColors.textSecondary,
             fontWeight: FontWeight.w600,
           ),

@@ -161,11 +161,11 @@ class AppDrawer extends ConsumerWidget {
               route: '/farmer/orders'),
           _DrawerItem(
               icon: Icons.grass,
-              label: 'ফসল',
+              label: tr('ফসল', 'Crops'),
               route: '/farmer/crops'),
           _DrawerItem(
               icon: Icons.trending_up,
-              label: 'দর',
+              label: tr('দর', 'Price'),
               route: '/farmer/price'),
           _DrawerItem(
               icon: Icons.notifications_none,
@@ -177,7 +177,7 @@ class AppDrawer extends ConsumerWidget {
               route: '/farmer/profile'),
           _DrawerItem(
               icon: Icons.show_chart,
-              label: 'আয়ের ইতিহাস',
+              label: tr('আয়ের ইতিহাস', 'Income History'),
               route: '/income-history'),
         ];
       case UserRole.buyer:
@@ -193,7 +193,7 @@ class AppDrawer extends ConsumerWidget {
               route: '/buyer/trips'),
           _DrawerItem(
               icon: Icons.storefront_outlined,
-              label: 'বাজার',
+              label: tr('বাজার', 'Market'),
               route: '/buyer/marketplace'),
           _DrawerItem(
               icon: Icons.notifications_none,
@@ -205,26 +205,26 @@ class AppDrawer extends ConsumerWidget {
               route: '/buyer/profile'),
           _DrawerItem(
               icon: Icons.show_chart,
-              label: 'আয়ের ইতিহাস',
+              label: tr('আয়ের ইতিহাস', 'Income History'),
               route: '/income-history'),
         ];
       case UserRole.admin:
         return [
           _DrawerItem(
               icon: Icons.dashboard_outlined,
-              label: 'ড্যাশবোর্ড',
+              label: tr('ড্যাশবোর্ড', 'Dashboard'),
               route: '/admin'),
           _DrawerItem(
               icon: Icons.people_alt_outlined,
-              label: 'ইউজার',
+              label: tr('ইউজার', 'Users'),
               route: '/admin/users'),
           _DrawerItem(
               icon: Icons.list_alt_outlined,
-              label: 'লিস্টিং',
+              label: tr('লিস্টিং', 'Listings'),
               route: '/admin/listings'),
           _DrawerItem(
               icon: Icons.receipt_long_outlined,
-              label: 'ট্রানজ্যাকশন',
+              label: tr('ট্রানজ্যাকশন', 'Transactions'),
               route: '/admin/transactions'),
           _DrawerItem(
               icon: Icons.notifications_none,

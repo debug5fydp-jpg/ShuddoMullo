@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/utils/formatters.dart';
@@ -34,7 +35,7 @@ class AdminListingDetailScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('বাতিল'),
+            child: Text(tr('বাতিল', 'Cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -60,15 +61,15 @@ class AdminListingDetailScreen extends ConsumerWidget {
       ),
       error: (e, _) => Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(title: const Text('লিস্টিং')),
-        body: Center(child: Text('ত্রুটি: $e')),
+        appBar: AppBar(title: Text(tr('লিস্টিং', 'Listing'))),
+        body: Center(child: Text(tr('ত্রুটি: $e', 'Error: $e'))),
       ),
       data: (crop) {
         if (crop == null) {
           return Scaffold(
             backgroundColor: AppColors.background,
-            appBar: AppBar(title: const Text('লিস্টিং')),
-            body: const Center(child: Text('লিস্টিং পাওয়া যায়নি')),
+            appBar: AppBar(title: Text(tr('লিস্টিং', 'Listing'))),
+            body: Center(child: Text(tr('লিস্টিং পাওয়া যায়নি', 'Listing not found'))),
           );
         }
 
@@ -148,18 +149,18 @@ class AdminListingDetailScreen extends ConsumerWidget {
 
               // Farmer info
               _SectionCard(
-                title: 'কৃষক',
+                title: tr('কৃষক', 'Farmer'),
                 children: [
                   _KV(
-                    label: 'নাম',
-                    value: farmer?.name ?? '— লোড হচ্ছে —',
+                    label: tr('নাম', 'Name'),
+                    value: farmer?.name ?? tr('— লোড হচ্ছে —', '— loading —'),
                   ),
                   _KV(
-                    label: 'ফোন',
+                    label: tr('ফোন', 'Phone'),
                     value: farmer?.phone ?? '—',
                   ),
                   _KV(
-                    label: 'গ্রাম / ইউনিয়ন',
+                    label: tr('গ্রাম / ইউনিয়ন', 'Village / Union'),
                     value: farmer == null
                         ? '—'
                         : '${farmer.village} / ${farmer.union}',
@@ -170,36 +171,36 @@ class AdminListingDetailScreen extends ConsumerWidget {
 
               // Listing details
               _SectionCard(
-                title: 'লিস্টিং',
+                title: tr('লিস্টিং', 'Listing'),
                 children: [
                   _KV(
-                    label: 'পরিমাণ',
+                    label: tr('পরিমাণ', 'Quantity'),
                     value: Bn.kg(crop.quantityKg),
                   ),
                   _KV(
-                    label: 'তালিকাভুক্ত দর',
-                    value: '৳${Bn.d(crop.listedPricePerKg.round())}/কেজি',
+                    label: tr('তালিকাভুক্ত দর', 'Listed price'),
+                    value: '৳${Bn.d(crop.listedPricePerKg.round())}/${tr('কেজি', 'kg')}',
                     accent: AppColors.accent,
                   ),
                   _KV(
-                    label: 'ShuddhoMullo ন্যায্য দর',
+                    label: tr('ShuddhoMullo ন্যায্য দর', 'ShuddhoMullo fair price'),
                     value: Bn.priceRange(
                         crop.fairPriceLow, crop.fairPriceHigh),
                   ),
                   _KV(
-                    label: 'বাজার মূল্য',
+                    label: tr('বাজার মূল্য', 'Market price'),
                     value: crop.marketPrice > 0
-                        ? '৳${Bn.d(crop.marketPrice.round())}/কেজি'
+                        ? '৳${Bn.d(crop.marketPrice.round())}/${tr('কেজি', 'kg')}'
                         : '—',
                   ),
                   _KV(
-                    label: 'খরচ/কেজি',
+                    label: tr('খরচ/কেজি', 'Cost/kg'),
                     value: crop.costPerKg > 0
                         ? '৳${Bn.d(crop.costPerKg.round())}'
                         : '—',
                   ),
                   _KV(
-                    label: 'তৈরি হয়েছে',
+                    label: tr('তৈরি হয়েছে', 'Created'),
                     value: formatDateBn(crop.createdAt),
                   ),
                 ],
@@ -210,7 +211,7 @@ class AdminListingDetailScreen extends ConsumerWidget {
               if (crop.status != CropStatus.sold)
                 OutlinedButton.icon(
                   icon: const Icon(Icons.check_circle_outline),
-                  label: const Text('বিক্রি হিসেবে চিহ্নিত করুন'),
+                  label: Text(tr('বিক্রি হিসেবে চিহ্নিত করুন', 'Mark as sold')),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.accent,
                     side: const BorderSide(color: AppColors.accent),
@@ -219,10 +220,11 @@ class AdminListingDetailScreen extends ConsumerWidget {
                   onPressed: () async {
                     final ok = await _confirm(
                       context,
-                      title: 'নিশ্চিত?',
-                      message:
+                      title: tr('নিশ্চিত?', 'Are you sure?'),
+                      message: tr(
                           'এই লিস্টিংটি "বিক্রি হয়েছে" হিসেবে চিহ্নিত করা হবে।',
-                      confirmLabel: 'চিহ্নিত করুন',
+                          'This listing will be marked as "sold".'),
+                      confirmLabel: tr('চিহ্নিত করুন', 'Mark'),
                     );
                     if (!ok) return;
                     await ref
@@ -231,8 +233,8 @@ class AdminListingDetailScreen extends ConsumerWidget {
                     ref.invalidate(adminCropProvider(cropId));
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('লিস্টিং বিক্রি হিসেবে চিহ্নিত হয়েছে'),
+                      SnackBar(
+                        content: Text(tr('লিস্টিং বিক্রি হিসেবে চিহ্নিত হয়েছে', 'Listing marked as sold')),
                       ),
                     );
                   },
@@ -240,7 +242,7 @@ class AdminListingDetailScreen extends ConsumerWidget {
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 icon: const Icon(Icons.delete_outline),
-                label: const Text('মুছে ফেলুন'),
+                label: Text(tr('মুছে ফেলুন', 'Delete')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.error,
                   side: const BorderSide(color: AppColors.error),
@@ -249,18 +251,19 @@ class AdminListingDetailScreen extends ConsumerWidget {
                 onPressed: () async {
                   final ok = await _confirm(
                     context,
-                    title: 'লিস্টিং মুছবেন?',
-                    message:
+                    title: tr('লিস্টিং মুছবেন?', 'Delete listing?'),
+                    message: tr(
                         'এই ক্রিয়াটি আর ফিরিয়ে আনা যাবে না। নিশ্চিত?',
-                    confirmLabel: 'মুছে ফেলুন',
+                        'This action cannot be undone. Are you sure?'),
+                    confirmLabel: tr('মুছে ফেলুন', 'Delete'),
                     confirmColor: AppColors.error,
                   );
                   if (!ok) return;
                   await ref.read(cropRepositoryProvider).delete(crop.id);
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('লিস্টিং মুছে ফেলা হয়েছে'),
+                    SnackBar(
+                      content: Text(tr('লিস্টিং মুছে ফেলা হয়েছে', 'Listing deleted')),
                     ),
                   );
                   context.go('/admin/listings');
@@ -354,17 +357,17 @@ class _StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (label, fg, bg) = switch (status) {
       CropStatus.active => (
-          'সক্রিয়',
+          tr('সক্রিয়', 'Active'),
           AppColors.statusCompleted,
           AppColors.statusCompletedBg,
         ),
       CropStatus.draft => (
-          'ড্রাফট',
+          tr('ড্রাফট', 'Draft'),
           AppColors.statusPending,
           AppColors.statusPendingBg,
         ),
       CropStatus.sold => (
-          'বিক্রীত',
+          tr('বিক্রীত', 'Sold'),
           AppColors.textSecondary,
           AppColors.border,
         ),

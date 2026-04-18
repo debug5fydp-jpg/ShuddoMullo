@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/notification_bell.dart';
 import '../../../core/widgets/section_header.dart';
@@ -85,7 +86,7 @@ class FarmerDashboardScreen extends ConsumerWidget {
                 ],
               ),
               _Header(
-                farmerName: me?.name ?? 'কৃষক',
+                farmerName: me?.name ?? tr('কৃষক', 'Farmer'),
                 village: me?.village ?? '',
               ),
               const SizedBox(height: 16),
@@ -119,7 +120,7 @@ class FarmerDashboardScreen extends ConsumerWidget {
                           RegExp(r'(\d)(?=(\d{3})+$)'),
                           (m) => '${m[1]},')),
                       label: S.estimatedProfit,
-                      subLabel: 'টাকা',
+                      subLabel: tr('টাকা', 'Tk'),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -130,7 +131,7 @@ class FarmerDashboardScreen extends ConsumerWidget {
                       iconBg: AppColors.statOrangeBg,
                       value: Bn.d(pending),
                       label: S.waitingOrders,
-                      subLabel: 'টি',
+                      subLabel: tr('টি', ''),
                     ),
                   ),
                 ],
@@ -226,7 +227,7 @@ class _Header extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'কৃষক ড্যাশবোর্ড',
+                  tr('কৃষক ড্যাশবোর্ড', 'Farmer dashboard'),
                   style: TextStyle(color: Colors.white70),
                 ),
               ],
@@ -244,7 +245,7 @@ class _Header extends StatelessWidget {
               ),
               if (village.isNotEmpty)
                 Text(
-                  'গ্রাম: $village',
+                  tr('গ্রাম: $village', 'Village: $village'),
                   style: const TextStyle(color: Colors.white70, fontSize: 12),
                 ),
             ],
@@ -336,9 +337,9 @@ class _QuickActionsHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Text(
-      'দ্রুত কাজ',
-      style: TextStyle(
+    return Text(
+      tr('দ্রুত কাজ', 'Quick actions'),
+      style: const TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.w800,
         color: AppColors.textPrimary,
@@ -402,9 +403,9 @@ class _EmptyCrops extends StatelessWidget {
         children: [
           const Icon(Icons.grass, size: 48, color: AppColors.textMuted),
           const SizedBox(height: 12),
-          const Text(
-            'এখনও কোনো ফসল যোগ করা হয়নি',
-            style: TextStyle(color: AppColors.textSecondary),
+          Text(
+            tr('এখনও কোনো ফসল যোগ করা হয়নি', 'No crops added yet'),
+            style: const TextStyle(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 12),
           ElevatedButton.icon(

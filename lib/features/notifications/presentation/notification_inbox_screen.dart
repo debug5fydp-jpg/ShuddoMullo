@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_scaffold.dart';
@@ -27,7 +28,7 @@ class NotificationInboxScreen extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       actions: [
         IconButton(
-          tooltip: 'সব পড়া হিসেবে চিহ্নিত করুন',
+          tooltip: tr('সব পড়া হিসেবে চিহ্নিত করুন', 'Mark all as read'),
           // Greyed out while there's nothing unread — still tappable so
           // screen-readers can announce the label.
           icon: Icon(
@@ -46,8 +47,11 @@ class NotificationInboxScreen extends ConsumerWidget {
                   }
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('সব পড়া হিসেবে চিহ্নিত'),
+                      SnackBar(
+                        content: Text(tr(
+                          'সব পড়া হিসেবে চিহ্নিত',
+                          'All marked as read',
+                        )),
                       ),
                     );
                   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
@@ -113,24 +114,24 @@ class AdminDashboardScreen extends ConsumerWidget {
 
           // ── Charts ───────────────────────────────────────────────────
           _ChartCard(
-            title: 'সাপ্তাহিক ফসল লিস্টিং (গত ৮ সপ্তাহ)',
+            title: tr('সাপ্তাহিক ফসল লিস্টিং (গত ৮ সপ্তাহ)', 'Weekly crop listings (last 8 weeks)'),
             child: _CropsPerWeekChart(crops: crops),
           ),
           const SizedBox(height: 12),
           _ChartCard(
-            title: 'লেনদেন — পেমেন্ট পদ্ধতি অনুযায়ী',
+            title: tr('লেনদেন — পেমেন্ট পদ্ধতি অনুযায়ী', 'Transactions — by payment method'),
             child: _PaymentMethodPie(txs: txs),
           ),
           const SizedBox(height: 12),
           _ChartCard(
-            title: 'দৈনিক লেনদেনের পরিমাণ (গত ১৪ দিন)',
+            title: tr('দৈনিক লেনদেনের পরিমাণ (গত ১৪ দিন)', 'Daily transaction volume (last 14 days)'),
             child: _DailyVolumeChart(txs: txs),
           ),
 
           const SizedBox(height: 24),
-          const Text(
-            'পরিচালনা',
-            style: TextStyle(
+          Text(
+            tr('পরিচালনা', 'Management'),
+            style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
             ),
@@ -244,7 +245,7 @@ class _CropsPerWeekChart extends StatelessWidget {
                 // v is 0..7 (oldest..newest). Show label as "-Nw" in Bn.
                 final weeksAgo = (buckets.length - 1) - v.toInt();
                 final text =
-                    weeksAgo == 0 ? 'এখন' : '${Bn.d(weeksAgo)} স';
+                    weeksAgo == 0 ? tr('এখন', 'Now') : '${Bn.d(weeksAgo)} ${tr('স', 'w')}';
                 return Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
@@ -290,10 +291,10 @@ class _PaymentMethodPie extends StatelessWidget {
     final total = byMethod.values.fold<double>(0, (a, b) => a + b);
 
     if (total == 0) {
-      return const Center(
+      return Center(
         child: Text(
-          'এখনো কোনো লেনদেন নেই',
-          style: TextStyle(color: AppColors.textMuted),
+          tr('এখনো কোনো লেনদেন নেই', 'No transactions yet'),
+          style: const TextStyle(color: AppColors.textMuted),
         ),
       );
     }

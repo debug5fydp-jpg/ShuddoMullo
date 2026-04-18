@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
-import '../../../core/constants/app_strings.dart';
 import '../../../data/models/transaction.dart';
 import '../../../data/services/providers.dart';
 
@@ -120,7 +121,10 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'পরিশোধ্য: ${Bn.taka(widget.amount)}',
+                              tr(
+                                'পরিশোধ্য: ${Bn.taka(widget.amount)}',
+                                'Payable: ${Bn.taka(widget.amount)}',
+                              ),
                               style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
@@ -134,7 +138,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
                     _MethodTile(
                       method: PaymentMethod.bkash,
                       title: 'bKash',
-                      subtitle: 'মোবাইল ব্যাংকিং',
+                      subtitle: tr('মোবাইল ব্যাংকিং', 'Mobile Banking'),
                       bg: AppColors.bkashBg,
                       fg: AppColors.bkashPink,
                       groupValue: _method,
@@ -143,7 +147,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
                     _MethodTile(
                       method: PaymentMethod.nagad,
                       title: 'Nagad',
-                      subtitle: 'মোবাইল ব্যাংকিং',
+                      subtitle: tr('মোবাইল ব্যাংকিং', 'Mobile Banking'),
                       bg: AppColors.nagadBg,
                       fg: AppColors.nagadOrange,
                       groupValue: _method,
@@ -152,17 +156,20 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
                     _MethodTile(
                       method: PaymentMethod.sslcommerz,
                       title: 'SSLCommerz',
-                      subtitle: 'কার্ড ও ব্যাংক',
+                      subtitle: tr('কার্ড ও ব্যাংক', 'Card & Bank'),
                       bg: AppColors.bankBg,
                       fg: AppColors.bankBlue,
                       groupValue: _method,
                       onChanged: (v) => setState(() => _method = v),
                     ),
                     const SizedBox(height: 16),
-                    const Text(
-                      '⚠️ এটি একটি ডেমো। কোনো আসল পেমেন্ট নেওয়া হবে না।',
+                    Text(
+                      tr(
+                        '⚠️ এটি একটি ডেমো। কোনো আসল পেমেন্ট নেওয়া হবে না।',
+                        '⚠️ This is a demo. No real payment will be taken.',
+                      ),
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: AppColors.textMuted,
                         fontSize: 12,
                       ),

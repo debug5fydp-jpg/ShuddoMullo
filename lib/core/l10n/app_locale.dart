@@ -68,3 +68,10 @@ final appLocaleProvider =
     StateNotifierProvider<AppLocaleNotifier, AppLocale>((ref) {
   return AppLocaleNotifier();
 });
+
+/// Top-level locale-aware translator. Prefer this for one-off inline
+/// strings that don't belong in the centralised `S` class (e.g.
+/// screen-specific copy, validator messages, snackbar content). When
+/// English is active it returns [en]; otherwise [bn].
+String tr(String bn, String en) =>
+    AppLocale.current == AppLocale.en ? en : bn;

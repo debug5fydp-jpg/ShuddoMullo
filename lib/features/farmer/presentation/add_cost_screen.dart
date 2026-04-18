@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../data/services/providers.dart';
@@ -68,7 +69,7 @@ class _AddCostScreenState extends ConsumerState<AddCostScreen> {
     // positive otherwise the fair-price engine has nothing to work with.
     if (_total <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('অন্তত একটি খরচ লিখুন')),
+        SnackBar(content: Text(tr('অন্তত একটি খরচ লিখুন', 'Enter at least one cost'))),
       );
       return;
     }
@@ -81,7 +82,7 @@ class _AddCostScreenState extends ConsumerState<AddCostScreen> {
     if (crop == null) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ফসল খুঁজে পাওয়া যায়নি')),
+        SnackBar(content: Text(tr('ফসল খুঁজে পাওয়া যায়নি', 'Crop not found'))),
       );
       return;
     }
@@ -101,7 +102,10 @@ class _AddCostScreenState extends ConsumerState<AddCostScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'ন্যায্য মূল্য: ${Bn.d(result.fairPriceLow.round())}-${Bn.d(result.fairPriceHigh.round())} টাকা/কেজি',
+            tr(
+              'ন্যায্য মূল্য: ${Bn.d(result.fairPriceLow.round())}-${Bn.d(result.fairPriceHigh.round())} টাকা/কেজি',
+              'Fair price: ${Bn.d(result.fairPriceLow.round())}-${Bn.d(result.fairPriceHigh.round())} Tk/kg',
+            ),
           ),
         ),
       );
@@ -109,7 +113,7 @@ class _AddCostScreenState extends ConsumerState<AddCostScreen> {
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('ত্রুটি: $e')),
+        SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -180,7 +184,7 @@ class _AddCostScreenState extends ConsumerState<AddCostScreen> {
                       child: CircularProgressIndicator(
                           color: Colors.white, strokeWidth: 2),
                     )
-                  : const Text('সংরক্ষণ করুন ও ন্যায্য মূল্য দেখুন'),
+                  : Text(tr('সংরক্ষণ করুন ও ন্যায্য মূল্য দেখুন', 'Save & show fair price')),
             ),
           ],
         ),
@@ -203,7 +207,7 @@ class _AddCostScreenState extends ConsumerState<AddCostScreen> {
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: Icon(icon),
-          suffixText: 'টাকা',
+          suffixText: tr('টাকা', 'Tk'),
         ),
         validator: validator,
       ),

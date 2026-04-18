@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
@@ -84,13 +85,13 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
       await ref.read(cropRepositoryProvider).create(crop);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ফসল যোগ করা হয়েছে')),
+        SnackBar(content: Text(tr('ফসল যোগ করা হয়েছে', 'Crop added'))),
       );
       context.go('/farmer');
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('ত্রুটি: $e')),
+        SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -195,13 +196,13 @@ class _ImagePickerTile extends StatelessWidget {
         child: image == null
             ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
-                  Icon(Icons.add_a_photo_outlined,
+                children: [
+                  const Icon(Icons.add_a_photo_outlined,
                       size: 36, color: AppColors.accent),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   Text(
-                    'ফসলের ছবি যোগ করুন',
-                    style: TextStyle(
+                    tr('ফসলের ছবি যোগ করুন', 'Add crop photo'),
+                    style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w600,
                     ),

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/crop_icon.dart';
 import '../../../data/services/providers.dart';
@@ -29,14 +30,17 @@ class FarmerPriceScreen extends ConsumerWidget {
 
     if (crop == null) {
       return AppScaffold(
-        title: 'মূল্য তথ্য',
-        child: const Padding(
-          padding: EdgeInsets.all(40),
+        title: tr('মূল্য তথ্য', 'Price info'),
+        child: Padding(
+          padding: const EdgeInsets.all(40),
           child: Center(
             child: Text(
-              'ফসল যোগ করুন ও খরচ দিন — তারপর ন্যায্য মূল্য দেখুন।',
+              tr(
+                'ফসল যোগ করুন ও খরচ দিন — তারপর ন্যায্য মূল্য দেখুন।',
+                'Add a crop and enter costs — then see the fair price.',
+              ),
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.textSecondary),
+              style: const TextStyle(color: AppColors.textSecondary),
             ),
           ),
         ),
@@ -57,7 +61,7 @@ class FarmerPriceScreen extends ConsumerWidget {
     );
 
     return AppScaffold(
-      title: 'মূল্য তথ্য',
+      title: tr('মূল্য তথ্য', 'Price info'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -104,7 +108,7 @@ class FarmerPriceScreen extends ConsumerWidget {
             title: S.myCostPerKg,
             icon: Icons.calculate_outlined,
             main: Bn.d(crop.costPerKg.round()),
-            trailing: 'টাকা/কেজি',
+            trailing: tr('টাকা/কেজি', 'Tk/kg'),
             mainColor: AppColors.error,
           ),
           const SizedBox(height: 14),
@@ -114,7 +118,7 @@ class FarmerPriceScreen extends ConsumerWidget {
             title: S.fairPrice,
             icon: Icons.verified_outlined,
             main: '${Bn.d(crop.fairPriceLow.round())}-${Bn.d(crop.fairPriceHigh.round())}',
-            trailing: 'টাকা/কেজি',
+            trailing: tr('টাকা/কেজি', 'Tk/kg'),
             mainColor: AppColors.accentLight,
           ),
           const SizedBox(height: 14),
@@ -124,7 +128,7 @@ class FarmerPriceScreen extends ConsumerWidget {
             title: S.marketPrice,
             icon: Icons.storefront_outlined,
             main: Bn.d(marketPrice.round()),
-            trailing: 'টাকা/কেজি (কাছাকাছি বাজার)',
+            trailing: tr('টাকা/কেজি (কাছাকাছি বাজার)', 'Tk/kg (nearby market)'),
             mainColor: AppColors.statBlue,
           ),
           const SizedBox(height: 16),
@@ -159,7 +163,10 @@ class FarmerPriceScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'যদি আপনি ${Bn.d(marketPrice.round())} টাকা/কেজি দরে বিক্রয় করেন:',
+                  tr(
+                    'যদি আপনি ${Bn.d(marketPrice.round())} টাকা/কেজি দরে বিক্রয় করেন:',
+                    'If you sell at ${Bn.d(marketPrice.round())} Tk/kg:',
+                  ),
                   style: const TextStyle(color: Colors.white),
                 ),
                 const SizedBox(height: 12),
@@ -179,7 +186,7 @@ class FarmerPriceScreen extends ConsumerWidget {
                             style: TextStyle(color: Colors.white),
                           ),
                           Text(
-                            '${Bn.d(preview.profitPerKg.round())} টাকা',
+                            '${Bn.d(preview.profitPerKg.round())} ${tr('টাকা', 'Tk')}',
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
@@ -249,7 +256,10 @@ class FarmerPriceScreen extends ConsumerWidget {
   void _showAlertSnack(BuildContext context, String cropName) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('$cropName-এর মূল্য সতর্কতা সেট করা হয়েছে।'),
+        content: Text(tr(
+          '$cropName-এর মূল্য সতর্কতা সেট করা হয়েছে।',
+          'Price alert set for $cropName.',
+        )),
       ),
     );
   }

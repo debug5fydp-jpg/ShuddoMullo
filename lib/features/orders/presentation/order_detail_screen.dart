@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/utils/formatters.dart';
@@ -29,7 +30,7 @@ class OrderDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return AppScaffold(
-      title: 'অর্ডার বিস্তারিত',
+      title: tr('অর্ডার বিস্তারিত', 'Order Details'),
       child: FutureBuilder<PurchaseOrder?>(
         future: ref.watch(orderRepositoryProvider).fetch(orderId),
         builder: (context, snap) {
@@ -44,7 +45,7 @@ class OrderDetailScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 80),
               child: Center(
                 child: Text(
-                  'ত্রুটি: ${snap.error}',
+                  tr('ত্রুটি: ${snap.error}', 'Error: ${snap.error}'),
                   style: const TextStyle(color: AppColors.error),
                 ),
               ),
@@ -52,12 +53,12 @@ class OrderDetailScreen extends ConsumerWidget {
           }
           final order = snap.data;
           if (order == null) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: 80),
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 80),
               child: Center(
                 child: Text(
-                  'অর্ডার পাওয়া যায়নি',
-                  style: TextStyle(color: AppColors.textSecondary),
+                  tr('অর্ডার পাওয়া যায়নি', 'Order not found'),
+                  style: const TextStyle(color: AppColors.textSecondary),
                 ),
               ),
             );
@@ -149,7 +150,10 @@ class _OrderDetailBody extends ConsumerWidget {
                     ),
                   const SizedBox(height: 8),
                   Text(
-                    '${Bn.kg(order.quantityKg)}  •  ${Bn.d(order.offeredPricePerKg.round())} টাকা/কেজি',
+                    tr(
+                      '${Bn.kg(order.quantityKg)}  •  ${Bn.d(order.offeredPricePerKg.round())} টাকা/কেজি',
+                      '${Bn.kg(order.quantityKg)}  •  ${Bn.d(order.offeredPricePerKg.round())} Taka/kg',
+                    ),
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w600,
@@ -162,7 +166,7 @@ class _OrderDetailBody extends ConsumerWidget {
 
             // Farmer panel
             _PersonCard(
-              roleLabel: 'কৃষক',
+              roleLabel: tr('কৃষক', 'Farmer'),
               name: order.farmerName,
               phone: order.farmerPhone,
               location: order.farmerLocation,
@@ -171,7 +175,7 @@ class _OrderDetailBody extends ConsumerWidget {
 
             // Buyer panel
             _PersonCard(
-              roleLabel: 'মধ্যস্থতাকারী / ক্রেতা',
+              roleLabel: tr('মধ্যস্থতাকারী / ক্রেতা', 'Middleman / Buyer'),
               name: order.buyerName,
               phone: order.buyerPhone,
               location: order.buyerLocation,
@@ -266,7 +270,10 @@ class _RatingCta extends ConsumerWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'আপনি রেটিং দিয়েছেন $filled$empty',
+                        tr(
+                          'আপনি রেটিং দিয়েছেন $filled$empty',
+                          'You rated $filled$empty',
+                        ),
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
@@ -282,7 +289,7 @@ class _RatingCta extends ConsumerWidget {
         return ElevatedButton.icon(
           onPressed: () => context.push('/rate-order/${order.id}'),
           icon: const Icon(Icons.star),
-          label: const Text('রেটিং দিন'),
+          label: Text(tr('রেটিং দিন', 'Rate')),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.accent,
             foregroundColor: Colors.white,
@@ -348,7 +355,7 @@ class _PersonCard extends StatelessWidget {
                 ),
                 if (phone.isNotEmpty)
                   Text(
-                    'মোবাইল: ${Bn.d(phone)}',
+                    tr('মোবাইল: ${Bn.d(phone)}', 'Mobile: ${Bn.d(phone)}'),
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 13,
@@ -423,21 +430,25 @@ class _PriceSummary extends StatelessWidget {
       child: Column(
         children: [
           _Row(
-            label: 'পরিমাণ',
+            label: tr('পরিমাণ', 'Quantity'),
             value: Bn.kg(order.quantityKg),
           ),
           const SizedBox(height: 4),
           _Row(
-            label: 'প্রস্তাবিত মূল্য',
-            value: '${Bn.d(order.offeredPricePerKg.round())} টাকা/কেজি',
+            label: tr('প্রস্তাবিত মূল্য', 'Offered Price'),
+            value: tr(
+              '${Bn.d(order.offeredPricePerKg.round())} টাকা/কেজি',
+              '${Bn.d(order.offeredPricePerKg.round())} Taka/kg',
+            ),
           ),
           const Divider(height: 20),
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'মোট মূল্য',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                  tr('মোট মূল্য', 'Total Price'),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w800, fontSize: 15),
                 ),
               ),
               Text(
@@ -489,8 +500,10 @@ class _DeliveryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final modeLabel = switch (order.deliveryMode) {
-      DeliveryMode.buyerPickup => 'মধ্যস্থতাকারী পিকআপ করবে',
-      DeliveryMode.farmerDeliver => 'কৃষক পৌঁছে দেবে',
+      DeliveryMode.buyerPickup =>
+        tr('মধ্যস্থতাকারী পিকআপ করবে', 'Buyer will pick up'),
+      DeliveryMode.farmerDeliver =>
+        tr('কৃষক পৌঁছে দেবে', 'Farmer will deliver'),
     };
     return Container(
       padding: const EdgeInsets.all(14),
@@ -502,9 +515,9 @@ class _DeliveryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'ডেলিভারি',
-            style: TextStyle(
+          Text(
+            tr('ডেলিভারি', 'Delivery'),
+            style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,
@@ -533,7 +546,10 @@ class _DeliveryCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'পিক-আপ: ${formatDateBn(order.pickupAt!)} ${formatTime12(order.pickupAt!)}',
+                  tr(
+                    'পিক-আপ: ${formatDateBn(order.pickupAt!)} ${formatTime12(order.pickupAt!)}',
+                    'Pickup: ${formatDateBn(order.pickupAt!)} ${formatTime12(order.pickupAt!)}',
+                  ),
                   style: const TextStyle(color: AppColors.textSecondary),
                 ),
               ],
@@ -550,7 +566,10 @@ class _DeliveryCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'পৌঁছাবে: ${formatDateBn(order.deliverAt!)} ${formatTime12(order.deliverAt!)}',
+                  tr(
+                    'পৌঁছাবে: ${formatDateBn(order.deliverAt!)} ${formatTime12(order.deliverAt!)}',
+                    'Arrives: ${formatDateBn(order.deliverAt!)} ${formatTime12(order.deliverAt!)}',
+                  ),
                   style: const TextStyle(color: AppColors.textSecondary),
                 ),
               ],
@@ -572,12 +591,12 @@ class _PaymentBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
-        children: const [
-          Icon(Icons.check_circle, color: AppColors.success),
-          SizedBox(width: 8),
+        children: [
+          const Icon(Icons.check_circle, color: AppColors.success),
+          const SizedBox(width: 8),
           Text(
-            'পেমেন্ট স্ট্যাটাস: প্রাপ্ত',
-            style: TextStyle(
+            tr('পেমেন্ট স্ট্যাটাস: প্রাপ্ত', 'Payment Status: Received'),
+            style: const TextStyle(
               color: AppColors.success,
               fontWeight: FontWeight.w800,
             ),
@@ -605,14 +624,14 @@ class _StatusTimeline extends StatelessWidget {
     OrderStatus.completed,
   ];
 
-  static const _labels = <OrderStatus, String>{
-    OrderStatus.pending: 'অপেক্ষমাণ',
-    OrderStatus.discussion: 'আলোচনা',
-    OrderStatus.accepted: 'নিশ্চিত',
-    OrderStatus.pickup: 'পিক-আপ',
-    OrderStatus.transport: 'পরিবহনে',
-    OrderStatus.completed: 'সম্পন্ন',
-  };
+  static Map<OrderStatus, String> get _labels => <OrderStatus, String>{
+        OrderStatus.pending: tr('অপেক্ষমাণ', 'Pending'),
+        OrderStatus.discussion: tr('আলোচনা', 'Discussion'),
+        OrderStatus.accepted: tr('নিশ্চিত', 'Accepted'),
+        OrderStatus.pickup: tr('পিক-আপ', 'Pickup'),
+        OrderStatus.transport: tr('পরিবহনে', 'In Transit'),
+        OrderStatus.completed: tr('সম্পন্ন', 'Completed'),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -624,12 +643,12 @@ class _StatusTimeline extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
-          children: const [
-            Icon(Icons.cancel, color: AppColors.statusRejected),
-            SizedBox(width: 8),
+          children: [
+            const Icon(Icons.cancel, color: AppColors.statusRejected),
+            const SizedBox(width: 8),
             Text(
-              'অর্ডার প্রত্যাখ্যাত হয়েছে',
-              style: TextStyle(
+              tr('অর্ডার প্রত্যাখ্যাত হয়েছে', 'Order has been rejected'),
+              style: const TextStyle(
                 color: AppColors.statusRejected,
                 fontWeight: FontWeight.w800,
               ),
@@ -640,6 +659,7 @@ class _StatusTimeline extends StatelessWidget {
     }
 
     final currentIndex = _steps.indexOf(status);
+    final labels = _labels;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -650,9 +670,9 @@ class _StatusTimeline extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'অগ্রগতি',
-            style: TextStyle(
+          Text(
+            tr('অগ্রগতি', 'Progress'),
+            style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,
@@ -661,7 +681,7 @@ class _StatusTimeline extends StatelessWidget {
           const SizedBox(height: 12),
           for (var i = 0; i < _steps.length; i++)
             _TimelineRow(
-              label: _labels[_steps[i]]!,
+              label: labels[_steps[i]]!,
               done: i <= currentIndex,
               isLast: i == _steps.length - 1,
             ),

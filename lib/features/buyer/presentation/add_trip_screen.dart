@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_scaffold.dart';
@@ -115,15 +116,15 @@ class _AddTripScreenState extends ConsumerState<AddTripScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(_isEditing
-              ? 'ট্রিপ আপডেট করা হয়েছে'
-              : 'নতুন ট্রিপ তৈরি হয়েছে'),
+              ? tr('ট্রিপ আপডেট করা হয়েছে', 'Trip updated')
+              : tr('নতুন ট্রিপ তৈরি হয়েছে', 'New trip created')),
         ),
       );
       context.go('/buyer/trips');
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('ত্রুটি: $e')),
+        SnackBar(content: Text('${tr('ত্রুটি', 'Error')}: $e')),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -135,8 +136,11 @@ class _AddTripScreenState extends ConsumerState<AddTripScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('ট্রিপ মুছবেন?'),
-        content: const Text('এই ট্রিপটি মুছে ফেলা হবে। এটি পূর্বাবস্থায় ফেরানো যাবে না।'),
+        title: Text(tr('ট্রিপ মুছবেন?', 'Delete trip?')),
+        content: Text(tr(
+          'এই ট্রিপটি মুছে ফেলা হবে। এটি পূর্বাবস্থায় ফেরানো যাবে না।',
+          'This trip will be deleted. This cannot be undone.',
+        )),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -156,13 +160,13 @@ class _AddTripScreenState extends ConsumerState<AddTripScreen> {
       await ref.read(tripRepositoryProvider).delete(widget.existing!.id);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ট্রিপ মুছে ফেলা হয়েছে')),
+        SnackBar(content: Text(tr('ট্রিপ মুছে ফেলা হয়েছে', 'Trip deleted'))),
       );
       context.go('/buyer/trips');
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('ত্রুটি: $e')),
+        SnackBar(content: Text('${tr('ত্রুটি', 'Error')}: $e')),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -172,7 +176,9 @@ class _AddTripScreenState extends ConsumerState<AddTripScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      title: _isEditing ? 'ট্রিপ সম্পাদনা' : 'নতুন ট্রিপ',
+      title: _isEditing
+          ? tr('ট্রিপ সম্পাদনা', 'Edit trip')
+          : tr('নতুন ট্রিপ', 'New trip'),
       child: Form(
         key: _formKey,
         child: Column(
@@ -180,40 +186,45 @@ class _AddTripScreenState extends ConsumerState<AddTripScreen> {
           children: [
             _field(
               controller: _title,
-              label: 'ট্রিপের নাম',
+              label: tr('ট্রিপের নাম', 'Trip name'),
               icon: Icons.title,
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'প্রয়োজনীয়' : null,
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? tr('প্রয়োজনীয়', 'Required')
+                  : null,
             ),
             _DateTile(date: _date, onTap: _pickDate),
             const SizedBox(height: 14),
             _field(
               controller: _regions,
-              label: 'এলাকা (কমা দিয়ে আলাদা করুন)',
+              label: tr('এলাকা (কমা দিয়ে আলাদা করুন)',
+                  'Areas (separate with commas)'),
               icon: Icons.location_on_outlined,
               validator: (v) => (v == null || v.trim().isEmpty)
-                  ? 'অন্তত একটি এলাকা দিন'
+                  ? tr('অন্তত একটি এলাকা দিন', 'Enter at least one area')
                   : null,
             ),
             _field(
               controller: _cropNames,
-              label: 'পরিকল্পিত ফসল (কমা দিয়ে আলাদা করুন)',
+              label: tr('পরিকল্পিত ফসল (কমা দিয়ে আলাদা করুন)',
+                  'Planned crops (separate with commas)'),
               icon: Icons.grass,
             ),
             _field(
               controller: _budget,
-              label: 'বাজেট (টাকা)',
+              label: tr('বাজেট (টাকা)', 'Budget (BDT)'),
               icon: Icons.account_balance_wallet_outlined,
               keyboard: TextInputType.number,
               validator: (v) {
                 final n = double.tryParse((v ?? '').trim());
-                if (n == null || n < 0) return 'বৈধ সংখ্যা দিন';
+                if (n == null || n < 0) {
+                  return tr('বৈধ সংখ্যা দিন', 'Enter a valid number');
+                }
                 return null;
               },
             ),
             _field(
               controller: _notes,
-              label: 'নোট (ঐচ্ছিক)',
+              label: tr('নোট (ঐচ্ছিক)', 'Notes (optional)'),
               icon: Icons.sticky_note_2_outlined,
               maxLines: 3,
             ),
@@ -238,7 +249,9 @@ class _AddTripScreenState extends ConsumerState<AddTripScreen> {
                         strokeWidth: 2,
                       ),
                     )
-                  : Text(_isEditing ? S.save : 'ট্রিপ তৈরি করুন'),
+                  : Text(_isEditing
+                      ? S.save
+                      : tr('ট্রিপ তৈরি করুন', 'Create trip')),
             ),
             if (_isEditing) ...[
               const SizedBox(height: 10),
@@ -313,9 +326,9 @@ class _DateTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'তারিখ',
-                    style: TextStyle(
+                  Text(
+                    tr('তারিখ', 'Date'),
+                    style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 12,
                     ),
@@ -347,7 +360,7 @@ class _StatusPicker extends StatelessWidget {
   // Getter (not `static const`) so the status labels pick up the app's
   // current locale when the user flips the language switcher.
   static Map<TripStatus, String> get _labels => {
-        TripStatus.planned: 'পরিকল্পিত',
+        TripStatus.planned: tr('পরিকল্পিত', 'Planned'),
         TripStatus.inProgress: S.running,
         TripStatus.completed: S.completed,
       };
@@ -359,9 +372,9 @@ class _StatusPicker extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'অবস্থা',
-            style: TextStyle(
+          Text(
+            tr('অবস্থা', 'Status'),
+            style: const TextStyle(
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w600,
             ),

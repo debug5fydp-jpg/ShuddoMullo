@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/phone_launcher.dart';
 import '../../../core/widgets/app_scaffold.dart';
@@ -31,19 +32,19 @@ class FarmerOrdersScreen extends ConsumerWidget {
           ElevatedButton.icon(
             onPressed: () => context.go('/farmer/add-crop'),
             icon: const Icon(Icons.add_circle_outline),
-            label: const Text('নতুন অফার তৈরি করুন'),
+            label: Text(tr('নতুন অফার তৈরি করুন', 'Create new offer')),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 14),
             ),
           ),
           const SizedBox(height: 16),
           if (orders.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 60),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 60),
               child: Center(
                 child: Text(
-                  'এখনও কোনো অর্ডার আসেনি',
-                  style: TextStyle(color: AppColors.textSecondary),
+                  tr('এখনও কোনো অর্ডার আসেনি', 'No orders yet'),
+                  style: const TextStyle(color: AppColors.textSecondary),
                 ),
               ),
             )
@@ -129,7 +130,7 @@ class _OrderCard extends ConsumerWidget {
                                 ),
                               ),
                               Text(
-                                '${Bn.kg(order.quantityKg)}  •  ${Bn.d(order.offeredPricePerKg.round())} টাকা/কেজি',
+                                '${Bn.kg(order.quantityKg)}  •  ${Bn.d(order.offeredPricePerKg.round())} ${tr('টাকা/কেজি', 'Tk/kg')}',
                                 style: const TextStyle(
                                     color: AppColors.textSecondary),
                               ),
@@ -163,20 +164,29 @@ class _OrderCard extends ConsumerWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'মধ্যস্থতাকারী ${order.buyerName}',
+                                      tr(
+                                        'মধ্যস্থতাকারী ${order.buyerName}',
+                                        'Middleman ${order.buyerName}',
+                                      ),
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
                                     if (order.buyerPhone.isNotEmpty)
                                       Text(
-                                        'মোবাইল: ${Bn.d(order.buyerPhone)}',
+                                        tr(
+                                          'মোবাইল: ${Bn.d(order.buyerPhone)}',
+                                          'Mobile: ${order.buyerPhone}',
+                                        ),
                                         style: const TextStyle(
                                             color: AppColors.textSecondary,
                                             fontSize: 13),
                                       ),
                                     Text(
-                                      'প্রস্তাবিত মূল্য: ${Bn.d(order.offeredPricePerKg.round())} টাকা/কেজি',
+                                      tr(
+                                        'প্রস্তাবিত মূল্য: ${Bn.d(order.offeredPricePerKg.round())} টাকা/কেজি',
+                                        'Offered price: ${Bn.d(order.offeredPricePerKg.round())} Tk/kg',
+                                      ),
                                       style: const TextStyle(
                                           color: AppColors.textSecondary,
                                           fontSize: 13),
@@ -192,14 +202,14 @@ class _OrderCard extends ConsumerWidget {
                             const SizedBox(height: 8),
                             Row(
                               children: [
-                                const Text(
-                                  'পেমেন্ট স্ট্যাটাস: ',
-                                  style: TextStyle(
+                                Text(
+                                  tr('পেমেন্ট স্ট্যাটাস: ', 'Payment status: '),
+                                  style: const TextStyle(
                                       color: AppColors.textSecondary),
                                 ),
                                 Text(
-                                  'প্রাপ্ত ✓',
-                                  style: TextStyle(
+                                  tr('প্রাপ্ত ✓', 'Received ✓'),
+                                  style: const TextStyle(
                                     color: AppColors.success,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -220,9 +230,9 @@ class _OrderCard extends ConsumerWidget {
                       ),
                       child: Row(
                         children: [
-                          const Expanded(
-                              child: Text('মোট মূল্য:',
-                                  style: TextStyle(
+                          Expanded(
+                              child: Text(tr('মোট মূল্য:', 'Total price:'),
+                                  style: const TextStyle(
                                       fontWeight: FontWeight.w700))),
                           Text(
                             Bn.taka(order.totalAmount),

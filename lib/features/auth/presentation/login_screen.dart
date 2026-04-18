@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/utils/validators.dart';
 import '../providers/auth_controller.dart';
 import 'widgets/google_signin_button.dart';
@@ -39,7 +40,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('লগইন ব্যর্থ: $e')),
+        SnackBar(content: Text(tr('লগইন ব্যর্থ: $e', 'Login failed: $e'))),
       );
     }
   }
@@ -89,9 +90,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const SizedBox(height: 32),
               TextFormField(
                 controller: _email,
-                decoration: const InputDecoration(
-                  labelText: 'ইমেইল',
-                  prefixIcon: Icon(Icons.email_outlined),
+                decoration: InputDecoration(
+                  labelText: tr('ইমেইল', 'Email'),
+                  prefixIcon: const Icon(Icons.email_outlined),
                 ),
                 keyboardType: TextInputType.emailAddress,
                 validator: V.email,
@@ -100,7 +101,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               TextFormField(
                 controller: _password,
                 decoration: InputDecoration(
-                  labelText: 'পাসওয়ার্ড',
+                  labelText: tr('পাসওয়ার্ড', 'Password'),
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
                     icon: Icon(_obscure
@@ -117,7 +118,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => context.go('/forgot'),
-                  child: const Text('পাসওয়ার্ড ভুলে গেছেন?'),
+                  child: Text(tr('পাসওয়ার্ড ভুলে গেছেন?', 'Forgot password?')),
                 ),
               ),
               const SizedBox(height: 8),
@@ -141,7 +142,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
-                      'অথবা',
+                      tr('অথবা', 'or'),
                       style: TextStyle(
                         color: AppColors.textMuted,
                         fontWeight: FontWeight.w600,
@@ -156,7 +157,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const SizedBox(height: 12),
               TextButton(
                 onPressed: () => context.go('/role'),
-                child: const Text('নতুন একাউন্ট খুলতে চান? নিবন্ধন করুন'),
+                child: Text(tr('নতুন একাউন্ট খুলতে চান? নিবন্ধন করুন',
+                    'Want to open a new account? Sign up')),
               ),
             ],
           ),

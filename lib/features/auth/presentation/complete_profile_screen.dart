@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/editable_avatar.dart';
 import '../../../data/models/user_profile.dart';
@@ -62,7 +63,7 @@ class _CompleteProfileScreenState
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('ত্রুটি: $e')),
+        SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))),
       );
     }
   }
@@ -75,7 +76,7 @@ class _CompleteProfileScreenState
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('প্রোফাইল সম্পূর্ণ করুন'),
+        title: Text(tr('প্রোফাইল সম্পূর্ণ করুন', 'Complete your profile')),
         automaticallyImplyLeading: false,
       ),
       body: SafeArea(
@@ -127,9 +128,9 @@ class _CompleteProfileScreenState
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
-                'আপনার ভূমিকা বাছাই করুন',
-                style: TextStyle(
+              Text(
+                tr('আপনার ভূমিকা বাছাই করুন', 'Select your role'),
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
@@ -154,8 +155,8 @@ class _CompleteProfileScreenState
                 onChanged: (v) => setState(() => _role = v),
               ),
               const SizedBox(height: 18),
-              _field(_name, 'নাম', Icons.person_outline, V.required),
-              _field(_phone, 'ফোন নম্বর', Icons.phone, V.phone,
+              _field(_name, tr('নাম', 'Name'), Icons.person_outline, V.required),
+              _field(_phone, tr('ফোন নম্বর', 'Phone number'), Icons.phone, V.phone,
                   keyboard: TextInputType.phone),
               _field(_village, S.village, Icons.location_on_outlined,
                   V.required),
@@ -172,7 +173,7 @@ class _CompleteProfileScreenState
                           strokeWidth: 2,
                         ),
                       )
-                    : const Text('সংরক্ষণ করুন'),
+                    : Text(tr('সংরক্ষণ করুন', 'Save')),
               ),
             ],
           ),

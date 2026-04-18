@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/utils/formatters.dart';
@@ -33,26 +34,26 @@ class CropHistoryScreen extends ConsumerWidget {
 
     return cropFuture.when(
       loading: () => const _LoadingShell(),
-      error: (e, _) => _ErrorShell(message: 'ত্রুটি: $e'),
+      error: (e, _) => _ErrorShell(message: tr('ত্রুটি: $e', 'Error: $e')),
       data: (crop) {
         if (crop == null) {
-          return const _ErrorShell(message: 'ফসল খুঁজে পাওয়া যায়নি');
+          return _ErrorShell(message: tr('ফসল খুঁজে পাওয়া যায়নি', 'Crop not found'));
         }
         final costs = costsAsync.valueOrNull ?? const <CostRecord>[];
         final calcs =
             calcsAsync.valueOrNull ?? const <PriceCalculation>[];
         return AppScaffold(
-          title: '${crop.cropName} — ইতিহাস',
+          title: tr('${crop.cropName} — ইতিহাস', '${crop.cropName} — History'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _SummaryCard(crop: crop),
               const SizedBox(height: 20),
-              const SectionHeader(title: 'ন্যায্য মূল্যের গতিপথ'),
+              SectionHeader(title: tr('ন্যায্য মূল্যের গতিপথ', 'Fair-price trend')),
               const SizedBox(height: 12),
               _FairPriceChartCard(calcs: calcs),
               const SizedBox(height: 20),
-              const SectionHeader(title: 'খরচের ইতিহাস'),
+              SectionHeader(title: tr('খরচের ইতিহাস', 'Cost history')),
               const SizedBox(height: 12),
               if (costsAsync.isLoading && costs.isEmpty)
                 const Padding(
@@ -62,7 +63,7 @@ class CropHistoryScreen extends ConsumerWidget {
               else if (costs.isEmpty)
                 _EmptyBox(
                   icon: Icons.receipt_long_outlined,
-                  label: 'এখনও কোনো খরচের রেকর্ড নেই',
+                  label: tr('এখনও কোনো খরচের রেকর্ড নেই', 'No cost records yet'),
                 )
               else
                 ...costs.map(
@@ -132,7 +133,7 @@ class _SummaryCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _StatTile(
-                  label: 'বর্তমান খরচ/কেজি',
+                  label: tr('বর্তমান খরচ/কেজি', 'Current cost/kg'),
                   value: crop.costPerKg > 0
                       ? Bn.perKg(crop.costPerKg)
                       : '—',
@@ -142,7 +143,7 @@ class _SummaryCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _StatTile(
-                  label: 'ন্যায্য মূল্যের পরিসর',
+                  label: tr('ন্যায্য মূল্যের পরিসর', 'Fair price range'),
                   value: hasFair
                       ? Bn.priceRange(crop.fairPriceLow, crop.fairPriceHigh)
                       : '—',
@@ -153,7 +154,7 @@ class _SummaryCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           _StatTile(
-            label: 'সর্বশেষ বাজার দর',
+            label: tr('সর্বশেষ বাজার দর', 'Latest market rate'),
             value: crop.marketPrice > 0
                 ? Bn.perKg(crop.marketPrice)
                 : '—',
@@ -228,10 +229,10 @@ class _FairPriceChartCard extends StatelessWidget {
       child: SizedBox(
         height: 220,
         child: calcs.isEmpty
-            ? const Center(
+            ? Center(
                 child: Text(
-                  'এখনও কোনো ন্যায্য মূল্যের হিসাব নেই',
-                  style: TextStyle(color: AppColors.textMuted),
+                  tr('এখনও কোনো ন্যায্য মূল্যের হিসাব নেই', 'No fair-price calculations yet'),
+                  style: const TextStyle(color: AppColors.textMuted),
                 ),
               )
             : _buildChart(),
@@ -411,18 +412,18 @@ class _CostRecordCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          _Row(label: 'বীজের খরচ', amount: record.seedCost),
-          _Row(label: 'সারের খরচ', amount: record.fertilizerCost),
-          _Row(label: 'শ্রমিক খরচ', amount: record.laborCost),
-          _Row(label: 'পরিবহন খরচ', amount: record.transportCost),
-          _Row(label: 'অন্যান্য খরচ', amount: record.otherCost),
+          _Row(label: tr('বীজের খরচ', 'Seed cost'), amount: record.seedCost),
+          _Row(label: tr('সারের খরচ', 'Fertilizer cost'), amount: record.fertilizerCost),
+          _Row(label: tr('শ্রমিক খরচ', 'Labour cost'), amount: record.laborCost),
+          _Row(label: tr('পরিবহন খরচ', 'Transport cost'), amount: record.transportCost),
+          _Row(label: tr('অন্যান্য খরচ', 'Other cost'), amount: record.otherCost),
           const Divider(height: 20),
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'মোট খরচ',
-                  style: TextStyle(
+                  tr('মোট খরচ', 'Total cost'),
+                  style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     color: AppColors.textPrimary,
                   ),
@@ -479,9 +480,9 @@ class _LoadingShell extends StatelessWidget {
   const _LoadingShell();
   @override
   Widget build(BuildContext context) {
-    return const AppScaffold(
-      title: 'ইতিহাস',
-      child: Padding(
+    return AppScaffold(
+      title: tr('ইতিহাস', 'History'),
+      child: const Padding(
         padding: EdgeInsets.all(40),
         child: Center(child: CircularProgressIndicator()),
       ),
@@ -495,7 +496,7 @@ class _ErrorShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      title: 'ইতিহাস',
+      title: tr('ইতিহাস', 'History'),
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Center(

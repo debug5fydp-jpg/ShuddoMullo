@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/utils/formatters.dart';
@@ -80,9 +81,9 @@ class BuyerTripsScreen extends ConsumerWidget {
                 ),
                 onPressed: () => context.go('/buyer/trips/add'),
                 icon: const Icon(Icons.add),
-                label: const Text(
-                  'নতুন ট্রিপ তৈরি করুন',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                label: Text(
+                  tr('নতুন ট্রিপ তৈরি করুন', 'Create new trip'),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
             ),
@@ -98,9 +99,12 @@ class BuyerTripsScreen extends ConsumerWidget {
               ),
               data: (trips) {
                 if (trips.isEmpty) {
-                  return const _EmptyOrError(
+                  return _EmptyOrError(
                     icon: Icons.local_shipping_outlined,
-                    text: 'এখনো কোনো ট্রিপ নেই — উপরের বাটন থেকে একটি তৈরি করুন।',
+                    text: tr(
+                      'এখনো কোনো ট্রিপ নেই — উপরের বাটন থেকে একটি তৈরি করুন।',
+                      'No trips yet — create one from the button above.',
+                    ),
                   );
                 }
                 return Column(
@@ -283,7 +287,7 @@ class _TripCard extends StatelessWidget {
                     size: 18, color: AppColors.statPurple),
                 const SizedBox(width: 6),
                 Text(
-                  'বাজেট: ${Bn.taka(trip.budget)}',
+                  '${tr('বাজেট', 'Budget')}: ${Bn.taka(trip.budget)}',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ],

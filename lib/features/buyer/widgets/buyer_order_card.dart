@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/widgets/crop_icon.dart';
@@ -91,7 +92,7 @@ class BuyerOrderCard extends StatelessWidget {
                       size: 16, color: AppColors.textSecondary),
                   const SizedBox(width: 6),
                   Text(
-                    'পিক-আপ: আজ ${_hhmm(order.pickupAt!)}',
+                    '${tr('পিক-আপ', 'Pickup')}: ${tr('আজ', 'today')} ${_hhmm(order.pickupAt!)}',
                     style: const TextStyle(
                         color: AppColors.textSecondary),
                   ),

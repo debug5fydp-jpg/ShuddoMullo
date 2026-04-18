@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/widgets/crop_icon.dart';
 import '../../../data/models/crop.dart';
 
@@ -88,19 +89,19 @@ class FarmerCropCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: _Stat(
-                    label: 'জমি',
+                    label: tr('জমি', 'Land'),
                     value: Bn.acres(crop.landAcres),
                   ),
                 ),
                 Expanded(
                   child: _Stat(
                     label: S.costPerKg,
-                    value: '${Bn.d(crop.costPerKg.round())} টাকা',
+                    value: '${Bn.d(crop.costPerKg.round())} ${tr('টাকা', 'Tk')}',
                   ),
                 ),
                 Expanded(
                   child: _Stat(
-                    label: 'বাজার দর',
+                    label: tr('বাজার দর', 'Market rate'),
                     value: crop.fairPriceLow > 0
                         ? '${Bn.d(crop.fairPriceLow.round())}-${Bn.d(crop.fairPriceHigh.round())}'
                         : '—',
@@ -118,14 +119,14 @@ class FarmerCropCard extends StatelessWidget {
                       backgroundColor: AppColors.primary,
                     ),
                     onPressed: onAddCost,
-                    child: const Text('খরচ যোগ করুন'),
+                    child: Text(tr('খরচ যোগ করুন', 'Add cost')),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: ElevatedButton(
                     onPressed: onSell,
-                    child: const Text('বিক্রয় করুন'),
+                    child: Text(tr('বিক্রয় করুন', 'Sell')),
                   ),
                 ),
               ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
@@ -52,9 +53,9 @@ class _AdminListingsScreenState extends ConsumerState<AdminListingsScreen> {
           TextField(
             controller: _search,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              hintText: 'ফসল, জাত বা এলাকা',
-              prefixIcon: Icon(Icons.search),
+            decoration: InputDecoration(
+              hintText: tr('ফসল, জাত বা এলাকা', 'Crop, variety or area'),
+              prefixIcon: const Icon(Icons.search),
             ),
           ),
           const SizedBox(height: 12),
@@ -69,12 +70,12 @@ class _AdminListingsScreenState extends ConsumerState<AdminListingsScreen> {
               ),
             )
           else if (filtered.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 60),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 60),
               child: Center(
                 child: Text(
-                  'কোনো লিস্টিং পাওয়া যায়নি',
-                  style: TextStyle(color: AppColors.textSecondary),
+                  tr('কোনো লিস্টিং পাওয়া যায়নি', 'No listings found'),
+                  style: const TextStyle(color: AppColors.textSecondary),
                 ),
               ),
             )
@@ -122,7 +123,7 @@ class _AdminListingsScreenState extends ConsumerState<AdminListingsScreen> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                '৳${Bn.d(c.listedPricePerKg.round())}/কেজি',
+                                '৳${Bn.d(c.listedPricePerKg.round())}/${tr('কেজি', 'kg')}',
                                 style: const TextStyle(
                                   color: AppColors.accent,
                                   fontWeight: FontWeight.w800,

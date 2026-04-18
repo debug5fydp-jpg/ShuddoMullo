@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/utils/formatters.dart';
@@ -38,7 +39,7 @@ class AdminUserDetailScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('বাতিল'),
+            child: Text(tr('বাতিল', 'Cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -64,15 +65,15 @@ class AdminUserDetailScreen extends ConsumerWidget {
       ),
       error: (e, _) => Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(title: const Text('ব্যবহারকারী')),
-        body: Center(child: Text('ত্রুটি: $e')),
+        appBar: AppBar(title: Text(tr('ব্যবহারকারী', 'User'))),
+        body: Center(child: Text(tr('ত্রুটি: $e', 'Error: $e'))),
       ),
       data: (user) {
         if (user == null) {
           return Scaffold(
             backgroundColor: AppColors.background,
-            appBar: AppBar(title: const Text('ব্যবহারকারী')),
-            body: const Center(child: Text('ব্যবহারকারী পাওয়া যায়নি')),
+            appBar: AppBar(title: Text(tr('ব্যবহারকারী', 'User'))),
+            body: Center(child: Text(tr('ব্যবহারকারী পাওয়া যায়নি', 'User not found'))),
           );
         }
 
@@ -85,27 +86,27 @@ class AdminUserDetailScreen extends ConsumerWidget {
               const SizedBox(height: 16),
 
               _SectionCard(
-                title: 'মূল তথ্য',
+                title: tr('মূল তথ্য', 'Basic info'),
                 children: [
-                  _KV(label: 'গ্রাম', value: user.village.isEmpty ? '—' : user.village),
-                  _KV(label: 'ইউনিয়ন', value: user.union.isEmpty ? '—' : user.union),
-                  _KV(label: 'তৈরি হয়েছে', value: formatDateBn(user.createdAt)),
+                  _KV(label: tr('গ্রাম', 'Village'), value: user.village.isEmpty ? '—' : user.village),
+                  _KV(label: tr('ইউনিয়ন', 'Union'), value: user.union.isEmpty ? '—' : user.union),
+                  _KV(label: tr('তৈরি হয়েছে', 'Created'), value: formatDateBn(user.createdAt)),
                 ],
               ),
               const SizedBox(height: 12),
 
               _SectionCard(
-                title: 'পরিচয় ও আর্থিক',
+                title: tr('পরিচয় ও আর্থিক', 'Identity & finance'),
                 children: [
                   _KV(
-                    label: 'এনআইডি নম্বর',
+                    label: tr('এনআইডি নম্বর', 'NID number'),
                     value: (user.nidNumber == null || user.nidNumber!.isEmpty)
                         ? '—'
                         : Bn.d(user.nidNumber),
                   ),
                   _KV(
-                    label: 'এনআইডি যাচাই',
-                    value: user.nidVerified ? 'যাচাইকৃত' : 'অযাচাইকৃত',
+                    label: tr('এনআইডি যাচাই', 'NID verification'),
+                    value: user.nidVerified ? tr('যাচাইকৃত', 'Verified') : tr('অযাচাইকৃত', 'Unverified'),
                     accent: user.nidVerified
                         ? AppColors.statusCompleted
                         : AppColors.statusDiscussion,
@@ -123,14 +124,14 @@ class AdminUserDetailScreen extends ConsumerWidget {
                         : Bn.d(user.nagadNumber),
                   ),
                   _KV(
-                    label: 'ব্যাংক অ্যাকাউন্ট',
+                    label: tr('ব্যাংক অ্যাকাউন্ট', 'Bank account'),
                     value: (user.bankAccount == null || user.bankAccount!.isEmpty)
                         ? '—'
                         : Bn.d(user.bankAccount),
                   ),
                   if (user.isFarmer)
                     _KV(
-                      label: 'মোট জমি',
+                      label: tr('মোট জমি', 'Total land'),
                       value: user.totalLandAcres == null
                           ? '—'
                           : Bn.acres(user.totalLandAcres!),
@@ -141,17 +142,17 @@ class AdminUserDetailScreen extends ConsumerWidget {
               if (user.isBuyer) ...[
                 const SizedBox(height: 12),
                 _SectionCard(
-                  title: 'ক্রেতা পরিসংখ্যান',
+                  title: tr('ক্রেতা পরিসংখ্যান', 'Buyer stats'),
                   children: [
-                    _KV(label: 'মোট অর্ডার', value: Bn.d(user.totalOrders)),
+                    _KV(label: tr('মোট অর্ডার', 'Total orders'), value: Bn.d(user.totalOrders)),
                     _KV(
-                      label: 'রেটিং',
+                      label: tr('রেটিং', 'Rating'),
                       value: user.rating > 0
-                          ? '${Bn.d(user.rating.toStringAsFixed(1))} / ৫'
+                          ? '${Bn.d(user.rating.toStringAsFixed(1))} / ${tr('৫', '5')}'
                           : '—',
                     ),
                     _KV(
-                      label: 'সফলতার হার',
+                      label: tr('সফলতার হার', 'Success rate'),
                       value: user.successRate > 0
                           ? '${Bn.d(user.successRate)}%'
                           : '—',
@@ -174,7 +175,7 @@ class AdminUserDetailScreen extends ConsumerWidget {
                 icon: Icon(
                   user.blocked ? Icons.lock_open : Icons.block,
                 ),
-                label: Text(user.blocked ? 'আনব্লক করুন' : 'ব্লক করুন'),
+                label: Text(user.blocked ? tr('আনব্লক করুন', 'Unblock') : tr('ব্লক করুন', 'Block')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor:
                       user.blocked ? AppColors.accent : AppColors.error,
@@ -188,12 +189,12 @@ class AdminUserDetailScreen extends ConsumerWidget {
                   final ok = await _confirm(
                     context,
                     title: blocking
-                        ? 'ব্যবহারকারীকে ব্লক করবেন?'
-                        : 'ব্যবহারকারীকে আনব্লক করবেন?',
+                        ? tr('ব্যবহারকারীকে ব্লক করবেন?', 'Block this user?')
+                        : tr('ব্যবহারকারীকে আনব্লক করবেন?', 'Unblock this user?'),
                     message: blocking
-                        ? 'ব্লক করলে এই ব্যবহারকারী অ্যাপ ব্যবহার করতে পারবেন না।'
-                        : 'আনব্লক করলে এই ব্যবহারকারী আবার অ্যাপ ব্যবহার করতে পারবেন।',
-                    confirmLabel: blocking ? 'ব্লক করুন' : 'আনব্লক করুন',
+                        ? tr('ব্লক করলে এই ব্যবহারকারী অ্যাপ ব্যবহার করতে পারবেন না।', 'Once blocked this user cannot use the app.')
+                        : tr('আনব্লক করলে এই ব্যবহারকারী আবার অ্যাপ ব্যবহার করতে পারবেন।', 'Once unblocked this user can use the app again.'),
+                    confirmLabel: blocking ? tr('ব্লক করুন', 'Block') : tr('আনব্লক করুন', 'Unblock'),
                     confirmColor:
                         blocking ? AppColors.error : AppColors.accent,
                   );
@@ -207,8 +208,8 @@ class AdminUserDetailScreen extends ConsumerWidget {
                     SnackBar(
                       content: Text(
                         blocking
-                            ? 'ব্যবহারকারী ব্লক করা হয়েছে'
-                            : 'ব্যবহারকারী আনব্লক করা হয়েছে',
+                            ? tr('ব্যবহারকারী ব্লক করা হয়েছে', 'User has been blocked')
+                            : tr('ব্যবহারকারী আনব্লক করা হয়েছে', 'User has been unblocked'),
                       ),
                     ),
                   );
@@ -231,9 +232,9 @@ class _HeroPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final roleLabel = switch (user.role) {
-      UserRole.farmer => 'কৃষক',
-      UserRole.buyer => 'মধ্যস্থতাকারী / ক্রেতা',
-      UserRole.admin => 'অ্যাডমিন',
+      UserRole.farmer => tr('কৃষক', 'Farmer'),
+      UserRole.buyer => tr('মধ্যস্থতাকারী / ক্রেতা', 'Middleman / Buyer'),
+      UserRole.admin => tr('অ্যাডমিন', 'Admin'),
     };
     final photo = user.profilePhotoUrl;
     return Container(
@@ -319,9 +320,9 @@ class _HeroPanel extends StatelessWidget {
                           color: AppColors.statusRejectedBg,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Text(
-                          'ব্লকড',
-                          style: TextStyle(
+                        child: Text(
+                          tr('ব্লকড', 'Blocked'),
+                          style: const TextStyle(
                             color: AppColors.error,
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
@@ -388,14 +389,14 @@ class _RecentCropsCard extends ConsumerWidget {
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final recent = mine.take(5).toList();
     return _SectionCard(
-      title: 'সাম্প্রতিক লিস্টিং',
+      title: tr('সাম্প্রতিক লিস্টিং', 'Recent listings'),
       children: recent.isEmpty
-          ? const [
+          ? [
               Padding(
-                padding: EdgeInsets.symmetric(vertical: 6),
+                padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Text(
-                  'কোনো লিস্টিং নেই',
-                  style: TextStyle(color: AppColors.textSecondary),
+                  tr('কোনো লিস্টিং নেই', 'No listings'),
+                  style: const TextStyle(color: AppColors.textSecondary),
                 ),
               ),
             ]
@@ -451,14 +452,14 @@ class _RecentOrdersCard extends ConsumerWidget {
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final recent = mine.take(5).toList();
     return _SectionCard(
-      title: 'সাম্প্রতিক অর্ডার',
+      title: tr('সাম্প্রতিক অর্ডার', 'Recent orders'),
       children: recent.isEmpty
-          ? const [
+          ? [
               Padding(
-                padding: EdgeInsets.symmetric(vertical: 6),
+                padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Text(
-                  'কোনো অর্ডার নেই',
-                  style: TextStyle(color: AppColors.textSecondary),
+                  tr('কোনো অর্ডার নেই', 'No orders'),
+                  style: const TextStyle(color: AppColors.textSecondary),
                 ),
               ),
             ]
@@ -504,37 +505,37 @@ class _OrderStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (label, fg, bg) = switch (status) {
       OrderStatus.pending => (
-          'অপেক্ষমাণ',
+          tr('অপেক্ষমাণ', 'Pending'),
           AppColors.statusPending,
           AppColors.statusPendingBg,
         ),
       OrderStatus.discussion => (
-          'আলোচনা',
+          tr('আলোচনা', 'Discussion'),
           AppColors.statusDiscussion,
           AppColors.statusDiscussionBg,
         ),
       OrderStatus.accepted => (
-          'গৃহীত',
+          tr('গৃহীত', 'Accepted'),
           AppColors.statusCompleted,
           AppColors.statusCompletedBg,
         ),
       OrderStatus.rejected => (
-          'প্রত্যাখ্যাত',
+          tr('প্রত্যাখ্যাত', 'Rejected'),
           AppColors.error,
           AppColors.statusRejectedBg,
         ),
       OrderStatus.pickup => (
-          'পিক-আপ',
+          tr('পিক-আপ', 'Pickup'),
           AppColors.statusPickup,
           AppColors.statusPickupBg,
         ),
       OrderStatus.transport => (
-          'পরিবহনে',
+          tr('পরিবহনে', 'In transit'),
           AppColors.statusTransport,
           AppColors.statusTransportBg,
         ),
       OrderStatus.completed => (
-          'সম্পন্ন',
+          tr('সম্পন্ন', 'Completed'),
           AppColors.statusCompleted,
           AppColors.statusCompletedBg,
         ),

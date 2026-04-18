@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 
 /// The prominent "আজকের ন্যায্য মূল্য" banner from the farmer dashboard —
 /// mint-tinted card with a trend icon and the fair-price range in large
@@ -72,9 +73,9 @@ class FairPriceBanner extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Text(
-                'টাকা/কেজি',
-                style: TextStyle(
+              Text(
+                tr('টাকা/কেজি', 'Tk/kg'),
+                style: const TextStyle(
                   fontSize: 16,
                   color: AppColors.textSecondary,
                 ),

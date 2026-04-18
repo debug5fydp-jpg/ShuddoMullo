@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/utils/formatters.dart';
@@ -28,13 +29,13 @@ class AdminTransactionDetailScreen extends ConsumerWidget {
       // so the stream is almost always primed by the time we arrive.
       return Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(title: const Text('লেনদেন')),
-        body: const Center(
+        appBar: AppBar(title: Text(tr('লেনদেন', 'Transaction'))),
+        body: Center(
           child: Padding(
-            padding: EdgeInsets.all(24),
+            padding: const EdgeInsets.all(24),
             child: Text(
-              'লেনদেন পাওয়া যায়নি',
-              style: TextStyle(color: AppColors.textSecondary),
+              tr('লেনদেন পাওয়া যায়নি', 'Transaction not found'),
+              style: const TextStyle(color: AppColors.textSecondary),
             ),
           ),
         ),
@@ -45,7 +46,7 @@ class AdminTransactionDetailScreen extends ConsumerWidget {
     final payee = ref.watch(adminUserProvider(tx.payeeId)).valueOrNull;
 
     return AppScaffold(
-      title: 'লেনদেন বিস্তারিত',
+      title: tr('লেনদেন বিস্তারিত', 'Transaction details'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -92,36 +93,36 @@ class AdminTransactionDetailScreen extends ConsumerWidget {
             ),
             child: Column(
               children: [
-                _InfoRow(label: 'লেনদেন আইডি', value: tx.transactionId),
+                _InfoRow(label: tr('লেনদেন আইডি', 'Transaction ID'), value: tx.transactionId),
                 const Divider(),
                 _InfoRow(
-                  label: 'অর্ডার আইডি',
+                  label: tr('অর্ডার আইডি', 'Order ID'),
                   value: tx.orderId,
                   trailing: _CopyButton(text: tx.orderId),
                 ),
                 const Divider(),
                 _InfoRow(
-                  label: 'প্রেরক',
+                  label: tr('প্রেরক', 'Sender'),
                   value: payer?.name ?? tx.payerId,
                 ),
                 const Divider(),
                 _InfoRow(
-                  label: 'প্রাপক',
+                  label: tr('প্রাপক', 'Recipient'),
                   value: payee?.name ?? tx.payeeId,
                 ),
                 const Divider(),
                 _InfoRow(
-                  label: 'পরিমাণ',
+                  label: tr('পরিমাণ', 'Amount'),
                   value: Bn.taka(tx.amount),
                 ),
                 const Divider(),
                 _InfoRow(
-                  label: 'পদ্ধতি',
+                  label: tr('পদ্ধতি', 'Method'),
                   value: _methodLabel(tx.method),
                 ),
                 const Divider(),
                 _InfoRow(
-                  label: 'তারিখ',
+                  label: tr('তারিখ', 'Date'),
                   value: '${formatDateBn(tx.timestamp)} '
                       '${formatTime12(tx.timestamp)}',
                 ),
@@ -189,14 +190,14 @@ class _CopyButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       icon: const Icon(Icons.copy, size: 18, color: AppColors.accent),
-      tooltip: 'কপি করুন',
+      tooltip: tr('কপি করুন', 'Copy'),
       onPressed: text.isEmpty
           ? null
           : () async {
               await Clipboard.setData(ClipboardData(text: text));
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('কপি করা হয়েছে')),
+                SnackBar(content: Text(tr('কপি করা হয়েছে', 'Copied'))),
               );
             },
     );
@@ -213,17 +214,17 @@ class _TxStatusChip extends StatelessWidget {
       TransactionStatus.success => (
         AppColors.accentBg,
         AppColors.accent,
-        'সফল',
+        tr('সফল', 'Success'),
       ),
       TransactionStatus.pending => (
         AppColors.statusPendingBg,
         AppColors.statusDiscussion,
-        'প্রক্রিয়াধীন',
+        tr('প্রক্রিয়াধীন', 'Processing'),
       ),
       TransactionStatus.failed => (
         AppColors.statusRejectedBg,
         AppColors.error,
-        'ব্যর্থ',
+        tr('ব্যর্থ', 'Failed'),
       ),
     };
     return Container(

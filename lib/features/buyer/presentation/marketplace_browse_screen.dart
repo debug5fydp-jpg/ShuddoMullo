@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
@@ -16,10 +17,13 @@ enum _SortOption { newest, priceAsc, priceDesc, quantityDesc }
 
 extension on _SortOption {
   String get label => switch (this) {
-        _SortOption.newest => 'নতুন আগে',
-        _SortOption.priceAsc => 'দাম: কম থেকে বেশি',
-        _SortOption.priceDesc => 'দাম: বেশি থেকে কম',
-        _SortOption.quantityDesc => 'পরিমাণ: বেশি আগে',
+        _SortOption.newest => tr('নতুন আগে', 'Newest first'),
+        _SortOption.priceAsc =>
+          tr('দাম: কম থেকে বেশি', 'Price: low to high'),
+        _SortOption.priceDesc =>
+          tr('দাম: বেশি থেকে কম', 'Price: high to low'),
+        _SortOption.quantityDesc =>
+          tr('পরিমাণ: বেশি আগে', 'Quantity: most first'),
       };
 }
 
@@ -120,7 +124,7 @@ class _MarketplaceBrowseScreenState
         (minP != null || maxP != null ? 1 : 0);
 
     return AppScaffold(
-      title: 'মার্কেটপ্লেস',
+      title: tr('মার্কেটপ্লেস', 'Marketplace'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -157,7 +161,7 @@ class _MarketplaceBrowseScreenState
 
           // Crop-type chip row.
           if (cropNames.isNotEmpty) ...[
-            const _ChipRowLabel(label: 'ফসল'),
+            _ChipRowLabel(label: tr('ফসল', 'Crop')),
             const SizedBox(height: 6),
             SizedBox(
               height: 40,
@@ -186,7 +190,7 @@ class _MarketplaceBrowseScreenState
 
           // Location chip row.
           if (locations.isNotEmpty) ...[
-            const _ChipRowLabel(label: 'এলাকা'),
+            _ChipRowLabel(label: tr('এলাকা', 'Area')),
             const SizedBox(height: 6),
             SizedBox(
               height: 40,
@@ -226,9 +230,9 @@ class _MarketplaceBrowseScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'দাম সীমা (৳/কেজি)',
-                    style: TextStyle(
+                  Text(
+                    tr('দাম সীমা (৳/কেজি)', 'Price range (৳/kg)'),
+                    style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
                     ),
@@ -244,8 +248,8 @@ class _MarketplaceBrowseScreenState
                             FilteringTextInputFormatter.digitsOnly,
                           ],
                           onChanged: (_) => setState(() {}),
-                          decoration: const InputDecoration(
-                            hintText: 'সর্বনিম্ন',
+                          decoration: InputDecoration(
+                            hintText: tr('সর্বনিম্ন', 'Min'),
                             prefixText: '৳ ',
                           ),
                         ),
@@ -259,8 +263,8 @@ class _MarketplaceBrowseScreenState
                             FilteringTextInputFormatter.digitsOnly,
                           ],
                           onChanged: (_) => setState(() {}),
-                          decoration: const InputDecoration(
-                            hintText: 'সর্বোচ্চ',
+                          decoration: InputDecoration(
+                            hintText: tr('সর্বোচ্চ', 'Max'),
                             prefixText: '৳ ',
                           ),
                         ),
@@ -292,7 +296,7 @@ class _MarketplaceBrowseScreenState
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      '${Bn.d(activeCount)} ফিল্টার সক্রিয়',
+                      '${Bn.d(activeCount)} ${tr('ফিল্টার সক্রিয়', 'filters active')}',
                       style: const TextStyle(
                         color: AppColors.accent,
                         fontWeight: FontWeight.w700,
@@ -302,12 +306,12 @@ class _MarketplaceBrowseScreenState
                   InkWell(
                     onTap: _resetFilters,
                     borderRadius: BorderRadius.circular(8),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 4),
                       child: Text(
-                        'রিসেট',
-                        style: TextStyle(
+                        tr('রিসেট', 'Reset'),
+                        style: const TextStyle(
                           color: AppColors.accent,
                           fontWeight: FontWeight.w800,
                         ),
@@ -321,12 +325,15 @@ class _MarketplaceBrowseScreenState
           ],
 
           if (filtered.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 60),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 60),
               child: Center(
                 child: Text(
-                  'এই মুহূর্তে কোনো ফসল তালিকাভুক্ত নেই',
-                  style: TextStyle(color: AppColors.textSecondary),
+                  tr(
+                    'এই মুহূর্তে কোনো ফসল তালিকাভুক্ত নেই',
+                    'No crops listed at the moment',
+                  ),
+                  style: const TextStyle(color: AppColors.textSecondary),
                 ),
               ),
             )
@@ -599,7 +606,7 @@ class _MarketTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  '৳${Bn.d(price.round())}/কেজি',
+                  '৳${Bn.d(price.round())}/${tr('কেজি', 'kg')}',
                   style: const TextStyle(
                     color: AppColors.accent,
                     fontSize: 18,
@@ -608,7 +615,7 @@ class _MarketTile extends StatelessWidget {
                 ),
                 if (fairHigh > 0)
                   Text(
-                    'ন্যায্য: ৳${Bn.d(fairLow.round())}-${Bn.d(fairHigh.round())}',
+                    '${tr('ন্যায্য', 'Fair')}: ৳${Bn.d(fairLow.round())}-${Bn.d(fairHigh.round())}',
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 12,

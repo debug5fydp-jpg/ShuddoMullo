@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
-import '../../../core/constants/app_strings.dart';
 
 /// Success confirmation after the simulated payment completes. Shows the
 /// fake transaction id so the supervisor can see the end-to-end flow has
@@ -81,7 +82,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () => context.go('/'),
-                  child: const Text('ড্যাশবোর্ডে ফিরে যান'),
+                  child: Text(tr('ড্যাশবোর্ডে ফিরে যান', 'Back to Dashboard')),
                 ),
               ),
             ],

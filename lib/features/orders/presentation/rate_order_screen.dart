@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../data/models/order.dart';
@@ -55,7 +56,7 @@ class _RateOrderScreenState extends ConsumerState<RateOrderScreen> {
       if (me == null) {
         setState(() {
           _loading = false;
-          _loadError = 'আপনি সাইন-ইন করেননি';
+          _loadError = tr('আপনি সাইন-ইন করেননি', 'You are not signed in');
         });
         return;
       }
@@ -65,7 +66,7 @@ class _RateOrderScreenState extends ConsumerState<RateOrderScreen> {
       if (order == null) {
         setState(() {
           _loading = false;
-          _loadError = 'অর্ডার পাওয়া যায়নি';
+          _loadError = tr('অর্ডার পাওয়া যায়নি', 'Order not found');
         });
         return;
       }
@@ -94,7 +95,7 @@ class _RateOrderScreenState extends ConsumerState<RateOrderScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _loadError = 'ত্রুটি: $e';
+        _loadError = tr('ত্রুটি: $e', 'Error: $e');
       });
     }
   }
@@ -102,7 +103,12 @@ class _RateOrderScreenState extends ConsumerState<RateOrderScreen> {
   Future<void> _submit() async {
     if (_stars < 1) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('অনুগ্রহ করে ১-৫ তারকা নির্বাচন করুন')),
+        SnackBar(
+          content: Text(tr(
+            'অনুগ্রহ করে ১-৫ তারকা নির্বাচন করুন',
+            'Please select 1-5 stars',
+          )),
+        ),
       );
       return;
     }
@@ -134,13 +140,13 @@ class _RateOrderScreenState extends ConsumerState<RateOrderScreen> {
       ));
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('রেটিং জমা হয়েছে')),
+        SnackBar(content: Text(tr('রেটিং জমা হয়েছে', 'Rating submitted'))),
       );
       context.pop();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('ত্রুটি: $e')),
+        SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))),
       );
       setState(() => _saving = false);
     }
@@ -149,7 +155,7 @@ class _RateOrderScreenState extends ConsumerState<RateOrderScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      title: 'রেটিং দিন',
+      title: tr('রেটিং দিন', 'Rate'),
       child: _buildBody(),
     );
   }
@@ -176,15 +182,19 @@ class _RateOrderScreenState extends ConsumerState<RateOrderScreen> {
     final order = _order!;
     final me = ref.watch(currentUserProvider).valueOrNull;
     if (me == null) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 80),
-        child: Center(child: Text('আপনি সাইন-ইন করেননি')),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 80),
+        child: Center(
+          child: Text(tr('আপনি সাইন-ইন করেননি', 'You are not signed in')),
+        ),
       );
     }
 
     final iAmBuyer = me.uid == order.buyerId;
     final otherName = iAmBuyer ? order.farmerName : order.buyerName;
-    final otherRoleLabel = iAmBuyer ? 'কৃষক' : 'মধ্যস্থতাকারী / ক্রেতা';
+    final otherRoleLabel = iAmBuyer
+        ? tr('কৃষক', 'Farmer')
+        : tr('মধ্যস্থতাকারী / ক্রেতা', 'Middleman / Buyer');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -195,9 +205,9 @@ class _RateOrderScreenState extends ConsumerState<RateOrderScreen> {
         if (_alreadyRated && _existingRating != null) ...[
           _AlreadyRatedPanel(rating: _existingRating!),
         ] else ...[
-          const Text(
-            'তারকা নির্বাচন করুন',
-            style: TextStyle(
+          Text(
+            tr('তারকা নির্বাচন করুন', 'Select stars'),
+            style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,
@@ -213,9 +223,9 @@ class _RateOrderScreenState extends ConsumerState<RateOrderScreen> {
             controller: _commentCtrl,
             maxLines: 4,
             maxLength: 300,
-            decoration: const InputDecoration(
-              labelText: 'মতামত (ঐচ্ছিক)',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: tr('মতামত (ঐচ্ছিক)', 'Comment (optional)'),
+              border: const OutlineInputBorder(),
               alignLabelWithHint: true,
             ),
           ),
@@ -232,7 +242,7 @@ class _RateOrderScreenState extends ConsumerState<RateOrderScreen> {
                     ),
                   )
                 : const Icon(Icons.send),
-            label: const Text('জমা দিন'),
+            label: Text(tr('জমা দিন', 'Submit')),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.accent,
               foregroundColor: Colors.white,
@@ -344,9 +354,9 @@ class _AlreadyRatedPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'আপনি ইতিমধ্যে রেটিং দিয়েছেন',
-            style: TextStyle(
+          Text(
+            tr('আপনি ইতিমধ্যে রেটিং দিয়েছেন', 'You have already rated'),
+            style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,

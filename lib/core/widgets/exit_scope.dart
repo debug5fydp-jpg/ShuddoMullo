@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../l10n/app_locale.dart';
 import '../theme/app_colors.dart';
 
 /// Global back-button interceptor. Mounted once at the top of the router
@@ -46,17 +47,20 @@ class ExitScope extends StatelessWidget {
       context: context,
       barrierDismissible: true,
       builder: (ctx) => AlertDialog(
-        title: const Text('অ্যাপ বন্ধ করবেন?'),
-        content: const Text('আপনি কি অ্যাপটি বন্ধ করতে চান?'),
+        title: Text(tr('অ্যাপ বন্ধ করবেন?', 'Close the app?')),
+        content: Text(tr(
+          'আপনি কি অ্যাপটি বন্ধ করতে চান?',
+          'Do you want to close the app?',
+        )),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('না'),
+            child: Text(tr('না', 'No')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('হ্যাঁ, বন্ধ করুন'),
+            child: Text(tr('হ্যাঁ, বন্ধ করুন', 'Yes, close')),
           ),
         ],
       ),

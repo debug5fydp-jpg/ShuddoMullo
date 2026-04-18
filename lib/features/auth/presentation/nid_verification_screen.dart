@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../data/models/user_profile.dart';
@@ -67,7 +68,7 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('আপলোড ব্যর্থ: $e')),
+        SnackBar(content: Text(tr('আপলোড ব্যর্থ: $e', 'Upload failed: $e'))),
       );
     } finally {
       if (mounted) setState(() => _uploading = false);
@@ -77,13 +78,15 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
   Future<void> _submit(UserProfile me) async {
     if (_uploadedUrl == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('অনুগ্রহ করে NID কার্ডের ছবি যোগ করুন')),
+        SnackBar(
+            content: Text(tr('অনুগ্রহ করে NID কার্ডের ছবি যোগ করুন',
+                'Please add a photo of your NID card'))),
       );
       return;
     }
     if (_nid.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('NID নম্বর দিন')),
+        SnackBar(content: Text(tr('NID নম্বর দিন', 'Enter NID number'))),
       );
       return;
     }
@@ -97,15 +100,16 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
       await ref.read(authRepositoryProvider).updateProfile(updated);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('NID যাচাইকরণের জন্য জমা দেওয়া হয়েছে'),
+        SnackBar(
+          content: Text(tr('NID যাচাইকরণের জন্য জমা দেওয়া হয়েছে',
+              'Submitted for NID verification')),
         ),
       );
       if (context.canPop()) context.pop();
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('ত্রুটি: $e')),
+        SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -130,16 +134,16 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
     final readOnly = status == NidStatus.verified && !_allowEdit;
 
     return AppScaffold(
-      title: 'NID যাচাইকরণ',
+      title: tr('NID যাচাইকরণ', 'NID verification'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _StatusBanner(status: status),
           if (_pickedImage != null || me.nidImageUrl != null) ...[
             const SizedBox(height: 16),
-            const Text(
-              'বর্তমান NID ছবি',
-              style: TextStyle(
+            Text(
+              tr('বর্তমান NID ছবি', 'Current NID image'),
+              style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
@@ -177,9 +181,9 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
             ),
           ],
           const SizedBox(height: 20),
-          const Text(
-            'NID নম্বর',
-            style: TextStyle(
+          Text(
+            tr('NID নম্বর', 'NID number'),
+            style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -196,9 +200,9 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          const Text(
-            'NID কার্ডের ছবি',
-            style: TextStyle(
+          Text(
+            tr('NID কার্ডের ছবি', 'NID card image'),
+            style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -216,7 +220,7 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
             OutlinedButton.icon(
               onPressed: () => setState(() => _allowEdit = true),
               icon: const Icon(Icons.edit),
-              label: const Text('পরিবর্তন করুন'),
+              label: Text(tr('পরিবর্তন করুন', 'Change')),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
@@ -233,7 +237,7 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
                         strokeWidth: 2,
                       ),
                     )
-                  : const Text('জমা দিন'),
+                  : Text(tr('জমা দিন', 'Submit')),
             ),
           const SizedBox(height: 8),
           OutlinedButton(
@@ -263,22 +267,24 @@ class _StatusBanner extends StatelessWidget {
           AppColors.accentBg,
           AppColors.accent,
           Icons.verified,
-          'যাচাইকৃত ✓',
-          'আপনার NID যাচাই করা হয়েছে।',
+          tr('যাচাইকৃত ✓', 'Verified ✓'),
+          tr('আপনার NID যাচাই করা হয়েছে।', 'Your NID has been verified.'),
         ),
       NidStatus.pending => (
           const Color(0xFFFFF4E0),
           const Color(0xFFB8780C),
           Icons.hourglass_top,
-          'পর্যালোচনাধীন',
-          'অ্যাডমিন পর্যালোচনার অপেক্ষায় রয়েছে।',
+          tr('পর্যালোচনাধীন', 'Under review'),
+          tr('অ্যাডমিন পর্যালোচনার অপেক্ষায় রয়েছে।',
+              'Waiting for admin review.'),
         ),
       NidStatus.notSubmitted => (
           AppColors.surface,
           AppColors.textSecondary,
           Icons.info_outline,
-          'জমা দেওয়া হয়নি',
-          'NID কার্ডের ছবি ও নম্বর জমা দিন।',
+          tr('জমা দেওয়া হয়নি', 'Not submitted'),
+          tr('NID কার্ডের ছবি ও নম্বর জমা দিন।',
+              'Submit a photo of your NID card and the number.'),
         ),
     };
     return Container(
@@ -363,13 +369,13 @@ class _ImagePickerCard extends StatelessWidget {
             : url == null
                 ? Column(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.add_a_photo_outlined,
+                    children: [
+                      const Icon(Icons.add_a_photo_outlined,
                           size: 40, color: AppColors.accent),
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       Text(
-                        'NID কার্ডের ছবি যোগ করুন',
-                        style: TextStyle(
+                        tr('NID কার্ডের ছবি যোগ করুন', 'Add NID card image'),
+                        style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
                         ),
@@ -388,15 +394,15 @@ class _ImagePickerCard extends StatelessWidget {
                             color: Colors.black54,
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.camera_alt,
+                              const Icon(Icons.camera_alt,
                                   color: Colors.white, size: 14),
-                              SizedBox(width: 4),
+                              const SizedBox(width: 4),
                               Text(
-                                'পরিবর্তন',
-                                style: TextStyle(
+                                tr('পরিবর্তন', 'Change'),
+                                style: const TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w700,
                                     fontSize: 12),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/utils/validators.dart';
 import '../../../data/models/user_profile.dart';
 import '../providers/auth_controller.dart';
@@ -56,7 +57,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('নিবন্ধন ব্যর্থ: $e')),
+        SnackBar(content: Text(tr('নিবন্ধন ব্যর্থ: $e', 'Sign up failed: $e'))),
       );
     }
   }
@@ -72,21 +73,21 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text('$roleLabel নিবন্ধন')),
+      appBar: AppBar(title: Text(tr('$roleLabel নিবন্ধন', '$roleLabel signup'))),
       body: SafeArea(
         child: Form(
           key: _formKey,
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              _field(_name, 'নাম', Icons.person_outline, V.required),
-              _field(_phone, 'ফোন নম্বর', Icons.phone, V.phone,
+              _field(_name, tr('নাম', 'Name'), Icons.person_outline, V.required),
+              _field(_phone, tr('ফোন নম্বর', 'Phone number'), Icons.phone, V.phone,
                   keyboard: TextInputType.phone),
-              _field(_email, 'ইমেইল', Icons.email_outlined, V.email,
+              _field(_email, tr('ইমেইল', 'Email'), Icons.email_outlined, V.email,
                   keyboard: TextInputType.emailAddress),
               _field(
                 _password,
-                'পাসওয়ার্ড',
+                tr('পাসওয়ার্ড', 'Password'),
                 Icons.lock_outline,
                 V.password,
                 obscure: _obscure,
@@ -117,7 +118,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               const SizedBox(height: 12),
               TextButton(
                 onPressed: () => context.go('/login'),
-                child: const Text('ইতিমধ্যেই একাউন্ট আছে? লগইন করুন'),
+                child: Text(tr('ইতিমধ্যেই একাউন্ট আছে? লগইন করুন',
+                    'Already have an account? Log in')),
               ),
             ],
           ),

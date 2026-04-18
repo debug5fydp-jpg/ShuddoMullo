@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
@@ -98,9 +99,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       setState(() => _submitting = false);
       _startResendCountdown();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('রিসেট লিংক আবার পাঠানো হয়েছে'),
-          duration: Duration(seconds: 3),
+        SnackBar(
+          content: Text(tr('রিসেট লিংক আবার পাঠানো হয়েছে', 'Reset link sent again')),
+          duration: const Duration(seconds: 3),
         ),
       );
     } on Object catch (e) {
@@ -122,26 +123,32 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     if (e is FirebaseAuthException) {
       switch (e.code) {
         case 'invalid-email':
-          return 'ইমেইল ঠিকানাটি সঠিক নয়।';
+          return tr('ইমেইল ঠিকানাটি সঠিক নয়।', 'The email address is not valid.');
         case 'user-not-found':
-          return 'এই ইমেইলের সাথে কোনো একাউন্ট পাওয়া যায়নি।';
+          return tr('এই ইমেইলের সাথে কোনো একাউন্ট পাওয়া যায়নি।',
+              'No account was found with this email.');
         case 'missing-email':
-          return 'দয়া করে ইমেইল ঠিকানা দিন।';
+          return tr('দয়া করে ইমেইল ঠিকানা দিন।', 'Please enter an email address.');
         case 'too-many-requests':
-          return 'একাধিক চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।';
+          return tr('একাধিক চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
+              'Too many attempts. Please try again in a moment.');
         case 'network-request-failed':
-          return 'ইন্টারনেট সংযোগে সমস্যা হচ্ছে। সংযোগ দেখে আবার চেষ্টা করুন।';
+          return tr('ইন্টারনেট সংযোগে সমস্যা হচ্ছে। সংযোগ দেখে আবার চেষ্টা করুন।',
+              'Internet connection problem. Check your connection and try again.');
         default:
-          return e.message ?? 'কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।';
+          return e.message ??
+              tr('কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।',
+                  'Something went wrong. Please try again.');
       }
     }
-    return 'কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।';
+    return tr('কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।',
+        'Something went wrong. Please try again.');
   }
 
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      title: 'পাসওয়ার্ড রিসেট',
+      title: tr('পাসওয়ার্ড রিসেট', 'Password reset'),
       child: _sent ? _buildSuccessPanel() : _buildForm(),
     );
   }
@@ -152,9 +159,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'আপনার একাউন্টের ইমেইল দিন, আমরা পাসওয়ার্ড রিসেট লিংক পাঠিয়ে দেব।',
-            style: TextStyle(color: AppColors.textSecondary),
+          Text(
+            tr(
+              'আপনার একাউন্টের ইমেইল দিন, আমরা পাসওয়ার্ড রিসেট লিংক পাঠিয়ে দেব।',
+              "Enter your account's email and we'll send you a password reset link.",
+            ),
+            style: const TextStyle(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 20),
           if (_errorMessage != null) ...[
@@ -163,9 +173,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           ],
           TextFormField(
             controller: _email,
-            decoration: const InputDecoration(
-              labelText: 'ইমেইল',
-              prefixIcon: Icon(Icons.email_outlined),
+            decoration: InputDecoration(
+              labelText: tr('ইমেইল', 'Email'),
+              prefixIcon: const Icon(Icons.email_outlined),
             ),
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
@@ -184,12 +194,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                       strokeWidth: 2,
                     ),
                   )
-                : const Text('রিসেট লিংক পাঠান'),
+                : Text(tr('রিসেট লিংক পাঠান', 'Send reset link')),
           ),
           const SizedBox(height: 12),
           TextButton(
             onPressed: () => context.go('/login'),
-            child: const Text('লগইনে ফিরে যান'),
+            child: Text(tr('লগইনে ফিরে যান', 'Back to login')),
           ),
         ],
       ),
@@ -199,8 +209,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   Widget _buildSuccessPanel() {
     final canResend = _resendRemaining == 0 && !_submitting;
     final resendLabel = _resendRemaining > 0
-        ? 'আবার পাঠান ($_resendRemaining সে.)'
-        : 'আবার পাঠান';
+        ? tr('আবার পাঠান ($_resendRemaining সে.)',
+            'Resend ($_resendRemaining s)')
+        : tr('আবার পাঠান', 'Resend');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -222,10 +233,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           ),
         ),
         const SizedBox(height: 20),
-        const Center(
+        Center(
           child: Text(
-            'ইমেইল পাঠানো হয়েছে',
-            style: TextStyle(
+            tr('ইমেইল পাঠানো হয়েছে', 'Email sent'),
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
               color: AppColors.primary,
@@ -251,19 +262,24 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     height: 1.5,
                   ),
                   children: [
-                    const TextSpan(text: 'পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে '),
+                    TextSpan(
+                        text: tr('পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে ',
+                            'Password reset link sent to ')),
                     TextSpan(
                       text: _sentToEmail,
                       style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
-                    const TextSpan(text: ' ঠিকানায়।'),
+                    TextSpan(text: tr(' ঠিকানায়।', '.')),
                   ],
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'আপনার ইনবক্স দেখুন — না পেলে স্প্যাম / জাঙ্ক ফোল্ডারটিও চেক করুন।',
-                style: TextStyle(
+              Text(
+                tr(
+                  'আপনার ইনবক্স দেখুন — না পেলে স্প্যাম / জাঙ্ক ফোল্ডারটিও চেক করুন।',
+                  "Check your inbox — if you can't find it, also check your spam / junk folder.",
+                ),
+                style: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 13,
                   height: 1.5,
@@ -306,7 +322,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ElevatedButton.icon(
           onPressed: () => context.go('/login'),
           icon: const Icon(Icons.arrow_back),
-          label: const Text('লগইনে ফিরে যান'),
+          label: Text(tr('লগইনে ফিরে যান', 'Back to login')),
         ),
         const SizedBox(height: 14),
         Center(
@@ -318,7 +334,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               });
               _resendTimer?.cancel();
             },
-            child: const Text('অন্য ইমেইল ব্যবহার করুন'),
+            child: Text(tr('অন্য ইমেইল ব্যবহার করুন', 'Use a different email')),
           ),
         ),
       ],

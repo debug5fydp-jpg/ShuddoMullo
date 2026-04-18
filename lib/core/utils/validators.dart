@@ -1,32 +1,50 @@
+import '../l10n/app_locale.dart';
+
 /// Simple form validators. Kept tiny on purpose — thesis demo, not production.
 class V {
   V._();
 
-  static String? required(String? v, [String msg = 'আবশ্যক']) =>
-      (v == null || v.trim().isEmpty) ? msg : null;
+  static String? required(String? v, [String? msg]) =>
+      (v == null || v.trim().isEmpty)
+          ? (msg ?? tr('আবশ্যক', 'Required'))
+          : null;
 
   static String? email(String? v) {
-    if (v == null || v.trim().isEmpty) return 'ইমেইল দিন';
+    if (v == null || v.trim().isEmpty) {
+      return tr('ইমেইল দিন', 'Enter email');
+    }
     final re = RegExp(r'^[\w.\-+]+@[\w\-]+\.[\w\-.]+$');
-    return re.hasMatch(v.trim()) ? null : 'সঠিক ইমেইল দিন';
+    return re.hasMatch(v.trim())
+        ? null
+        : tr('সঠিক ইমেইল দিন', 'Enter a valid email');
   }
 
   static String? password(String? v) {
-    if (v == null || v.isEmpty) return 'পাসওয়ার্ড দিন';
-    return v.length < 6 ? 'অন্তত ৬ অক্ষরের পাসওয়ার্ড' : null;
+    if (v == null || v.isEmpty) {
+      return tr('পাসওয়ার্ড দিন', 'Enter password');
+    }
+    return v.length < 6
+        ? tr('অন্তত ৬ অক্ষরের পাসওয়ার্ড', 'Password must be at least 6 characters')
+        : null;
   }
 
   static String? phone(String? v) {
-    if (v == null || v.trim().isEmpty) return 'ফোন নম্বর দিন';
+    if (v == null || v.trim().isEmpty) {
+      return tr('ফোন নম্বর দিন', 'Enter phone number');
+    }
     final digits = v.replaceAll(RegExp(r'\D'), '');
-    return digits.length >= 10 ? null : 'সঠিক ফোন নম্বর দিন';
+    return digits.length >= 10
+        ? null
+        : tr('সঠিক ফোন নম্বর দিন', 'Enter a valid phone number');
   }
 
   static String? positiveNum(String? v) {
-    if (v == null || v.trim().isEmpty) return 'মান দিন';
+    if (v == null || v.trim().isEmpty) return tr('মান দিন', 'Enter a value');
     final n = num.tryParse(v.trim());
-    if (n == null) return 'সংখ্যা দিন';
-    if (n <= 0) return 'শূন্যের বেশি মান দিন';
+    if (n == null) return tr('সংখ্যা দিন', 'Enter a number');
+    if (n <= 0) {
+      return tr('শূন্যের বেশি মান দিন', 'Enter a value greater than zero');
+    }
     return null;
   }
 
@@ -36,8 +54,8 @@ class V {
   static String? nonNegativeNum(String? v) {
     if (v == null || v.trim().isEmpty) return null;
     final n = num.tryParse(v.trim());
-    if (n == null) return 'সংখ্যা দিন';
-    if (n < 0) return 'ঋণাত্মক মান নয়';
+    if (n == null) return tr('সংখ্যা দিন', 'Enter a number');
+    if (n < 0) return tr('ঋণাত্মক মান নয়', 'Value cannot be negative');
     return null;
   }
 }

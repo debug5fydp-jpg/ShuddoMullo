@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../data/models/crop.dart';
@@ -63,7 +64,7 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
     if (crop == null) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ফসল খুঁজে পাওয়া যায়নি')),
+        SnackBar(content: Text(tr('ফসল খুঁজে পাওয়া যায়নি', 'Crop not found'))),
       );
       return;
     }
@@ -78,13 +79,13 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
       await ref.read(cropRepositoryProvider).update(updated);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('মার্কেটপ্লেসে প্রকাশিত হয়েছে')),
+        SnackBar(content: Text(tr('মার্কেটপ্লেসে প্রকাশিত হয়েছে', 'Listed on marketplace'))),
       );
       context.go('/farmer/orders');
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('ত্রুটি: $e')),
+        SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -94,23 +95,26 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      title: 'মার্কেটপ্লেসে বিক্রি',
+      title: tr('মার্কেটপ্লেসে বিক্রি', 'Sell on marketplace'),
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'ফসলের পরিমাণ ও বিক্রয় মূল্য নিশ্চিত করুন। বিক্রয় তালিকায় প্রকাশের পর মধ্যস্থতাকারীরা অফার পাঠাবে।',
-              style: TextStyle(color: AppColors.textSecondary),
+            Text(
+              tr(
+                'ফসলের পরিমাণ ও বিক্রয় মূল্য নিশ্চিত করুন। বিক্রয় তালিকায় প্রকাশের পর মধ্যস্থতাকারীরা অফার পাঠাবে।',
+                'Confirm the quantity and sale price. Once listed, middlemen will send offers.',
+              ),
+              style: const TextStyle(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _quantity,
               decoration: InputDecoration(
                 labelText: S.quantity,
-                suffixText: 'কেজি',
-                prefixIcon: Icon(Icons.scale),
+                suffixText: tr('কেজি', 'kg'),
+                prefixIcon: const Icon(Icons.scale),
               ),
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
@@ -119,10 +123,10 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
             const SizedBox(height: 14),
             TextFormField(
               controller: _price,
-              decoration: const InputDecoration(
-                labelText: 'বিক্রয় মূল্য (প্রতি কেজি)',
-                suffixText: 'টাকা',
-                prefixIcon: SizedBox(
+              decoration: InputDecoration(
+                labelText: tr('বিক্রয় মূল্য (প্রতি কেজি)', 'Sale price (per kg)'),
+                suffixText: tr('টাকা', 'Tk'),
+                prefixIcon: const SizedBox(
                   width: 48,
                   child: Center(
                     child: Text(
@@ -155,7 +159,10 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'প্রত্যাশিত মোট মূল্য: ${Bn.taka(_estimate())}',
+                      tr(
+                        'প্রত্যাশিত মোট মূল্য: ${Bn.taka(_estimate())}',
+                        'Expected total: ${Bn.taka(_estimate())}',
+                      ),
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),

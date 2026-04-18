@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
@@ -145,15 +146,18 @@ class BuyerDashboardScreen extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppColors.border),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.inbox_outlined,
+                    const Icon(Icons.inbox_outlined,
                         color: AppColors.textMuted),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'এখনও কোনো সক্রিয় অর্ডার নেই — মার্কেটপ্লেস থেকে ফসল কিনুন।',
-                        style: TextStyle(color: AppColors.textSecondary),
+                        tr(
+                          'এখনও কোনো সক্রিয় অর্ডার নেই — মার্কেটপ্লেস থেকে ফসল কিনুন।',
+                          'No active orders yet — buy crops from the marketplace.',
+                        ),
+                        style: const TextStyle(color: AppColors.textSecondary),
                       ),
                     ),
                   ],
@@ -170,7 +174,7 @@ class BuyerDashboardScreen extends ConsumerWidget {
               child: ElevatedButton.icon(
                 onPressed: () => context.go('/buyer/marketplace'),
                 icon: const Icon(Icons.storefront),
-                label: const Text('মার্কেটপ্লেস ব্রাউজ করুন'),
+                label: Text(tr('মার্কেটপ্লেস ব্রাউজ করুন', 'Browse marketplace')),
               ),
             ),
           ],

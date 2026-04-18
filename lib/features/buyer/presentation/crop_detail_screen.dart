@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
@@ -67,7 +68,7 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
       await ref.read(orderRepositoryProvider).create(order);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('অনুরোধ পাঠানো হয়েছে')),
+        SnackBar(content: Text(tr('অনুরোধ পাঠানো হয়েছে', 'Request sent'))),
       );
       context.go('/buyer/orders');
     } finally {
@@ -159,23 +160,24 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
                 children: [
                   Expanded(
                     child: _Info(
-                      label: 'তালিকাভুক্ত পরিমাণ',
+                      label: tr('তালিকাভুক্ত পরিমাণ', 'Listed quantity'),
                       value: Bn.kg(crop.quantityKg),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: _Info(
-                      label: 'তালিকাভুক্ত দর',
-                      value: '৳${Bn.d(crop.listedPricePerKg.round())}/কেজি',
+                      label: tr('তালিকাভুক্ত দর', 'Listed price'),
+                      value:
+                          '৳${Bn.d(crop.listedPricePerKg.round())}/${tr('কেজি', 'kg')}',
                       accent: AppColors.accent,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
-              const Text('অফার পাঠান',
-                  style: TextStyle(
+              Text(tr('অফার পাঠান', 'Send offer'),
+                  style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                   )),
@@ -186,7 +188,7 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
                   labelText: S.quantity,
-                  suffixText: 'কেজি',
+                  suffixText: tr('কেজি', 'kg'),
                 ),
               ),
               const SizedBox(height: 10),
@@ -194,9 +196,10 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
                 controller: _price,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'প্রস্তাবিত দর (প্রতি কেজি)',
-                  suffixText: 'টাকা',
+                decoration: InputDecoration(
+                  labelText: tr('প্রস্তাবিত দর (প্রতি কেজি)',
+                      'Proposed price (per kg)'),
+                  suffixText: tr('টাকা', 'BDT'),
                 ),
               ),
               const SizedBox(height: 16),
@@ -210,7 +213,7 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
                             color: Colors.white, strokeWidth: 2),
                       )
                     : const Icon(Icons.send),
-                label: const Text('অফার পাঠান'),
+                label: Text(tr('অফার পাঠান', 'Send offer')),
               ),
             ],
           ),

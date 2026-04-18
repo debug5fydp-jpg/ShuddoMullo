@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/editable_avatar.dart';
 import '../../../core/widgets/nid_image_viewer.dart';
@@ -90,9 +91,9 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
               ],
             ),
             const SizedBox(height: 8),
-            const Text(
-              'প্রোফাইল ও সেটিংস',
-              style: TextStyle(
+            Text(
+              tr('প্রোফাইল ও সেটিংস', 'Profile & settings'),
+              style: const TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w800,
                 color: AppColors.textPrimary,
@@ -155,21 +156,21 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                         child: _BigStat(
                           value:
                               Bn.d(me.totalOrders == 0 ? 156 : me.totalOrders),
-                          label: 'মোট অর্ডার',
+                          label: tr('মোট অর্ডার', 'Total orders'),
                         ),
                       ),
                       Expanded(
                         child: _BigStat(
                           value:
                               Bn.d(me.rating == 0 ? '4.8' : me.rating.toStringAsFixed(1)),
-                          label: 'রেটিং',
+                          label: tr('রেটিং', 'Rating'),
                         ),
                       ),
                       Expanded(
                         child: _BigStat(
                           value:
                               '${Bn.d(me.successRate == 0 ? 95 : me.successRate)}%',
-                          label: 'সফলতা',
+                          label: tr('সফলতা', 'Success'),
                         ),
                       ),
                     ],
@@ -180,7 +181,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
             if (me.nidNumber != null || me.nidImageUrl != null) ...[
               const SizedBox(height: 16),
               _Card(
-                title: 'প্রোফাইল তথ্য',
+                title: tr('প্রোফাইল তথ্য', 'Profile information'),
                 children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
@@ -437,7 +438,9 @@ class _BuyerNidBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = verified ? 'NID ${S.nidVerified}' : 'NID অযাচাইকৃত';
+    final label = verified
+        ? 'NID ${S.nidVerified}'
+        : tr('NID অযাচাইকৃত', 'NID not verified');
     final badge = Row(
       mainAxisSize: MainAxisSize.min,
       children: [

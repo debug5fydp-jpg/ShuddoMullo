@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/utils/formatters.dart';
@@ -38,7 +39,7 @@ class IncomeHistoryScreen extends ConsumerWidget {
     }
 
     return AppScaffold(
-      title: 'আয়ের ইতিহাস',
+      title: tr('আয়ের ইতিহাস', 'Income History'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -68,7 +69,7 @@ class _SummaryHeader extends StatelessWidget {
       children: [
         Expanded(
           child: _SummaryCard(
-            label: 'মোট প্রাপ্তি',
+            label: tr('মোট প্রাপ্তি', 'Total Received'),
             amount: received,
             icon: Icons.south_west,
             color: AppColors.success,
@@ -78,7 +79,7 @@ class _SummaryHeader extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: _SummaryCard(
-            label: 'মোট প্রদান',
+            label: tr('মোট প্রদান', 'Total Paid'),
             amount: paid,
             icon: Icons.north_east,
             color: AppColors.error,
@@ -197,7 +198,8 @@ class _TxTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'অর্ডার #${Bn.d(shortOrder)}',
+                      tr('অর্ডার #${Bn.d(shortOrder)}',
+                          'Order #${Bn.d(shortOrder)}'),
                       style: const TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 15,
@@ -245,17 +247,17 @@ class _TxStatusChip extends StatelessWidget {
       TransactionStatus.success => (
         AppColors.accentBg,
         AppColors.accent,
-        'সফল',
+        tr('সফল', 'Success'),
       ),
       TransactionStatus.pending => (
         AppColors.statusPendingBg,
         AppColors.statusDiscussion,
-        'প্রক্রিয়াধীন',
+        tr('প্রক্রিয়াধীন', 'Pending'),
       ),
       TransactionStatus.failed => (
         AppColors.statusRejectedBg,
         AppColors.error,
-        'ব্যর্থ',
+        tr('ব্যর্থ', 'Failed'),
       ),
     };
     return Container(
@@ -284,13 +286,13 @@ class _EmptyState extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
       ),
-      child: const Column(
+      child: Column(
         children: [
-          Icon(Icons.receipt_long, size: 48, color: AppColors.textMuted),
-          SizedBox(height: 12),
+          const Icon(Icons.receipt_long, size: 48, color: AppColors.textMuted),
+          const SizedBox(height: 12),
           Text(
-            'কোনো লেনদেন পাওয়া যায়নি',
-            style: TextStyle(
+            tr('কোনো লেনদেন পাওয়া যায়নি', 'No transactions found'),
+            style: const TextStyle(
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w700,
             ),

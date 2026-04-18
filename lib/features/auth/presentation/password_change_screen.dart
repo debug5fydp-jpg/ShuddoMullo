@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
@@ -54,7 +55,7 @@ class _PasswordChangeScreenState extends ConsumerState<PasswordChangeScreen> {
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('পাসওয়ার্ড পরিবর্তন হয়েছে')),
+        SnackBar(content: Text(tr('পাসওয়ার্ড পরিবর্তন হয়েছে', 'Password changed'))),
       );
       if (context.canPop()) context.pop();
     } on Object catch (e) {
@@ -71,37 +72,48 @@ class _PasswordChangeScreenState extends ConsumerState<PasswordChangeScreen> {
       switch (e.code) {
         case 'wrong-password':
         case 'invalid-credential':
-          return 'বর্তমান পাসওয়ার্ড সঠিক নয়।';
+          return tr('বর্তমান পাসওয়ার্ড সঠিক নয়।', 'The current password is incorrect.');
         case 'weak-password':
-          return 'নতুন পাসওয়ার্ডটি খুব দুর্বল। অন্তত ৬ অক্ষরের দিন।';
+          return tr('নতুন পাসওয়ার্ডটি খুব দুর্বল। অন্তত ৬ অক্ষরের দিন।',
+              'The new password is too weak. Use at least 6 characters.');
         case 'google-account':
           return e.message ??
-              'Google অ্যাকাউন্টের পাসওয়ার্ড পরিবর্তন করা যাবে না।';
+              tr('Google অ্যাকাউন্টের পাসওয়ার্ড পরিবর্তন করা যাবে না।',
+                  "Cannot change password for a Google account.");
         case 'requires-recent-login':
-          return 'নিরাপত্তার কারণে আবার লগইন করে চেষ্টা করুন।';
+          return tr('নিরাপত্তার কারণে আবার লগইন করে চেষ্টা করুন।',
+              'For security, please log in again and try.');
         case 'too-many-requests':
-          return 'একাধিক চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।';
+          return tr('একাধিক চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
+              'Too many attempts. Please try again in a moment.');
         case 'network-request-failed':
-          return 'ইন্টারনেট সংযোগে সমস্যা হচ্ছে। সংযোগ দেখে আবার চেষ্টা করুন।';
+          return tr('ইন্টারনেট সংযোগে সমস্যা হচ্ছে। সংযোগ দেখে আবার চেষ্টা করুন।',
+              'Internet connection problem. Check your connection and try again.');
         default:
-          return e.message ?? 'কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।';
+          return e.message ??
+              tr('কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।',
+                  'Something went wrong. Please try again.');
       }
     }
-    return 'কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।';
+    return tr('কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।',
+        'Something went wrong. Please try again.');
   }
 
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      title: 'পাসওয়ার্ড পরিবর্তন',
+      title: tr('পাসওয়ার্ড পরিবর্তন', 'Change password'),
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'নিরাপত্তার জন্য বর্তমান পাসওয়ার্ড দিয়ে নতুন পাসওয়ার্ড সেট করুন।',
-              style: TextStyle(color: AppColors.textSecondary),
+            Text(
+              tr(
+                'নিরাপত্তার জন্য বর্তমান পাসওয়ার্ড দিয়ে নতুন পাসওয়ার্ড সেট করুন।',
+                'For security, set a new password using your current password.',
+              ),
+              style: const TextStyle(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 20),
             if (_errorMessage != null) ...[
@@ -112,7 +124,7 @@ class _PasswordChangeScreenState extends ConsumerState<PasswordChangeScreen> {
               controller: _current,
               obscureText: _obscureCurrent,
               decoration: InputDecoration(
-                labelText: 'বর্তমান পাসওয়ার্ড',
+                labelText: tr('বর্তমান পাসওয়ার্ড', 'Current password'),
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
                   icon: Icon(_obscureCurrent
@@ -129,7 +141,7 @@ class _PasswordChangeScreenState extends ConsumerState<PasswordChangeScreen> {
               controller: _next,
               obscureText: _obscureNext,
               decoration: InputDecoration(
-                labelText: 'নতুন পাসওয়ার্ড',
+                labelText: tr('নতুন পাসওয়ার্ড', 'New password'),
                 prefixIcon: const Icon(Icons.lock_reset),
                 suffixIcon: IconButton(
                   icon: Icon(_obscureNext
@@ -146,7 +158,8 @@ class _PasswordChangeScreenState extends ConsumerState<PasswordChangeScreen> {
               controller: _confirm,
               obscureText: _obscureConfirm,
               decoration: InputDecoration(
-                labelText: 'নতুন পাসওয়ার্ড নিশ্চিত করুন',
+                labelText: tr('নতুন পাসওয়ার্ড নিশ্চিত করুন',
+                    'Confirm new password'),
                 prefixIcon: const Icon(Icons.lock_reset),
                 suffixIcon: IconButton(
                   icon: Icon(_obscureConfirm
@@ -159,7 +172,9 @@ class _PasswordChangeScreenState extends ConsumerState<PasswordChangeScreen> {
               validator: (v) {
                 final base = V.password(v);
                 if (base != null) return base;
-                if (v != _next.text) return 'পাসওয়ার্ড মিলছে না';
+                if (v != _next.text) {
+                  return tr('পাসওয়ার্ড মিলছে না', "Passwords don't match");
+                }
                 return null;
               },
             ),
@@ -175,7 +190,7 @@ class _PasswordChangeScreenState extends ConsumerState<PasswordChangeScreen> {
                         strokeWidth: 2,
                       ),
                     )
-                  : const Text('সংরক্ষণ করুন'),
+                  : Text(tr('সংরক্ষণ করুন', 'Save')),
             ),
             const SizedBox(height: 10),
             OutlinedButton(
@@ -184,7 +199,7 @@ class _PasswordChangeScreenState extends ConsumerState<PasswordChangeScreen> {
                   : () {
                       if (context.canPop()) context.pop();
                     },
-              child: const Text('বাতিল'),
+              child: Text(tr('বাতিল', 'Cancel')),
             ),
           ],
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
@@ -131,11 +132,11 @@ class _BuyerOrdersScreenState extends ConsumerState<BuyerOrdersScreen> {
             ),
             const SizedBox(height: 12),
             if (filtered.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(40),
+              Padding(
+                padding: const EdgeInsets.all(40),
                 child: Center(
-                  child: Text('কোনো অর্ডার পাওয়া যায়নি',
-                      style: TextStyle(color: AppColors.textSecondary)),
+                  child: Text(tr('কোনো অর্ডার পাওয়া যায়নি', 'No orders found'),
+                      style: const TextStyle(color: AppColors.textSecondary)),
                 ),
               )
             else
@@ -223,7 +224,7 @@ class _BuyerOrderListTile extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      '${Bn.kg(order.quantityKg)}  •  ৳${Bn.d(order.offeredPricePerKg.round())}/কেজি',
+                      '${Bn.kg(order.quantityKg)}  •  ৳${Bn.d(order.offeredPricePerKg.round())}/${tr('কেজি', 'kg')}',
                       style:
                           const TextStyle(color: AppColors.textSecondary),
                     ),
@@ -293,11 +294,11 @@ class _BuyerOrderListTile extends ConsumerWidget {
       case OrderStatus.pickup:
         final at = o.pickupAt;
         if (at == null) return null;
-        return 'পিক-আপ: ${formatDateBn(at)} ${formatTime12(at)}';
+        return '${tr('পিক-আপ', 'Pickup')}: ${formatDateBn(at)} ${formatTime12(at)}';
       case OrderStatus.transport:
         final at = o.deliverAt;
         if (at == null) return null;
-        return 'পৌঁছাবে: ${formatTime12(at)}';
+        return '${tr('পৌঁছাবে', 'Arrives')}: ${formatTime12(at)}';
       default:
         return null;
     }
@@ -324,7 +325,7 @@ class _BuyerOrderListTile extends ConsumerWidget {
               child: ElevatedButton.icon(
                 onPressed: () => updateStatus(OrderStatus.transport),
                 icon: const Icon(Icons.check),
-                label: const Text('পিক-আপ নিশ্চিত'),
+                label: Text(tr('পিক-আপ নিশ্চিত', 'Confirm pickup')),
               ),
             ),
             const SizedBox(width: 10),
@@ -338,7 +339,7 @@ class _BuyerOrderListTile extends ConsumerWidget {
               child: ElevatedButton.icon(
                 onPressed: () => updateStatus(OrderStatus.completed),
                 icon: const Icon(Icons.check_circle_outline),
-                label: const Text('ডেলিভার নিশ্চিত'),
+                label: Text(tr('ডেলিভার নিশ্চিত', 'Confirm delivery')),
               ),
             ),
             const SizedBox(width: 10),
@@ -354,7 +355,7 @@ class _BuyerOrderListTile extends ConsumerWidget {
               child: ElevatedButton.icon(
                 onPressed: () => updateStatus(OrderStatus.pickup),
                 icon: const Icon(Icons.local_shipping_outlined),
-                label: const Text('পিক-আপ শুরু'),
+                label: Text(tr('পিক-আপ শুরু', 'Start pickup')),
               ),
             ),
             const SizedBox(width: 10),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/services/apk_download_service.dart';
 import '../../data/services/update_checker.dart';
+import '../l10n/app_locale.dart';
 import '../theme/app_colors.dart';
 
 /// Opens the stylish update dialog. Force-updates lock the user in (barrier
@@ -117,7 +118,8 @@ class _UpdateDialogContentState extends State<_UpdateDialogContent>
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'ডাউনলোড হচ্ছে... $_progress%',
+                        tr('ডাউনলোড হচ্ছে... $_progress%',
+                            'Downloading... $_progress%'),
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -132,9 +134,9 @@ class _UpdateDialogContentState extends State<_UpdateDialogContent>
                       const SizedBox(height: 8),
                       TextButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        child: const Text(
-                          'পরে করব',
-                          style: TextStyle(
+                        child: Text(
+                          tr('পরে করব', 'Later'),
+                          style: const TextStyle(
                             fontSize: 14,
                             color: AppColors.textSecondary,
                           ),
@@ -194,9 +196,9 @@ class _UpdateDialogContentState extends State<_UpdateDialogContent>
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'নতুন আপডেট পাওয়া গেছে!',
-            style: TextStyle(
+          Text(
+            tr('নতুন আপডেট পাওয়া গেছে!', 'New update available!'),
+            style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -232,19 +234,19 @@ class _UpdateDialogContentState extends State<_UpdateDialogContent>
 
     switch (_state) {
       case _DownloadState.idle:
-        label = 'এখনই আপডেট করুন';
+        label = tr('এখনই আপডেট করুন', 'Update now');
         icon = Icons.download_rounded;
         bgColor = AppColors.primary;
       case _DownloadState.downloading:
-        label = 'ডাউনলোড হচ্ছে...';
+        label = tr('ডাউনলোড হচ্ছে...', 'Downloading...');
         icon = Icons.downloading_rounded;
         bgColor = AppColors.accent;
       case _DownloadState.error:
-        label = 'আবার চেষ্টা করুন';
+        label = tr('আবার চেষ্টা করুন', 'Try again');
         icon = Icons.refresh_rounded;
         bgColor = AppColors.error;
       case _DownloadState.done:
-        label = 'ইনস্টল হচ্ছে...';
+        label = tr('ইনস্টল হচ্ছে...', 'Installing...');
         icon = Icons.check_circle_rounded;
         bgColor = AppColors.accent;
     }
@@ -317,7 +319,10 @@ class _UpdateDialogContentState extends State<_UpdateDialogContent>
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'v${widget.info.latestVersion} — নতুন সংস্করণ প্রস্তুত',
+                tr(
+                  'v${widget.info.latestVersion} — নতুন সংস্করণ প্রস্তুত',
+                  'v${widget.info.latestVersion} — new version ready',
+                ),
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -350,17 +355,17 @@ class _UpdateDialogContentState extends State<_UpdateDialogContent>
                 top: Radius.circular(14),
               ),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.auto_awesome_rounded,
                   size: 16,
                   color: AppColors.accent,
                 ),
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
                 Text(
-                  'কী কী নতুন আছে',
-                  style: TextStyle(
+                  tr('কী কী নতুন আছে', "What's new"),
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                     color: AppColors.accent,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_scaffold.dart';
@@ -45,9 +46,9 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
           TextField(
             controller: _search,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              hintText: 'নাম, ফোন বা গ্রাম',
-              prefixIcon: Icon(Icons.search),
+            decoration: InputDecoration(
+              hintText: tr('নাম, ফোন বা গ্রাম', 'Name, phone or village'),
+              prefixIcon: const Icon(Icons.search),
             ),
           ),
           const SizedBox(height: 12),
@@ -56,7 +57,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
               padding: EdgeInsets.all(40),
               child: Center(child: CircularProgressIndicator()),
             ),
-            error: (e, _) => Text('ত্রুটি: $e'),
+            error: (e, _) => Text(tr('ত্রুটি: $e', 'Error: $e')),
             data: (users) {
               final filtered = q.isEmpty
                   ? users
@@ -68,12 +69,12 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                           (u.email ?? '').toLowerCase().contains(q);
                     }).toList();
               if (filtered.isEmpty) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 60),
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 60),
                   child: Center(
                     child: Text(
-                      'কোনো ইউজার পাওয়া যায়নি',
-                      style: TextStyle(color: AppColors.textSecondary),
+                      tr('কোনো ইউজার পাওয়া যায়নি', 'No users found'),
+                      style: const TextStyle(color: AppColors.textSecondary),
                     ),
                   ),
                 );
@@ -171,9 +172,9 @@ class _UserTile extends StatelessWidget {
                           color: AppColors.statusRejectedBg,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Text(
-                          'ব্লকড',
-                          style: TextStyle(
+                        child: Text(
+                          tr('ব্লকড', 'Blocked'),
+                          style: const TextStyle(
                             color: AppColors.error,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
