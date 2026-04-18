@@ -230,9 +230,25 @@ class FarmerPriceScreen extends ConsumerWidget {
             children: [
               Expanded(
                 child: OutlinedButton(
+                  // Tight padding + 13 sp so the full "মূল্য সতর্কতা
+                  // সেট করুন" label fits on one line inside the
+                  // half-width Expanded slot next to the Sell button.
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 12),
+                    textStyle: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   onPressed: () =>
                       _showAlertSnack(context, crop.cropName),
-                  child: Text(S.setPriceAlert),
+                  child: Text(
+                    S.setPriceAlert,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -240,10 +256,21 @@ class FarmerPriceScreen extends ConsumerWidget {
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 12),
+                    textStyle: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   onPressed: () =>
                       context.go('/farmer/sell?cropId=${crop.id}'),
-                  child: Text(S.sellNow),
+                  child: Text(
+                    S.sellNow,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
+                  ),
                 ),
               ),
             ],
