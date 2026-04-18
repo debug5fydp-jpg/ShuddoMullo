@@ -18,7 +18,11 @@ class RoleSelectScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Padding(
+        // Wrapped in SingleChildScrollView so the column can scroll on
+        // shorter devices — the earlier fixed Column + Spacer combo
+        // overflowed by ~250 px on 5.5" screens once the English copy
+        // (slightly longer than Bangla) was added.
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -106,7 +110,7 @@ class RoleSelectScreen extends StatelessWidget {
                 color: AppColors.statBlue,
                 bg: AppColors.statBlueBg,
               ),
-              const Spacer(),
+              const SizedBox(height: 32),
               Row(
                 children: [
                   const Expanded(child: Divider()),
