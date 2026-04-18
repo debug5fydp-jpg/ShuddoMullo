@@ -29,4 +29,15 @@ class V {
     if (n <= 0) return 'শূন্যের বেশি মান দিন';
     return null;
   }
+
+  /// Allows empty (treated as 0) and any value >= 0. Suitable for
+  /// optional cost inputs where "0" is a legitimate answer (e.g. own
+  /// seed stock → no seed cost).
+  static String? nonNegativeNum(String? v) {
+    if (v == null || v.trim().isEmpty) return null;
+    final n = num.tryParse(v.trim());
+    if (n == null) return 'সংখ্যা দিন';
+    if (n < 0) return 'ঋণাত্মক মান নয়';
+    return null;
+  }
 }

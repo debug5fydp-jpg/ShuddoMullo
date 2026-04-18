@@ -63,9 +63,29 @@ class _AddCostScreenState extends ConsumerState<AddCostScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+
+    // Cost fields allow empty / 0, but at least one component must be
+    // positive otherwise the fair-price engine has nothing to work with.
+    if (_total <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('অন্তত একটি খরচ লিখুন')),
+      );
+      return;
+    }
+
+    // Prefer the live farmer stream; fall back to a one-shot Firestore
+    // fetch so a deep link or cold-start doesn't silently no-op.
     final crops = ref.read(farmerCropsProvider).valueOrNull ?? const [];
-    final crop = crops.where((c) => c.id == widget.cropId).firstOrNull;
-    if (crop == null) return;
+    var crop = crops.where((c) => c.id == widget.cropId).firstOrNull;
+    crop ??= await ref.read(cropRepositoryProvider).fetch(widget.cropId);
+    if (crop == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('ফসল খুঁজে পাওয়া যায়নি')),
+      );
+      return;
+    }
+
     setState(() => _saving = true);
     try {
       final result = await ref.read(cropRepositoryProvider).addCostAndRecompute(
@@ -86,6 +106,11 @@ class _AddCostScreenState extends ConsumerState<AddCostScreen> {
         ),
       );
       context.go('/farmer/price?cropId=${crop.id}');
+    } on Object catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('ত্রুটি: $e')),
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -100,13 +125,19 @@ class _AddCostScreenState extends ConsumerState<AddCostScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _field(_seed, S.seedCost, Icons.agriculture),
-            _field(_fert, S.fertilizerCost, Icons.local_florist_outlined),
-            _field(_labor, S.laborCost, Icons.people_outline),
-            _field(_transport, S.transportCost, Icons.local_shipping_outlined),
-            _field(_other, S.otherCost, Icons.more_horiz),
+            _field(_seed, S.seedCost, Icons.agriculture,
+                validator: V.nonNegativeNum),
+            _field(_fert, S.fertilizerCost, Icons.local_florist_outlined,
+                validator: V.nonNegativeNum),
+            _field(_labor, S.laborCost, Icons.people_outline,
+                validator: V.nonNegativeNum),
+            _field(_transport, S.transportCost, Icons.local_shipping_outlined,
+                validator: V.nonNegativeNum),
+            _field(_other, S.otherCost, Icons.more_horiz,
+                validator: V.nonNegativeNum),
             const Divider(height: 32),
-            _field(_market, S.marketPrice, Icons.storefront_outlined),
+            _field(_market, S.marketPrice, Icons.storefront_outlined,
+                validator: V.positiveNum),
             const SizedBox(height: 16),
             // Live total — updates as the farmer types. Big green card so the
             // supervisor can see the cost calc in real time during demo.
@@ -157,7 +188,12 @@ class _AddCostScreenState extends ConsumerState<AddCostScreen> {
     );
   }
 
-  Widget _field(TextEditingController c, String label, IconData icon) {
+  Widget _field(
+    TextEditingController c,
+    String label,
+    IconData icon, {
+    required String? Function(String?) validator,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: TextFormField(
@@ -169,7 +205,7 @@ class _AddCostScreenState extends ConsumerState<AddCostScreen> {
           prefixIcon: Icon(icon),
           suffixText: 'টাকা',
         ),
-        validator: V.positiveNum,
+        validator: validator,
       ),
     );
   }
