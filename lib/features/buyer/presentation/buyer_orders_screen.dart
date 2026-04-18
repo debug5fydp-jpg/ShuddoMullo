@@ -16,7 +16,7 @@ import '../../../data/services/providers.dart';
 import '../providers/buyer_providers.dart';
 
 /// Buyer order list with a search box, status filter pills, and a filter
-/// button — mirrors the মধ্যস্থতাকারী "অর্ডার তালিকা" screen from the mockups.
+/// button — mirrors the ব্যবসায়ী "অর্ডার তালিকা" screen from the mockups.
 class BuyerOrdersScreen extends ConsumerStatefulWidget {
   const BuyerOrdersScreen({super.key});
 

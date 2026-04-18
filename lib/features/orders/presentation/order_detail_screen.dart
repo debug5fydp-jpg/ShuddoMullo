@@ -176,7 +176,7 @@ class _OrderDetailBody extends ConsumerWidget {
 
             // Buyer panel
             _PersonCard(
-              roleLabel: tr('মধ্যস্থতাকারী / ক্রেতা', 'Middleman / Buyer'),
+              roleLabel: tr('ব্যবসায়ী / ক্রেতা', 'Trader / Buyer'),
               name: order.buyerName,
               phone: order.buyerPhone,
               location: order.buyerLocation,
@@ -567,7 +567,7 @@ class _DeliveryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final modeLabel = switch (order.deliveryMode) {
       DeliveryMode.buyerPickup =>
-        tr('মধ্যস্থতাকারী পিকআপ করবে', 'Buyer will pick up'),
+        tr('ব্যবসায়ী পিকআপ করবে', 'Buyer will pick up'),
       DeliveryMode.farmerDeliver =>
         tr('কৃষক পৌঁছে দেবে', 'Farmer will deliver'),
     };

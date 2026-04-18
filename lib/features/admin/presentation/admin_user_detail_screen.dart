@@ -233,7 +233,7 @@ class _HeroPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final roleLabel = switch (user.role) {
       UserRole.farmer => tr('কৃষক', 'Farmer'),
-      UserRole.buyer => tr('মধ্যস্থতাকারী / ক্রেতা', 'Middleman / Buyer'),
+      UserRole.buyer => tr('ব্যবসায়ী / ক্রেতা', 'Trader / Buyer'),
       UserRole.admin => tr('অ্যাডমিন', 'Admin'),
     };
     final photo = user.profilePhotoUrl;

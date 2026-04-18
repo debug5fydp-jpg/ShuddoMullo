@@ -103,8 +103,8 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
           children: [
             Text(
               tr(
-                'ফসলের পরিমাণ ও বিক্রয় মূল্য নিশ্চিত করুন। বিক্রয় তালিকায় প্রকাশের পর মধ্যস্থতাকারীরা অফার পাঠাবে।',
-                'Confirm the quantity and sale price. Once listed, middlemen will send offers.',
+                'ফসলের পরিমাণ ও বিক্রয় মূল্য নিশ্চিত করুন। বিক্রয় তালিকায় প্রকাশের পর ব্যবসায়ীরা অফার পাঠাবে।',
+                'Confirm the quantity and sale price. Once listed, traders will send offers.',
               ),
               style: const TextStyle(color: AppColors.textSecondary),
             ),

@@ -24,7 +24,7 @@ class S {
 
   // Roles
   static String get roleFarmer => _t('কৃষক', 'Farmer');
-  static String get roleBuyer => _t('মধ্যস্থতাকারী / ক্রেতা', 'Middleman / Buyer');
+  static String get roleBuyer => _t('ব্যবসায়ী / ক্রেতা', 'Trader / Buyer');
   static String get roleAdmin => _t('অ্যাডমিন', 'Admin');
 
   // Common actions

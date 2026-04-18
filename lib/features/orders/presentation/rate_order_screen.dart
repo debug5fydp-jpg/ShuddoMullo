@@ -194,7 +194,7 @@ class _RateOrderScreenState extends ConsumerState<RateOrderScreen> {
     final otherName = iAmBuyer ? order.farmerName : order.buyerName;
     final otherRoleLabel = iAmBuyer
         ? tr('কৃষক', 'Farmer')
-        : tr('মধ্যস্থতাকারী / ক্রেতা', 'Middleman / Buyer');
+        : tr('ব্যবসায়ী / ক্রেতা', 'Trader / Buyer');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -14,8 +14,8 @@ import '../../updates/presentation/update_check_bootstrap.dart';
 import '../providers/buyer_providers.dart';
 import '../widgets/buyer_order_card.dart';
 
-/// Buyer (মধ্যস্থতাকারী) home tab — welcome hero + 2x2 stat tiles +
-/// active orders list. Directly mirrors the মধ্যস্থতাকারী dashboard mockup.
+/// Buyer (ব্যবসায়ী) home tab — welcome hero + 2x2 stat tiles +
+/// active orders list. Directly mirrors the ব্যবসায়ী dashboard mockup.
 class BuyerDashboardScreen extends ConsumerWidget {
   const BuyerDashboardScreen({super.key});
 

@@ -14,7 +14,7 @@ import '../../../data/services/providers.dart';
 import '../../../data/services/settings_service.dart';
 import '../../auth/providers/auth_controller.dart';
 
-/// Buyer (মধ্যস্থতাকারী) profile — hero card with avatar, name, role label,
+/// Buyer (ব্যবসায়ী) profile — hero card with avatar, name, role label,
 /// NID badge, and the three-metric strip (total orders / rating / success
 /// %) pulled from the UserProfile demo stats.
 class BuyerProfileScreen extends ConsumerStatefulWidget {

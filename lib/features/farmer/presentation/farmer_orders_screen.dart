@@ -140,7 +140,7 @@ class _OrderCard extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    // Buyer info box — avatar + "মধ্যস্থতাকারী/ক্রেতা <name>"
+                    // Buyer info box — avatar + "ব্যবসায়ী/ক্রেতা <name>"
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
@@ -165,8 +165,8 @@ class _OrderCard extends ConsumerWidget {
                                   children: [
                                     Text(
                                       tr(
-                                        'মধ্যস্থতাকারী ${order.buyerName}',
-                                        'Middleman ${order.buyerName}',
+                                        'ব্যবসায়ী ${order.buyerName}',
+                                        'Trader ${order.buyerName}',
                                       ),
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w700,
