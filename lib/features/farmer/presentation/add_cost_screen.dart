@@ -109,7 +109,7 @@ class _AddCostScreenState extends ConsumerState<AddCostScreen> {
           ),
         ),
       );
-      context.go('/farmer/price?cropId=${crop.id}');
+      context.pushReplacement('/farmer/price?cropId=${crop.id}');
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

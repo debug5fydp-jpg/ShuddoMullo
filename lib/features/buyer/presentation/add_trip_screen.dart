@@ -120,7 +120,13 @@ class _AddTripScreenState extends ConsumerState<AddTripScreen> {
               : tr('নতুন ট্রিপ তৈরি হয়েছে', 'New trip created')),
         ),
       );
-      context.go('/buyer/trips');
+      // Return to whatever pushed this form (usually the trips list)
+      // instead of replacing the stack with /buyer/trips.
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/buyer/trips');
+      }
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -162,7 +168,13 @@ class _AddTripScreenState extends ConsumerState<AddTripScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(tr('ট্রিপ মুছে ফেলা হয়েছে', 'Trip deleted'))),
       );
-      context.go('/buyer/trips');
+      // Return to whatever pushed this form (usually the trips list)
+      // instead of replacing the stack with /buyer/trips.
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/buyer/trips');
+      }
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

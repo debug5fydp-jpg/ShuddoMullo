@@ -266,7 +266,11 @@ class AdminListingDetailScreen extends ConsumerWidget {
                       content: Text(tr('লিস্টিং মুছে ফেলা হয়েছে', 'Listing deleted')),
                     ),
                   );
-                  context.go('/admin/listings');
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/admin/listings');
+                  }
                 },
               ),
             ],

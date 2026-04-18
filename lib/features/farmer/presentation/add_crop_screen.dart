@@ -87,7 +87,11 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(tr('ফসল যোগ করা হয়েছে', 'Crop added'))),
       );
-      context.go('/farmer');
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/farmer');
+      }
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

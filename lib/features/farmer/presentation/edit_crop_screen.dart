@@ -156,7 +156,11 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(tr('ফসল আপডেট করা হয়েছে', 'Crop updated'))),
       );
-      context.go('/farmer/crops');
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/farmer/crops');
+      }
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -234,7 +238,7 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
           OutlinedButton.icon(
             onPressed: _saving
                 ? null
-                : () => context.go(
+                : () => context.push(
                       '/farmer/crop/${widget.cropId}/history',
                     ),
             icon: const Icon(Icons.history),

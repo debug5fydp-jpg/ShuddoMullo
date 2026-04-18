@@ -81,7 +81,7 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(tr('মার্কেটপ্লেসে প্রকাশিত হয়েছে', 'Listed on marketplace'))),
       );
-      context.go('/farmer/orders');
+      context.pushReplacement('/farmer/orders');
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
