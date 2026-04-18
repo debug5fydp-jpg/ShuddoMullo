@@ -170,8 +170,11 @@ class AuthRepository {
       createdAt: DateTime.now(),
       profilePhotoUrl: photoUrl ?? user.photoURL,
       totalOrders: 0,
-      rating: role == UserRole.buyer ? 5.0 : 0,
-      successRate: role == UserRole.buyer ? 100 : 0,
+      // Google signup path — same honest zero defaults as the email
+      // flow. Previously seeded 5.0 / 100 here, which made every first
+      // Google-authed buyer look like a 5-star veteran.
+      rating: 0,
+      successRate: 0,
     );
     await _firestore.collection('users').doc(user.uid).set(profile.toMap());
 
