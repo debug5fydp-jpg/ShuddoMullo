@@ -115,18 +115,45 @@ class FarmerCropCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: ElevatedButton(
+                    // Shrink the horizontal padding + font so the full
+                    // "খরচ যোগ করুন" fits on one line inside the narrow
+                    // half-width slot next to the Sell button.
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                      textStyle: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     onPressed: onAddCost,
-                    child: Text(tr('খরচ যোগ করুন', 'Add cost')),
+                    child: Text(
+                      tr('খরচ যোগ করুন', 'Add cost'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                      textStyle: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     onPressed: onSell,
-                    child: Text(tr('বিক্রয় করুন', 'Sell')),
+                    child: Text(
+                      tr('বিক্রয় করুন', 'Sell'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
+                    ),
                   ),
                 ),
               ],
