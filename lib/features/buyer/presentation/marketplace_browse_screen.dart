@@ -127,7 +127,7 @@ class _MarketplaceBrowseScreenState
           TextField(
             controller: _search,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               hintText: S.searchCrops,
               prefixIcon: Icon(Icons.search),
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/l10n/app_locale.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'main.dart';
@@ -13,14 +14,17 @@ class ShuddhoMulloApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
+    // Watching the locale provider makes MaterialApp rebuild when the
+    // user flips the language switcher — which cascades through every
+    // Text(S.foo) getter because those now read AppLocale.current at
+    // build time.
+    final locale = ref.watch(appLocaleProvider);
     return MaterialApp.router(
       title: 'ShuddhoMullo',
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: rootScaffoldMessengerKey,
       theme: AppTheme.light(),
-      // Bangla + English support. Locale list is Bangla-first so the
-      // system shows Bangla when the device is in either language.
-      locale: const Locale('bn', 'BD'),
+      locale: locale.flutterLocale,
       supportedLocales: const [
         Locale('bn', 'BD'),
         Locale('en', 'US'),

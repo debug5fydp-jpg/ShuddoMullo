@@ -1,166 +1,189 @@
-/// Centralised Bangla/English strings used throughout the app.
-/// Kept in a single file so the supervisor can see all copy in one place.
+import '../l10n/app_locale.dart';
+
+/// Centralised app copy in Bangla + English. Every constant is a getter
+/// so the picked language flips across the whole app when the user
+/// toggles the language switcher in the drawer. Each getter returns the
+/// active-locale string by reading [AppLocale.current] — no BuildContext
+/// needed at call sites.
+///
+/// Inline hardcoded Bangla strings elsewhere in the codebase will stay
+/// Bangla-only until migrated here. The supervisor can scan the file to
+/// see every piece of user-facing copy at a glance in both languages.
 class S {
   S._();
 
+  static bool get _en => AppLocale.current == AppLocale.en;
+
+  /// Shorthand — returns [bn] when the app is in Bangla, [en] in English.
+  static String _t(String bn, String en) => _en ? en : bn;
+
   // App brand
-  static const appName = 'ShuddhoMullo';
-  static const appTagline = 'ন্যায্য মূল্য — কৃষকের অধিকার';
+  static const String appName = 'ShuddhoMullo';
+  static String get appTagline =>
+      _t('ন্যায্য মূল্য — কৃষকের অধিকার', 'Fair price — the farmer\'s right');
 
   // Roles
-  static const roleFarmer = 'কৃষক';
-  static const roleBuyer = 'মধ্যস্থতাকারী / ক্রেতা';
-  static const roleAdmin = 'অ্যাডমিন';
+  static String get roleFarmer => _t('কৃষক', 'Farmer');
+  static String get roleBuyer => _t('মধ্যস্থতাকারী / ক্রেতা', 'Middleman / Buyer');
+  static String get roleAdmin => _t('অ্যাডমিন', 'Admin');
 
   // Common actions
-  static const signUp = 'নিবন্ধন';
-  static const signIn = 'লগইন';
-  static const signOut = 'লগ আউট';
-  static const save = 'সংরক্ষণ';
-  static const cancel = 'বাতিল';
-  static const edit = 'সম্পাদনা';
-  static const delete = 'মুছুন';
-  static const next = 'পরবর্তী';
-  static const back = 'পেছনে';
-  static const ok = 'ঠিক আছে';
-  static const viewAll = 'সব দেখুন';
+  static String get signUp => _t('নিবন্ধন', 'Sign up');
+  static String get signIn => _t('লগইন', 'Sign in');
+  static String get signOut => _t('লগ আউট', 'Sign out');
+  static String get save => _t('সংরক্ষণ', 'Save');
+  static String get cancel => _t('বাতিল', 'Cancel');
+  static String get edit => _t('সম্পাদনা', 'Edit');
+  static String get delete => _t('মুছুন', 'Delete');
+  static String get next => _t('পরবর্তী', 'Next');
+  static String get back => _t('পেছনে', 'Back');
+  static String get ok => _t('ঠিক আছে', 'OK');
+  static String get viewAll => _t('সব দেখুন', 'View all');
 
   // Navigation — farmer
-  static const tabHome = 'হোম';
-  static const tabPrice = 'মূল্য';
-  static const tabOrders = 'অর্ডার';
-  static const tabProfile = 'প্রোফাইল';
-  static const tabTrips = 'ট্রিপ';
-  static const tabMarket = 'বাজার';
+  static String get tabHome => _t('হোম', 'Home');
+  static String get tabPrice => _t('মূল্য', 'Price');
+  static String get tabOrders => _t('অর্ডার', 'Orders');
+  static String get tabProfile => _t('প্রোফাইল', 'Profile');
+  static String get tabTrips => _t('ট্রিপ', 'Trips');
+  static String get tabMarket => _t('বাজার', 'Market');
 
   // Dashboards
-  static const welcome = 'স্বাগতম';
-  static const todaysFairPrice = 'আজকের ন্যায্য মূল্য';
-  static const estimatedProfit = 'আনুমানিক লাভ';
-  static const waitingOrders = 'অপেক্ষমাণ অর্ডার';
-  static const myActiveCrops = 'আমার সক্রিয় ফসল';
-  static const activeOrders = 'সক্রিয় অর্ডার';
-  static const todaysTasks = 'আজকের কার্যক্রম';
-  static const todaysIncome = 'আজকের আয়';
-  static const todaysOrders = 'আজকের অর্ডার';
-  static const inTransport = 'পরিবহনে';
-  static const completed = 'সম্পন্ন হয়েছে';
+  static String get welcome => _t('স্বাগতম', 'Welcome');
+  static String get todaysFairPrice => _t('আজকের ন্যায্য মূল্য', "Today's fair price");
+  static String get estimatedProfit => _t('আনুমানিক লাভ', 'Estimated profit');
+  static String get waitingOrders => _t('অপেক্ষমাণ অর্ডার', 'Pending orders');
+  static String get myActiveCrops => _t('আমার সক্রিয় ফসল', 'My active crops');
+  static String get activeOrders => _t('সক্রিয় অর্ডার', 'Active orders');
+  static String get todaysTasks => _t('আজকের কার্যক্রম', "Today's tasks");
+  static String get todaysIncome => _t('আজকের আয়', "Today's income");
+  static String get todaysOrders => _t('আজকের অর্ডার', "Today's orders");
+  static String get inTransport => _t('পরিবহনে', 'In transit');
+  static String get completed => _t('সম্পন্ন হয়েছে', 'Completed');
 
   // Crop form
-  static const addCrop = 'নতুন ফসল যোগ করুন';
-  static const cropName = 'ফসলের নাম';
-  static const variety = 'জাত';
-  static const landSize = 'জমির পরিমাণ (একর)';
-  static const expectedYieldKg = 'প্রত্যাশিত ফলন (কেজি)';
-  static const quantity = 'পরিমাণ';
-  static const location = 'অবস্থান';
+  static String get addCrop => _t('নতুন ফসল যোগ করুন', 'Add new crop');
+  static String get cropName => _t('ফসলের নাম', 'Crop name');
+  static String get variety => _t('জাত', 'Variety');
+  static String get landSize => _t('জমির পরিমাণ (একর)', 'Land size (acres)');
+  static String get expectedYieldKg => _t('প্রত্যাশিত ফলন (কেজি)', 'Expected yield (kg)');
+  static String get quantity => _t('পরিমাণ', 'Quantity');
+  static String get location => _t('অবস্থান', 'Location');
 
   // Cost form
-  static const addCost = 'খরচ যোগ করুন';
-  static const seedCost = 'বীজের খরচ';
-  static const fertilizerCost = 'সারের খরচ';
-  static const laborCost = 'শ্রমিক খরচ';
-  static const transportCost = 'পরিবহন খরচ';
-  static const otherCost = 'অন্যান্য খরচ';
-  static const totalCost = 'মোট খরচ';
-  static const costPerKg = 'খরচ/কেজি';
+  static String get addCost => _t('খরচ যোগ করুন', 'Add cost');
+  static String get seedCost => _t('বীজের খরচ', 'Seed cost');
+  static String get fertilizerCost => _t('সারের খরচ', 'Fertilizer cost');
+  static String get laborCost => _t('শ্রমিক খরচ', 'Labour cost');
+  static String get transportCost => _t('পরিবহন খরচ', 'Transport cost');
+  static String get otherCost => _t('অন্যান্য খরচ', 'Other cost');
+  static String get totalCost => _t('মোট খরচ', 'Total cost');
+  static String get costPerKg => _t('খরচ/কেজি', 'Cost/kg');
 
   // Pricing
-  static const fairPrice = 'ShuddhoMullo ন্যায্য মূল্য';
-  static const marketPrice = 'আজকের বাজার মূল্য';
-  static const myCostPerKg = 'আমার খরচ প্রতি কেজি';
-  static const profitCalc = 'লাভের হিসাব';
-  static const sellNow = 'এখনই বিক্রয় করুন';
-  static const setPriceAlert = 'মূল্য সতর্কতা সেট করুন';
-  static const profitPerKg = 'প্রতি কেজি লাভ';
-  static const totalYield = 'মোট ফলন';
-  static const totalProfit = 'মোট লাভ';
+  static String get fairPrice => _t('ShuddhoMullo ন্যায্য মূল্য', 'ShuddhoMullo fair price');
+  static String get marketPrice => _t('আজকের বাজার মূল্য', "Today's market price");
+  static String get myCostPerKg => _t('আমার খরচ প্রতি কেজি', 'My cost per kg');
+  static String get profitCalc => _t('লাভের হিসাব', 'Profit breakdown');
+  static String get sellNow => _t('এখনই বিক্রয় করুন', 'Sell now');
+  static String get setPriceAlert => _t('মূল্য সতর্কতা সেট করুন', 'Set price alert');
+  static String get profitPerKg => _t('প্রতি কেজি লাভ', 'Profit per kg');
+  static String get totalYield => _t('মোট ফলন', 'Total yield');
+  static String get totalProfit => _t('মোট লাভ', 'Total profit');
 
   // Orders
-  static const orderStatusPending = 'অপেক্ষমাণ';
-  static const orderStatusDiscussion = 'আলোচনা চলছে';
-  static const orderStatusAccepted = 'নিশ্চিত';
-  static const orderStatusRejected = 'প্রত্যাখ্যাত';
-  static const orderStatusPickup = 'পিক-আপ';
-  static const orderStatusTransport = 'পরিবহনে';
-  static const orderStatusCompleted = 'সম্পন্ন';
-  static const accept = 'গ্রহণ করুন';
-  static const reject = 'প্রত্যাখ্যান';
-  static const confirmPickup = 'পিক-আপ নিশ্চিত';
-  static const confirmDelivery = 'ডেলিভার নিশ্চিত';
-  static const myOrders = 'আমার অর্ডার';
-  static const orderList = 'অর্ডার তালিকা';
-  static const newOffer = 'নতুন অফার তৈরি করুন';
-  static const editOffer = 'অফার সম্পাদনা করুন';
-  static const viewDetails = 'বিস্তারিত দেখুন';
+  static String get orderStatusPending => _t('অপেক্ষমাণ', 'Pending');
+  static String get orderStatusDiscussion => _t('আলোচনা চলছে', 'In discussion');
+  static String get orderStatusAccepted => _t('নিশ্চিত', 'Confirmed');
+  static String get orderStatusRejected => _t('প্রত্যাখ্যাত', 'Rejected');
+  static String get orderStatusPickup => _t('পিক-আপ', 'Pickup');
+  static String get orderStatusTransport => _t('পরিবহনে', 'In transit');
+  static String get orderStatusCompleted => _t('সম্পন্ন', 'Completed');
+  static String get accept => _t('গ্রহণ করুন', 'Accept');
+  static String get reject => _t('প্রত্যাখ্যান', 'Reject');
+  static String get confirmPickup => _t('পিক-আপ নিশ্চিত', 'Confirm pickup');
+  static String get confirmDelivery => _t('ডেলিভার নিশ্চিত', 'Confirm delivery');
+  static String get myOrders => _t('আমার অর্ডার', 'My orders');
+  static String get orderList => _t('অর্ডার তালিকা', 'Orders');
+  static String get newOffer => _t('নতুন অফার তৈরি করুন', 'Create new offer');
+  static String get editOffer => _t('অফার সম্পাদনা করুন', 'Edit offer');
+  static String get viewDetails => _t('বিস্তারিত দেখুন', 'View details');
 
   // Profile
-  static const paymentInfo = 'পেমেন্ট তথ্য';
-  static const settings = 'সেটিংস';
-  static const farmInfo = 'খামার তথ্য';
-  static const village = 'গ্রাম';
-  static const union = 'ইউনিয়ন';
-  static const totalLand = 'মোট জমি';
-  static const nidNumber = 'NID নম্বর';
-  static const nidVerified = 'যাচাইকৃত';
-  static const addBank = 'ব্যাংক একাউন্ট';
-  static const addAccount = 'যোগ করুন';
-  static const dailyPriceAlert = 'দৈনিক মূল্য সতর্কতা';
-  static const newOfferAlert = 'নতুন অফার সতর্কতা';
-  static const newOrderNotification = 'নতুন অর্ডার বিজ্ঞপ্তি';
-  static const paymentNotification = 'পেমেন্ট বিজ্ঞপ্তি';
-  static const pickupReminder = 'পিক-আপ রিমাইন্ডার';
-  static const viewIncomeHistory = 'আয়ের ইতিহাস দেখুন';
+  static String get paymentInfo => _t('পেমেন্ট তথ্য', 'Payment info');
+  static String get settings => _t('সেটিংস', 'Settings');
+  static String get farmInfo => _t('খামার তথ্য', 'Farm info');
+  static String get village => _t('গ্রাম', 'Village');
+  static String get union => _t('ইউনিয়ন', 'Union');
+  static String get totalLand => _t('মোট জমি', 'Total land');
+  static String get nidNumber => _t('NID নম্বর', 'NID number');
+  static String get nidVerified => _t('যাচাইকৃত', 'Verified');
+  static String get addBank => _t('ব্যাংক একাউন্ট', 'Bank account');
+  static String get addAccount => _t('যোগ করুন', 'Add');
+  static String get dailyPriceAlert => _t('দৈনিক মূল্য সতর্কতা', 'Daily price alert');
+  static String get newOfferAlert => _t('নতুন অফার সতর্কতা', 'New offer alert');
+  static String get newOrderNotification => _t('নতুন অর্ডার বিজ্ঞপ্তি', 'New order notification');
+  static String get paymentNotification => _t('পেমেন্ট বিজ্ঞপ্তি', 'Payment notification');
+  static String get pickupReminder => _t('পিক-আপ রিমাইন্ডার', 'Pickup reminder');
+  static String get viewIncomeHistory => _t('আয়ের ইতিহাস দেখুন', 'View income history');
 
   // Payment
-  static const paymentMethods = 'পেমেন্ট পদ্ধতি';
-  static const payNow = 'এখন পেমেন্ট করুন';
-  static const processingPayment = 'পেমেন্ট প্রক্রিয়া চলছে...';
-  static const paymentSuccess = 'পেমেন্ট সফল হয়েছে';
-  static const paymentFailed = 'পেমেন্ট ব্যর্থ';
-  static const transactionId = 'লেনদেন আইডি';
+  static String get paymentMethods => _t('পেমেন্ট পদ্ধতি', 'Payment methods');
+  static String get payNow => _t('এখন পেমেন্ট করুন', 'Pay now');
+  static String get processingPayment => _t('পেমেন্ট প্রক্রিয়া চলছে...', 'Processing payment…');
+  static String get paymentSuccess => _t('পেমেন্ট সফল হয়েছে', 'Payment successful');
+  static String get paymentFailed => _t('পেমেন্ট ব্যর্থ', 'Payment failed');
+  static String get transactionId => _t('লেনদেন আইডি', 'Transaction ID');
 
   // Market
-  static const marketRates = 'বাজার দর';
-  static const todaysRates = 'আজকের বাজার দর';
-  static const localMarket = 'স্থানীয় বাজার';
-  static const fairRate = 'ন্যায্য দর';
-  static const averageMargin = 'গড় মার্জিন';
-  static const allCrops = 'সব ফসল';
-  static const allAreas = 'সব এলাকা';
+  static String get marketRates => _t('বাজার দর', 'Market rates');
+  static String get todaysRates => _t('আজকের বাজার দর', "Today's rates");
+  static String get localMarket => _t('স্থানীয় বাজার', 'Local market');
+  static String get fairRate => _t('ন্যায্য দর', 'Fair rate');
+  static String get averageMargin => _t('গড় মার্জিন', 'Average margin');
+  static String get allCrops => _t('সব ফসল', 'All crops');
+  static String get allAreas => _t('সব এলাকা', 'All areas');
 
   // Trips
-  static const todaysTrips = 'আজকের ট্রিপ';
-  static const transportPlan = 'পরিবহন পরিকল্পনা';
-  static const startTrip = 'ট্রিপ শুরু করুন';
-  static const trackTrip = 'ট্র্যাক করুন';
-  static const trip = 'ট্রিপ';
-  static const running = 'চলমান';
-  static const notStarted = 'শুরু হয়নি';
+  static String get todaysTrips => _t('আজকের ট্রিপ', "Today's trips");
+  static String get transportPlan => _t('পরিবহন পরিকল্পনা', 'Transport plan');
+  static String get startTrip => _t('ট্রিপ শুরু করুন', 'Start trip');
+  static String get trackTrip => _t('ট্র্যাক করুন', 'Track');
+  static String get trip => _t('ট্রিপ', 'Trip');
+  static String get running => _t('চলমান', 'Running');
+  static String get notStarted => _t('শুরু হয়নি', 'Not started');
 
   // Search / filter
-  static const searchCrops = 'ফসল, কৃষক বা ক্রেতার নাম খুঁজুন...';
-  static const filter = 'ফিল্টার করুন';
-  static const all = 'সব';
+  static String get searchCrops =>
+      _t('ফসল, কৃষক বা ক্রেতার নাম খুঁজুন...', 'Search crops, farmers, buyers…');
+  static String get filter => _t('ফিল্টার করুন', 'Filter');
+  static String get all => _t('সব', 'All');
 
   // Admin
-  static const adminDashboard = 'অ্যাডমিন ড্যাশবোর্ড';
-  static const allUsers = 'সকল ব্যবহারকারী';
-  static const allListings = 'সকল লিস্টিং';
-  static const transactions = 'লেনদেন';
-  static const analytics = 'অ্যানালিটিকস';
-  static const totalFarmers = 'মোট কৃষক';
-  static const totalBuyers = 'মোট ক্রেতা';
-  static const totalOrders = 'মোট অর্ডার';
-  static const totalCrops = 'মোট ফসল';
-  static const blockUser = 'ব্লক করুন';
-  static const unblockUser = 'আনব্লক করুন';
+  static String get adminDashboard => _t('অ্যাডমিন ড্যাশবোর্ড', 'Admin dashboard');
+  static String get allUsers => _t('সকল ব্যবহারকারী', 'All users');
+  static String get allListings => _t('সকল লিস্টিং', 'All listings');
+  static String get transactions => _t('লেনদেন', 'Transactions');
+  static String get analytics => _t('অ্যানালিটিকস', 'Analytics');
+  static String get totalFarmers => _t('মোট কৃষক', 'Total farmers');
+  static String get totalBuyers => _t('মোট ক্রেতা', 'Total buyers');
+  static String get totalOrders => _t('মোট অর্ডার', 'Total orders');
+  static String get totalCrops => _t('মোট ফসল', 'Total crops');
+  static String get blockUser => _t('ব্লক করুন', 'Block');
+  static String get unblockUser => _t('আনব্লক করুন', 'Unblock');
 
   // Notifications
-  static const notifications = 'বিজ্ঞপ্তি';
-  static const noNotifications = 'এখনো কোনো বিজ্ঞপ্তি নেই';
+  static String get notifications => _t('বিজ্ঞপ্তি', 'Notifications');
+  static String get noNotifications =>
+      _t('এখনো কোনো বিজ্ঞপ্তি নেই', 'No notifications yet');
 
   // Errors / feedback
-  static const somethingWrong = 'কিছু একটা ভুল হয়েছে';
-  static const noData = 'কোনো তথ্য নেই';
+  static String get somethingWrong =>
+      _t('কিছু একটা ভুল হয়েছে', 'Something went wrong');
+  static String get noData => _t('কোনো তথ্য নেই', 'No data');
+
+  // Language switcher
+  static String get language => _t('ভাষা', 'Language');
+  static String get chooseLanguage =>
+      _t('ভাষা বাছাই করুন', 'Choose language');
 }

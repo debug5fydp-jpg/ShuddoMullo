@@ -190,7 +190,7 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
             controller: _nid,
             readOnly: readOnly,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: S.nidNumber,
               prefixIcon: Icon(Icons.badge_outlined),
             ),
@@ -242,7 +242,7 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
                 : () {
                     if (context.canPop()) context.pop();
                   },
-            child: const Text(S.cancel),
+            child: Text(S.cancel),
           ),
         ],
       ),

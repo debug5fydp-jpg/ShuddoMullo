@@ -64,7 +64,7 @@ class _BuyerOrdersScreenState extends ConsumerState<BuyerOrdersScreen> {
                   ),
                 ),
                 const Spacer(),
-                const Column(
+                Column(
                   children: [
                     Text(S.appName,
                         style: TextStyle(
@@ -81,7 +81,7 @@ class _BuyerOrdersScreenState extends ConsumerState<BuyerOrdersScreen> {
               ],
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               S.orderList,
               style: TextStyle(
                 fontSize: 24,
@@ -93,7 +93,7 @@ class _BuyerOrdersScreenState extends ConsumerState<BuyerOrdersScreen> {
             TextField(
               controller: _search,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: S.searchCrops,
                 prefixIcon: Icon(Icons.search),
               ),

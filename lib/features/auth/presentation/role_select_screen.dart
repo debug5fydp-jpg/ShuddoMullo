@@ -38,7 +38,7 @@ class RoleSelectScreen extends StatelessWidget {
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
+                      children: [
                         Text(
                           S.appName,
                           style: TextStyle(

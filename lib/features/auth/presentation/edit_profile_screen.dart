@@ -223,7 +223,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   : () {
                       if (context.canPop()) context.pop();
                     },
-              child: const Text(S.cancel),
+              child: Text(S.cancel),
             ),
             if (_hasPasswordProvider()) ...[
               const SizedBox(height: 18),

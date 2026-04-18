@@ -39,7 +39,7 @@ class AdminDashboardScreen extends ConsumerWidget {
       child: Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text(S.adminDashboard),
+        title: Text(S.adminDashboard),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
@@ -53,7 +53,7 @@ class AdminDashboardScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
+          Text(
             S.analytics,
             style: TextStyle(
               fontSize: 22,

@@ -17,13 +17,14 @@ class BuyerShell extends StatelessWidget {
   final Widget child;
   final String location;
 
-  static const _tabs = [
-    (route: '/buyer', icon: Icons.home_outlined, active: Icons.home, label: S.tabHome),
-    (route: '/buyer/orders', icon: Icons.assignment_outlined, active: Icons.assignment, label: S.tabOrders),
-    (route: '/buyer/trips', icon: Icons.local_shipping_outlined, active: Icons.local_shipping, label: S.tabTrips),
-    (route: '/buyer/market', icon: Icons.show_chart, active: Icons.show_chart, label: S.tabMarket),
-    (route: '/buyer/profile', icon: Icons.person_outline, active: Icons.person, label: S.tabProfile),
-  ];
+  static List<({String route, IconData icon, IconData active, String label})>
+      get _tabs => [
+            (route: '/buyer', icon: Icons.home_outlined, active: Icons.home, label: S.tabHome),
+            (route: '/buyer/orders', icon: Icons.assignment_outlined, active: Icons.assignment, label: S.tabOrders),
+            (route: '/buyer/trips', icon: Icons.local_shipping_outlined, active: Icons.local_shipping, label: S.tabTrips),
+            (route: '/buyer/market', icon: Icons.show_chart, active: Icons.show_chart, label: S.tabMarket),
+            (route: '/buyer/profile', icon: Icons.person_outline, active: Icons.person, label: S.tabProfile),
+          ];
 
   int _currentIndex() {
     final ordered = List.generate(_tabs.length, (i) => i)

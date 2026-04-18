@@ -132,7 +132,7 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
                         strokeWidth: 2,
                       ),
                     )
-                  : const Text(S.save),
+                  : Text(S.save),
             ),
           ],
         ),

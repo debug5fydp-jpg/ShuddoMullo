@@ -263,14 +263,14 @@ class _OrderCard extends ConsumerWidget {
                   backgroundColor: AppColors.error,
                 ),
                 onPressed: () => updateStatus(OrderStatus.rejected),
-                child: const Text(S.reject),
+                child: Text(S.reject),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: ElevatedButton(
                 onPressed: () => updateStatus(OrderStatus.accepted),
-                child: const Text(S.accept),
+                child: Text(S.accept),
               ),
             ),
           ],
@@ -284,7 +284,7 @@ class _OrderCard extends ConsumerWidget {
             ),
             onPressed: () => updateStatus(OrderStatus.pickup),
             icon: const Icon(Icons.local_shipping_outlined),
-            label: const Text(S.confirmPickup),
+            label: Text(S.confirmPickup),
           ),
         );
       case OrderStatus.pickup:
@@ -294,7 +294,7 @@ class _OrderCard extends ConsumerWidget {
           child: ElevatedButton.icon(
             onPressed: () => updateStatus(OrderStatus.completed),
             icon: const Icon(Icons.check_circle_outline),
-            label: const Text(S.confirmDelivery),
+            label: Text(S.confirmDelivery),
           ),
         );
       case OrderStatus.completed:
@@ -302,7 +302,7 @@ class _OrderCard extends ConsumerWidget {
           width: double.infinity,
           child: OutlinedButton(
             onPressed: () => context.go('/farmer/order/${order.id}'),
-            child: const Text(S.viewDetails),
+            child: Text(S.viewDetails),
           ),
         );
       case OrderStatus.rejected:

@@ -28,7 +28,7 @@ class SplashScreen extends StatelessWidget {
                   size: 56, color: Colors.white),
             ),
             const SizedBox(height: 24),
-            const Text(
+            Text(
               S.appName,
               style: TextStyle(
                 color: Colors.white,

@@ -92,7 +92,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
-                    const Text(
+                    Text(
                       S.paymentMethods,
                       style: TextStyle(
                         fontSize: 20,
@@ -170,7 +170,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
                     const SizedBox(height: 12),
                     ElevatedButton(
                       onPressed: _pay,
-                      child: const Text(S.payNow),
+                      child: Text(S.payNow),
                     ),
                   ],
                 ),
@@ -280,7 +280,7 @@ class _Processing extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        const Text(
+        Text(
           S.processingPayment,
           style: TextStyle(
             fontSize: 18,

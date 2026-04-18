@@ -140,11 +140,11 @@ class _AddTripScreenState extends ConsumerState<AddTripScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text(S.cancel),
+            child: Text(S.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(S.delete,
+            child: Text(S.delete,
                 style: TextStyle(color: AppColors.error)),
           ),
         ],
@@ -246,7 +246,7 @@ class _AddTripScreenState extends ConsumerState<AddTripScreen> {
                 onPressed: _saving ? null : _delete,
                 icon: const Icon(Icons.delete_outline,
                     color: AppColors.error),
-                label: const Text(
+                label: Text(
                   S.delete,
                   style: TextStyle(color: AppColors.error),
                 ),
@@ -344,11 +344,13 @@ class _StatusPicker extends StatelessWidget {
   final TripStatus value;
   final ValueChanged<TripStatus> onChanged;
 
-  static const _labels = {
-    TripStatus.planned: 'পরিকল্পিত',
-    TripStatus.inProgress: S.running,
-    TripStatus.completed: S.completed,
-  };
+  // Getter (not `static const`) so the status labels pick up the app's
+  // current locale when the user flips the language switcher.
+  static Map<TripStatus, String> get _labels => {
+        TripStatus.planned: 'পরিকল্পিত',
+        TripStatus.inProgress: S.running,
+        TripStatus.completed: S.completed,
+      };
 
   @override
   Widget build(BuildContext context) {

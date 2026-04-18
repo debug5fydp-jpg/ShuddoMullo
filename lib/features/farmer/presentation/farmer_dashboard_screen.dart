@@ -213,7 +213,7 @@ class _Header extends StatelessWidget {
             child: const Icon(Icons.eco, color: Colors.white),
           ),
           const SizedBox(width: 10),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -410,7 +410,7 @@ class _EmptyCrops extends StatelessWidget {
           ElevatedButton.icon(
             onPressed: onAdd,
             icon: const Icon(Icons.add),
-            label: const Text(S.addCrop),
+            label: Text(S.addCrop),
           ),
         ],
       ),

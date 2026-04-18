@@ -104,7 +104,7 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
                                 color: AppColors.accentLight,
                                 borderRadius: BorderRadius.circular(16),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(Icons.verified,
@@ -148,7 +148,7 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
             title: S.farmInfo,
             action: InkWell(
               onTap: () => context.go('/edit-profile'),
-              child: const Text(S.edit,
+              child: Text(S.edit,
                   style: TextStyle(
                       color: AppColors.accent, fontWeight: FontWeight.w700)),
             ),
@@ -162,7 +162,7 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Row(
                   children: [
-                    const Expanded(child: Text(S.nidNumber)),
+                    Expanded(child: Text(S.nidNumber)),
                     if (me.nidImageUrl != null) ...[
                       NidImageThumbnail(imageUrl: me.nidImageUrl!),
                       const SizedBox(width: 10),
@@ -191,7 +191,7 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
             title: S.paymentInfo,
             action: InkWell(
               onTap: () => context.go('/edit-profile'),
-              child: const Text(S.edit,
+              child: Text(S.edit,
                   style: TextStyle(
                       color: AppColors.accent, fontWeight: FontWeight.w700)),
             ),
@@ -234,7 +234,7 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
                 activeColor: AppColors.accent,
                 secondary: const Icon(Icons.notifications_active_outlined,
                     color: AppColors.accent),
-                title: const Text(S.dailyPriceAlert),
+                title: Text(S.dailyPriceAlert),
                 value: _dailyAlert,
                 onChanged: (v) {
                   setState(() => _dailyAlert = v);
@@ -247,7 +247,7 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
                 activeColor: AppColors.accent,
                 secondary: const Icon(Icons.handshake_outlined,
                     color: AppColors.accent),
-                title: const Text(S.newOfferAlert),
+                title: Text(S.newOfferAlert),
                 value: _offerAlert,
                 onChanged: (v) {
                   setState(() => _offerAlert = v);
@@ -260,7 +260,7 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
           OutlinedButton.icon(
             onPressed: () => context.go('/income-history'),
             icon: const Icon(Icons.show_chart),
-            label: const Text(S.viewIncomeHistory),
+            label: Text(S.viewIncomeHistory),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
             ),
@@ -272,7 +272,7 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
               if (context.mounted) context.go('/role');
             },
             icon: const Icon(Icons.logout, color: AppColors.error),
-            label: const Text(
+            label: Text(
               S.signOut,
               style: TextStyle(color: AppColors.error),
             ),
@@ -464,7 +464,7 @@ class _NidStatusChip extends StatelessWidget {
           color: AppColors.accentBg,
           borderRadius: BorderRadius.circular(16),
         ),
-        child: const Text(
+        child: Text(
           '${S.nidVerified} ✓',
           style: TextStyle(
             color: AppColors.accent,

@@ -30,7 +30,7 @@ class SectionHeader extends StatelessWidget {
         if (onViewAll != null)
           TextButton(
             onPressed: onViewAll,
-            child: const Text(S.viewAll),
+            child: Text(S.viewAll),
           ),
       ],
     );

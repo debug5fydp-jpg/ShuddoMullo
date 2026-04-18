@@ -39,7 +39,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                     color: AppColors.accent, size: 72),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 S.paymentSuccess,
                 style: TextStyle(
                   fontSize: 24,
@@ -67,7 +67,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('${S.transactionId}:  ',
+                    Text('${S.transactionId}:  ',
                         style: TextStyle(color: AppColors.textSecondary)),
                     Text(
                       transactionId,

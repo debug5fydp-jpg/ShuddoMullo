@@ -17,12 +17,13 @@ class FarmerShell extends StatelessWidget {
   final Widget child;
   final String location;
 
-  static const _tabs = [
-    (route: '/farmer', icon: Icons.home_outlined, active: Icons.home, label: S.tabHome),
-    (route: '/farmer/price', icon: Icons.show_chart, active: Icons.show_chart, label: S.tabPrice),
-    (route: '/farmer/orders', icon: Icons.shopping_cart_outlined, active: Icons.shopping_cart, label: S.tabOrders),
-    (route: '/farmer/profile', icon: Icons.person_outline, active: Icons.person, label: S.tabProfile),
-  ];
+  static List<({String route, IconData icon, IconData active, String label})>
+      get _tabs => [
+            (route: '/farmer', icon: Icons.home_outlined, active: Icons.home, label: S.tabHome),
+            (route: '/farmer/price', icon: Icons.show_chart, active: Icons.show_chart, label: S.tabPrice),
+            (route: '/farmer/orders', icon: Icons.shopping_cart_outlined, active: Icons.shopping_cart, label: S.tabOrders),
+            (route: '/farmer/profile', icon: Icons.person_outline, active: Icons.person, label: S.tabProfile),
+          ];
 
   int _currentIndex() {
     // Exact + prefix match. Longest-prefix first so /farmer/price beats /farmer.

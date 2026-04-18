@@ -112,7 +112,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                           strokeWidth: 2,
                         ),
                       )
-                    : const Text(S.signUp),
+                    : Text(S.signUp),
               ),
               const SizedBox(height: 12),
               TextButton(

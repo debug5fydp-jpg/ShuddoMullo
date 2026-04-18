@@ -62,10 +62,10 @@ class NotificationInboxScreen extends ConsumerWidget {
             child: CircularProgressIndicator(),
           ),
         ),
-        error: (_, __) => const _EmptyState(text: S.somethingWrong),
+        error: (_, __) => _EmptyState(text: S.somethingWrong),
         data: (items) {
           if (items.isEmpty) {
-            return const _EmptyState(text: S.noNotifications);
+            return _EmptyState(text: S.noNotifications);
           }
           return ListView.separated(
             itemCount: items.length,

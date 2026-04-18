@@ -144,7 +144,7 @@ class FarmerPriceScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  children: const [
+                  children: [
                     Icon(Icons.lightbulb_outline, color: Colors.white),
                     SizedBox(width: 8),
                     Text(
@@ -174,7 +174,7 @@ class FarmerPriceScreen extends ConsumerWidget {
                     children: [
                       Row(
                         children: [
-                          const Text(
+                          Text(
                             '${S.profitPerKg}: ',
                             style: TextStyle(color: Colors.white),
                           ),
@@ -190,7 +190,7 @@ class FarmerPriceScreen extends ConsumerWidget {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Text(
+                          Text(
                             '${S.totalYield}: ',
                             style: TextStyle(color: Colors.white),
                           ),
@@ -225,7 +225,7 @@ class FarmerPriceScreen extends ConsumerWidget {
                 child: OutlinedButton(
                   onPressed: () =>
                       _showAlertSnack(context, crop.cropName),
-                  child: const Text(S.setPriceAlert),
+                  child: Text(S.setPriceAlert),
                 ),
               ),
               const SizedBox(width: 12),
@@ -236,7 +236,7 @@ class FarmerPriceScreen extends ConsumerWidget {
                   ),
                   onPressed: () =>
                       context.go('/farmer/sell?cropId=${crop.id}'),
-                  child: const Text(S.sellNow),
+                  child: Text(S.sellNow),
                 ),
               ),
             ],

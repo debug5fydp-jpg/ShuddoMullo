@@ -184,7 +184,7 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
                 controller: _qty,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: S.quantity,
                   suffixText: 'কেজি',
                 ),

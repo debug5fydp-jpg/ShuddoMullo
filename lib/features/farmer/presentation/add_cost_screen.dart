@@ -150,7 +150,7 @@ class _AddCostScreenState extends ConsumerState<AddCostScreen> {
               ),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       S.totalCost,
                       style: TextStyle(

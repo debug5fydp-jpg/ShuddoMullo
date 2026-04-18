@@ -28,7 +28,7 @@ class FarmerCropsScreen extends ConsumerWidget {
             child: ElevatedButton.icon(
               onPressed: () => context.go('/farmer/add-crop'),
               icon: const Icon(Icons.add),
-              label: const Text(S.addCrop),
+              label: Text(S.addCrop),
             ),
           ),
           const SizedBox(height: 16),

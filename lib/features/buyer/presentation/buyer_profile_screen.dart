@@ -74,7 +74,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                   ),
                 ),
                 const Spacer(),
-                const Column(
+                Column(
                   children: [
                     Text(S.appName,
                         style: TextStyle(
@@ -127,7 +127,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            const Text(
+                            Text(
                               S.roleBuyer,
                               style: TextStyle(color: Colors.white70),
                             ),
@@ -186,7 +186,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Row(
                       children: [
-                        const Expanded(child: Text(S.nidNumber)),
+                        Expanded(child: Text(S.nidNumber)),
                         if (me.nidImageUrl != null) ...[
                           NidImageThumbnail(imageUrl: me.nidImageUrl!),
                           const SizedBox(width: 10),
@@ -231,7 +231,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                   activeColor: AppColors.accent,
                   secondary: const Icon(Icons.notifications_active_outlined,
                       color: AppColors.accent),
-                  title: const Text(S.newOrderNotification),
+                  title: Text(S.newOrderNotification),
                   value: _newOrder,
                   onChanged: (v) {
                     setState(() => _newOrder = v);
@@ -257,7 +257,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                       ),
                     ),
                   ),
-                  title: const Text(S.paymentNotification),
+                  title: Text(S.paymentNotification),
                   value: _payment,
                   onChanged: (v) {
                     setState(() => _payment = v);
@@ -270,7 +270,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                   activeColor: AppColors.accent,
                   secondary: const Icon(Icons.access_time,
                       color: AppColors.accent),
-                  title: const Text(S.pickupReminder),
+                  title: Text(S.pickupReminder),
                   value: _pickup,
                   onChanged: (v) {
                     setState(() => _pickup = v);
@@ -283,7 +283,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
             OutlinedButton.icon(
               onPressed: () => context.go('/income-history'),
               icon: const Icon(Icons.show_chart),
-              label: const Text(S.viewIncomeHistory),
+              label: Text(S.viewIncomeHistory),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
@@ -295,7 +295,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
                 if (context.mounted) context.go('/role');
               },
               icon: const Icon(Icons.logout, color: AppColors.error),
-              label: const Text(
+              label: Text(
                 S.signOut,
                 style: TextStyle(color: AppColors.error),
               ),
@@ -414,7 +414,7 @@ class _PaymentRow extends StatelessWidget {
           InkWell(
             onTap: onEdit,
             borderRadius: BorderRadius.circular(8),
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Text(S.edit,
                   style: TextStyle(

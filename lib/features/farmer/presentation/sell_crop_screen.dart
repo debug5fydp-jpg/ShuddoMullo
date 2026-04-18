@@ -107,7 +107,7 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _quantity,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: S.quantity,
                 suffixText: 'কেজি',
                 prefixIcon: Icon(Icons.scale),
@@ -172,7 +172,7 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
                       child: CircularProgressIndicator(
                           color: Colors.white, strokeWidth: 2),
                     )
-                  : const Text(S.sellNow),
+                  : Text(S.sellNow),
             ),
           ],
         ),

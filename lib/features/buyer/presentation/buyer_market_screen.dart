@@ -40,7 +40,7 @@ class BuyerMarketScreen extends ConsumerWidget {
                   ),
                 ),
                 const Spacer(),
-                const Column(
+                Column(
                   children: [
                     Text(S.appName,
                         style: TextStyle(
@@ -56,7 +56,7 @@ class BuyerMarketScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               S.marketRates,
               style: TextStyle(
                 fontSize: 26,
@@ -171,7 +171,7 @@ class _MarketCard extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const Text(
+                    Text(
                       S.todaysRates,
                       style: TextStyle(color: AppColors.textSecondary),
                     ),

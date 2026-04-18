@@ -42,7 +42,7 @@ class BuyerDashboardScreen extends ConsumerWidget {
                   ),
                 ),
                 const Spacer(),
-                const Column(
+                Column(
                   children: [
                     Text(
                       S.appName,
@@ -71,7 +71,7 @@ class BuyerDashboardScreen extends ConsumerWidget {
                 color: AppColors.textPrimary,
               ),
             ),
-            const Text(
+            Text(
               S.todaysTasks,
               style: TextStyle(color: AppColors.textSecondary),
             ),

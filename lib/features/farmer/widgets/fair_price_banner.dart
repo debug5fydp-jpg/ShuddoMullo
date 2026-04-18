@@ -35,7 +35,7 @@ class FairPriceBanner extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   S.todaysFairPrice,
                   style: TextStyle(

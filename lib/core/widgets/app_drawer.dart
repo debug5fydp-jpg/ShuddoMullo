@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../constants/app_strings.dart';
+import '../l10n/app_locale.dart';
 import '../theme/app_colors.dart';
 import '../../data/models/user_profile.dart';
 import '../../data/services/providers.dart';
@@ -33,9 +34,30 @@ class AppDrawer extends ConsumerWidget {
                 children: [
                   ..._itemsForRole(context, role),
                   const Divider(color: AppColors.divider),
+                  // Language picker — works for every role, including
+                  // signed-out users (drawer still reachable from some
+                  // pre-auth screens). Bottom sheet shows bn + en in
+                  // their native scripts so neither language is privileged.
+                  ListTile(
+                    leading: const Icon(Icons.language,
+                        color: AppColors.textPrimary),
+                    title: Text(
+                      S.language,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: Text(AppLocale.current.nativeName),
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      _showLanguageSheet(context, ref);
+                    },
+                  ),
+                  const Divider(color: AppColors.divider),
                   ListTile(
                     leading: const Icon(Icons.logout, color: AppColors.error),
-                    title: const Text(
+                    title: Text(
                       S.signOut,
                       style: TextStyle(
                         color: AppColors.error,
@@ -58,6 +80,61 @@ class AppDrawer extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+
+  void _showLanguageSheet(BuildContext context, WidgetRef ref) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        final current = ref.read(appLocaleProvider);
+        return SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                child: Row(
+                  children: [
+                    const Icon(Icons.language, color: AppColors.accent),
+                    const SizedBox(width: 10),
+                    Text(
+                      S.chooseLanguage,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              for (final locale in AppLocale.values)
+                RadioListTile<AppLocale>(
+                  value: locale,
+                  groupValue: current,
+                  activeColor: AppColors.accent,
+                  title: Text(
+                    locale.nativeName,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  onChanged: (value) async {
+                    if (value == null) return;
+                    await ref
+                        .read(appLocaleProvider.notifier)
+                        .setLocale(value);
+                    if (ctx.mounted) Navigator.of(ctx).pop();
+                  },
+                ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
     );
   }
 

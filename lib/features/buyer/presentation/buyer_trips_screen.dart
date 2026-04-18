@@ -39,7 +39,7 @@ class BuyerTripsScreen extends ConsumerWidget {
                   ),
                 ),
                 const Spacer(),
-                const Column(
+                Column(
                   children: [
                     Text(S.appName,
                         style: TextStyle(
@@ -55,7 +55,7 @@ class BuyerTripsScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               S.todaysTrips,
               style: TextStyle(
                 fontSize: 24,
@@ -63,7 +63,7 @@ class BuyerTripsScreen extends ConsumerWidget {
                 color: AppColors.textPrimary,
               ),
             ),
-            const Text(
+            Text(
               S.transportPlan,
               style: TextStyle(color: AppColors.textSecondary),
             ),
