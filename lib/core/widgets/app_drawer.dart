@@ -50,8 +50,15 @@ class AppDrawer extends ConsumerWidget {
                     ),
                     subtitle: Text(AppLocale.current.nativeName),
                     onTap: () {
+                      // Capture the scaffold's navigator before popping
+                      // the drawer so the bottom sheet shows against a
+                      // context that's still attached once the drawer's
+                      // ref has disposed.
+                      final rootContext =
+                          Navigator.of(context, rootNavigator: true)
+                              .context;
                       Navigator.of(context).pop();
-                      _showLanguageSheet(context, ref);
+                      _showLanguageSheet(rootContext);
                     },
                   ),
                   const Divider(color: AppColors.divider),
@@ -83,58 +90,63 @@ class AppDrawer extends ConsumerWidget {
     );
   }
 
-  void _showLanguageSheet(BuildContext context, WidgetRef ref) {
+  void _showLanguageSheet(BuildContext context) {
+    // Uses a Consumer so the sheet has its own ref/element independent of
+    // the AppDrawer that opened it — that drawer is already unmounted by
+    // the time the sheet's radio buttons fire, and its ref is disposed.
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (ctx) {
-        final current = ref.read(appLocaleProvider);
-        return SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-                child: Row(
-                  children: [
-                    const Icon(Icons.language, color: AppColors.accent),
-                    const SizedBox(width: 10),
-                    Text(
-                      S.chooseLanguage,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
+      builder: (ctx) => Consumer(
+        builder: (ctx, ref, _) {
+          final current = ref.watch(appLocaleProvider);
+          return SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.language, color: AppColors.accent),
+                      const SizedBox(width: 10),
+                      Text(
+                        S.chooseLanguage,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              for (final locale in AppLocale.values)
-                RadioListTile<AppLocale>(
-                  value: locale,
-                  groupValue: current,
-                  activeColor: AppColors.accent,
-                  title: Text(
-                    locale.nativeName,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    ],
                   ),
-                  onChanged: (value) async {
-                    if (value == null) return;
-                    await ref
-                        .read(appLocaleProvider.notifier)
-                        .setLocale(value);
-                    if (ctx.mounted) Navigator.of(ctx).pop();
-                  },
                 ),
-              const SizedBox(height: 8),
-            ],
-          ),
-        );
-      },
+                for (final locale in AppLocale.values)
+                  RadioListTile<AppLocale>(
+                    value: locale,
+                    groupValue: current,
+                    activeColor: AppColors.accent,
+                    title: Text(
+                      locale.nativeName,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    onChanged: (value) async {
+                      if (value == null) return;
+                      await ref
+                          .read(appLocaleProvider.notifier)
+                          .setLocale(value);
+                      if (ctx.mounted) Navigator.of(ctx).pop();
+                    },
+                  ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 
