@@ -132,7 +132,7 @@ class RoleSelectScreen extends StatelessWidget {
                   label: 'Continue with Google'),
               const SizedBox(height: 8),
               TextButton(
-                onPressed: () => context.go('/login'),
+                onPressed: () => context.push('/login'),
                 child: Text(tr('ইতিমধ্যেই একাউন্ট আছে? লগইন করুন',
                     'Already have an account? Log in')),
               ),
@@ -164,7 +164,7 @@ class _RoleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => context.go('/signup', extra: role),
+      onTap: () => context.push('/signup', extra: role),
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.all(16),

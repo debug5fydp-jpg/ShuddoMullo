@@ -117,7 +117,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               ),
               const SizedBox(height: 12),
               TextButton(
-                onPressed: () => context.go('/login'),
+                onPressed: () => context.push('/login'),
                 child: Text(tr('ইতিমধ্যেই একাউন্ট আছে? লগইন করুন',
                     'Already have an account? Log in')),
               ),

@@ -117,7 +117,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: () => context.go('/forgot'),
+                  onPressed: () => context.push('/forgot'),
                   child: Text(tr('পাসওয়ার্ড ভুলে গেছেন?', 'Forgot password?')),
                 ),
               ),
@@ -156,7 +156,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const GoogleSignInButton(),
               const SizedBox(height: 12),
               TextButton(
-                onPressed: () => context.go('/role'),
+                onPressed: () => context.push('/role'),
                 child: Text(tr('নতুন একাউন্ট খুলতে চান? নিবন্ধন করুন',
                     'Want to open a new account? Sign up')),
               ),

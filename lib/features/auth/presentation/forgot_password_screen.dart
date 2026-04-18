@@ -198,7 +198,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           ),
           const SizedBox(height: 12),
           TextButton(
-            onPressed: () => context.go('/login'),
+            onPressed: () => context.push('/login'),
             child: Text(tr('লগইনে ফিরে যান', 'Back to login')),
           ),
         ],
@@ -320,7 +320,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ),
         const SizedBox(height: 10),
         ElevatedButton.icon(
-          onPressed: () => context.go('/login'),
+          onPressed: () => context.push('/login'),
           icon: const Icon(Icons.arrow_back),
           label: Text(tr('লগইনে ফিরে যান', 'Back to login')),
         ),
