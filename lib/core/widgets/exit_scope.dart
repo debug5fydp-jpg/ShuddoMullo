@@ -1,22 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../data/models/user_profile.dart';
+import '../../data/services/providers.dart';
 import '../l10n/app_locale.dart';
 import '../theme/app_colors.dart';
 
 /// Global back-button interceptor. Mounted once at the top of the router
-/// tree (inside a shell route) so every screen gets the same behaviour:
+/// tree (inside the outermost shell route) so every screen gets the same
+/// behaviour:
 ///
-/// * On drill-down screens → `canPop: true`, so the nested Navigator pops
-///   naturally (which is what the user wants: back → previous screen).
-/// * On app-root screens (home dashboards, tab targets, auth roots)
-///   → `canPop: false` and we prompt to confirm exit.
-///
-/// Earlier revisions used `GoRouter.canPop()` to decide, but with nested
-/// ShellRoutes that value doesn't reliably reflect pushed detail screens,
-/// so every back press was falling through to the exit dialog. Driving
-/// the decision off the matched location is far more predictable.
-class ExitScope extends StatelessWidget {
+/// 1. If go_router has history to pop → pop to the previous screen.
+/// 2. Otherwise, if we're on a drill-down screen with no history (reached
+///    via a redirect that reset the stack) → go to the role's home so the
+///    user never drops out of the app unexpectedly.
+/// 3. Only at an actual app-root location → prompt to confirm exit.
+class ExitScope extends ConsumerWidget {
   const ExitScope({super.key, required this.child, required this.location});
 
   final Widget child;
@@ -41,11 +42,30 @@ class ExitScope extends StatelessWidget {
   bool get _isRoot => _rootLocations.contains(location);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return PopScope(
-      canPop: !_isRoot,
+      canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
+        final router = GoRouter.of(context);
+        if (router.canPop()) {
+          router.pop();
+          return;
+        }
+        if (!_isRoot) {
+          // No router history but we're not at a root either — redirect to
+          // the signed-in user's home instead of letting Flutter close the
+          // app. Falls back to `/role` when the profile hasn't loaded.
+          final me = ref.read(currentUserProvider).valueOrNull;
+          final home = switch (me?.role) {
+            UserRole.farmer => '/farmer',
+            UserRole.buyer => '/buyer',
+            UserRole.admin => '/admin',
+            null => '/role',
+          };
+          if (context.mounted) context.go(home);
+          return;
+        }
         final confirm = await _askExit(context);
         if (confirm == true) {
           await SystemNavigator.pop();
