@@ -385,9 +385,29 @@ class _StatusPicker extends StatelessWidget {
             children: [
               for (final s in TripStatus.values)
                 ChoiceChip(
-                  label: Text(_labels[s]!),
+                  label: Text(
+                    _labels[s]!,
+                    style: TextStyle(
+                      color: value == s
+                          ? Colors.white
+                          : AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   selected: value == s,
-                  selectedColor: AppColors.accentBg,
+                  // Full-weight accent green for the picked state so the
+                  // selection reads clearly against the unpicked chips,
+                  // which keep the default neutral surface.
+                  selectedColor: AppColors.accent,
+                  backgroundColor: AppColors.surface,
+                  checkmarkColor: Colors.white,
+                  side: BorderSide(
+                    color: value == s ? AppColors.accent : AppColors.border,
+                    width: value == s ? 1.5 : 1,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
                   onSelected: (_) => onChanged(s),
                 ),
             ],
