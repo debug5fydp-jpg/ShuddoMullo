@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -35,6 +36,20 @@ class ShuddhoMulloApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: router,
+      // Wrap the router output with an AnnotatedRegion so every screen
+      // WITHOUT its own AppBar (dashboards, auth flow) inherits dark
+      // status-bar icons — otherwise the phone's clock / battery /
+      // signal indicators render as white-on-cream and vanish. AppBars
+      // provide their own overlay style through AppBarTheme and override
+      // this when they're visible.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+        ),
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }
