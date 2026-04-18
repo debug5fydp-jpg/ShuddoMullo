@@ -7,6 +7,7 @@ import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../data/models/crop.dart';
 import '../../../data/services/providers.dart';
 import '../providers/farmer_providers.dart';
 
@@ -30,13 +31,18 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Prefer the already-streamed crop, fall back to a one-shot fetch
+      // when this screen was reached via deep link or cold start before
+      // the farmer stream has emitted.
       final crops = ref.read(farmerCropsProvider).valueOrNull ?? const [];
-      final crop = crops.where((c) => c.id == widget.cropId).firstOrNull;
-      if (crop == null) return;
+      var crop = crops.where((c) => c.id == widget.cropId).firstOrNull;
+      crop ??= await ref.read(cropRepositoryProvider).fetch(widget.cropId);
+      if (!mounted || crop == null) return;
       _quantity.text = crop.expectedYieldKg.round().toString();
       final mid = (crop.fairPriceLow + crop.fairPriceHigh) / 2;
       _price.text = (mid > 0 ? mid : crop.costPerKg * 1.2).round().toString();
+      setState(() {}); // repaint the estimate panel with the seeded values
     });
   }
 
@@ -49,14 +55,25 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+
+    // Resolve the crop via stream first, then fall back to Firestore.
+    final crops = ref.read(farmerCropsProvider).valueOrNull ?? const [];
+    var crop = crops.where((c) => c.id == widget.cropId).firstOrNull;
+    crop ??= await ref.read(cropRepositoryProvider).fetch(widget.cropId);
+    if (crop == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('ফসল খুঁজে পাওয়া যায়নি')),
+      );
+      return;
+    }
+
     setState(() => _saving = true);
     try {
-      final crops = ref.read(farmerCropsProvider).valueOrNull ?? const [];
-      final crop = crops.where((c) => c.id == widget.cropId).firstOrNull;
-      if (crop == null) return;
       final updated = crop.copyWith(
         quantityKg: double.parse(_quantity.text.trim()),
         listedPricePerKg: double.parse(_price.text.trim()),
+        status: CropStatus.active,
       );
       await ref.read(cropRepositoryProvider).update(updated);
       if (!mounted) return;
@@ -64,6 +81,11 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
         const SnackBar(content: Text('মার্কেটপ্লেসে প্রকাশিত হয়েছে')),
       );
       context.go('/farmer/orders');
+    } on Object catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('ত্রুটি: $e')),
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
