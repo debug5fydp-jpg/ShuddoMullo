@@ -8,16 +8,19 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../data/models/transaction.dart';
-import '../../../data/services/providers.dart';
+import '../providers/admin_providers.dart';
 
 class AdminTransactionsScreen extends ConsumerWidget {
   const AdminTransactionsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Use the file-scoped adminTransactionsStreamProvider instead of
+    // inlining a fresh StreamProvider here — an inline provider gets a
+    // new identity on every build and never settles into a steady
+    // subscription, so .valueOrNull hangs at null forever.
     final txs = ref
-            .watch(StreamProvider.autoDispose(
-                (ref) => ref.watch(transactionRepositoryProvider).watchAll()))
+            .watch(adminTransactionsStreamProvider)
             .valueOrNull ??
         const <PaymentTransaction>[];
     return AppScaffold(
