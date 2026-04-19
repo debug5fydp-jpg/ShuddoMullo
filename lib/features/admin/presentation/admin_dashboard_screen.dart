@@ -7,6 +7,7 @@ import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/widgets/app_drawer.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/models/transaction.dart';
 import '../../../data/models/user_profile.dart';
@@ -51,6 +52,7 @@ class AdminDashboardScreen extends ConsumerWidget {
           ),
         ],
       ),
+      drawer: const AppDrawer(),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
