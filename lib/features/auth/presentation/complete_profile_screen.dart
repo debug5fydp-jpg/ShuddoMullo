@@ -76,8 +76,18 @@ class _CompleteProfileScreenState
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
+        // Back here isn't a simple pop — the user is mid-Google-signin
+        // with no Firestore profile yet, so just popping would leave
+        // them signed-in-but-profileless and the router would bounce
+        // them right back. Signing out makes the router redirect to
+        // /role, giving a real escape hatch.
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: tr('বাতিল', 'Cancel'),
+          onPressed: () =>
+              ref.read(authControllerProvider.notifier).signOut(),
+        ),
         title: Text(tr('প্রোফাইল সম্পূর্ণ করুন', 'Complete your profile')),
-        automaticallyImplyLeading: false,
       ),
       body: SafeArea(
         child: Form(
