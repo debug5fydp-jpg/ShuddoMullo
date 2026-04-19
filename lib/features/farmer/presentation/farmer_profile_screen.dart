@@ -9,6 +9,7 @@ import '../../../core/l10n/app_locale.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/editable_avatar.dart';
 import '../../../core/widgets/nid_image_viewer.dart';
+import '../../../core/widgets/sign_out_confirm.dart';
 import '../../../data/models/user_profile.dart';
 import '../../../data/services/providers.dart';
 import '../../../data/services/settings_service.dart';
@@ -282,6 +283,7 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
           const SizedBox(height: 10),
           OutlinedButton.icon(
             onPressed: () async {
+              if (!await confirmSignOut(context)) return;
               await ref.read(authControllerProvider.notifier).signOut();
               if (context.mounted) context.go('/role');
             },

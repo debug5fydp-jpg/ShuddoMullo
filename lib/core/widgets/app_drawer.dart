@@ -6,6 +6,7 @@ import '../constants/app_version.dart';
 import '../constants/app_strings.dart';
 import '../l10n/app_locale.dart';
 import '../theme/app_colors.dart';
+import 'sign_out_confirm.dart';
 import '../../data/models/user_profile.dart';
 import '../../data/services/providers.dart';
 import '../../features/auth/providers/auth_controller.dart';
@@ -73,13 +74,20 @@ class AppDrawer extends ConsumerWidget {
                       ),
                     ),
                     onTap: () async {
-                      // Close the drawer first so the route change happens
-                      // after the pop animation finishes.
-                      Navigator.of(context).pop();
+                      // Confirm BEFORE closing the drawer so the dialog
+                      // uses a context that's guaranteed to still be
+                      // mounted; root navigator keeps the dialog visible
+                      // over the drawer.
+                      final rootContext =
+                          Navigator.of(context, rootNavigator: true)
+                              .context;
+                      final ok = await confirmSignOut(rootContext);
+                      if (!ok) return;
+                      if (context.mounted) Navigator.of(context).pop();
                       await ref
                           .read(authControllerProvider.notifier)
                           .signOut();
-                      if (context.mounted) context.go('/role');
+                      if (rootContext.mounted) rootContext.go('/role');
                     },
                   ),
                 ],

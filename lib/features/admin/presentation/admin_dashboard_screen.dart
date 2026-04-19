@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_drawer.dart';
+import '../../../core/widgets/sign_out_confirm.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/models/transaction.dart';
 import '../../../data/models/user_profile.dart';
@@ -46,6 +47,7 @@ class AdminDashboardScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () async {
+              if (!await confirmSignOut(context)) return;
               await ref.read(authControllerProvider.notifier).signOut();
               if (context.mounted) context.go('/role');
             },

@@ -10,6 +10,7 @@ import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/editable_avatar.dart';
 import '../../../core/widgets/nid_image_viewer.dart';
 import '../../../core/widgets/notification_bell.dart';
+import '../../../core/widgets/sign_out_confirm.dart';
 import '../../../data/services/providers.dart';
 import '../../../data/services/settings_service.dart';
 import '../../auth/providers/auth_controller.dart';
@@ -292,6 +293,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
             const SizedBox(height: 10),
             OutlinedButton.icon(
               onPressed: () async {
+                if (!await confirmSignOut(context)) return;
                 await ref.read(authControllerProvider.notifier).signOut();
                 if (context.mounted) context.go('/role');
               },
