@@ -168,9 +168,13 @@ class _CompleteProfileScreenState
               _field(_name, tr('নাম', 'Name'), Icons.person_outline, V.required),
               _field(_phone, tr('ফোন নম্বর', 'Phone number'), Icons.phone, V.phone,
                   keyboard: TextInputType.phone),
-              _field(_village, S.village, Icons.location_on_outlined,
-                  V.required),
-              _field(_union, S.union, Icons.map_outlined, V.required),
+              // Admins don't belong to a village/union — hide the fields
+              // reactively when the role radio is flipped to admin.
+              if (_role != UserRole.admin) ...[
+                _field(_village, S.village, Icons.location_on_outlined,
+                    V.required),
+                _field(_union, S.union, Icons.map_outlined, V.required),
+              ],
               const SizedBox(height: 10),
               ElevatedButton(
                 onPressed: loading ? null : _submit,

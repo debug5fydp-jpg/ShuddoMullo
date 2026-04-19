@@ -177,8 +177,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             _field(_name, tr('নাম', 'Name'), Icons.person_outline, V.required),
             _field(_phone, tr('ফোন নম্বর', 'Phone number'), Icons.phone, V.phone,
                 keyboard: TextInputType.phone),
-            _field(_village, S.village, Icons.location_on_outlined, V.required),
-            _field(_union, S.union, Icons.map_outlined, V.required),
+            // Admins don't have a village/union; only show these for
+            // farmer/buyer accounts.
+            if (!me.isAdmin) ...[
+              _field(_village, S.village, Icons.location_on_outlined,
+                  V.required),
+              _field(_union, S.union, Icons.map_outlined, V.required),
+            ],
             _field(_nid, S.nidNumber, Icons.badge_outlined, null,
                 keyboard: TextInputType.number),
             if (me.isFarmer)

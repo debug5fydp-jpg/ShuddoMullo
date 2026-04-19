@@ -98,9 +98,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   onPressed: () => setState(() => _obscure = !_obscure),
                 ),
               ),
-              _field(_village, S.village, Icons.location_on_outlined,
-                  V.required),
-              _field(_union, S.union, Icons.map_outlined, V.required),
+              // Admins don't need a village/union — they manage the
+              // platform rather than operate out of a specific locality.
+              if (widget.role != UserRole.admin) ...[
+                _field(_village, S.village, Icons.location_on_outlined,
+                    V.required),
+                _field(_union, S.union, Icons.map_outlined, V.required),
+              ],
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: loading ? null : _submit,
