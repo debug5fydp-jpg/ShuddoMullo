@@ -7,6 +7,7 @@ import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/verification_required_banner.dart';
 import '../../../data/models/trip.dart';
 import '../../../data/services/providers.dart';
 import '../providers/trip_providers.dart';
@@ -82,6 +83,7 @@ class _AddTripScreenState extends ConsumerState<AddTripScreen> {
     if (!_formKey.currentState!.validate()) return;
     final me = ref.read(currentUserProvider).valueOrNull;
     if (me == null) return;
+    if (!isFullyVerified(me)) return;
     setState(() => _saving = true);
     try {
       final repo = ref.read(tripRepositoryProvider);
@@ -187,6 +189,8 @@ class _AddTripScreenState extends ConsumerState<AddTripScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final verified =
+        isFullyVerified(ref.watch(currentUserProvider).valueOrNull);
     return AppScaffold(
       title: _isEditing
           ? tr('ট্রিপ সম্পাদনা', 'Edit trip')
@@ -196,6 +200,7 @@ class _AddTripScreenState extends ConsumerState<AddTripScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const VerificationRequiredBanner(),
             _field(
               controller: _title,
               label: tr('ট্রিপের নাম', 'Trip name'),
@@ -246,7 +251,7 @@ class _AddTripScreenState extends ConsumerState<AddTripScreen> {
             ),
             const SizedBox(height: 12),
             ElevatedButton(
-              onPressed: _saving ? null : _save,
+              onPressed: (!verified || _saving) ? null : _save,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.accent,
                 foregroundColor: AppColors.textOnPrimary,

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/verification_required_banner.dart';
 import '../../../data/models/order.dart';
 import '../../../data/models/rating.dart';
 import '../../../data/services/providers.dart';
@@ -116,6 +117,7 @@ class _RateOrderScreenState extends ConsumerState<RateOrderScreen> {
     if (order == null) return;
     final me = ref.read(currentUserProvider).valueOrNull;
     if (me == null) return;
+    if (!isFullyVerified(me)) return;
 
     final rateeId = me.uid == order.buyerId ? order.farmerId : order.buyerId;
 
@@ -196,9 +198,11 @@ class _RateOrderScreenState extends ConsumerState<RateOrderScreen> {
         ? tr('কৃষক', 'Farmer')
         : tr('ব্যবসায়ী / ক্রেতা', 'Trader / Buyer');
 
+    final verified = isFullyVerified(me);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const VerificationRequiredBanner(),
         _PartyCard(name: otherName, roleLabel: otherRoleLabel),
         const SizedBox(height: 20),
 
@@ -231,7 +235,7 @@ class _RateOrderScreenState extends ConsumerState<RateOrderScreen> {
           ),
           const SizedBox(height: 16),
           ElevatedButton.icon(
-            onPressed: _saving ? null : _submit,
+            onPressed: (!verified || _saving) ? null : _submit,
             icon: _saving
                 ? const SizedBox(
                     width: 18,

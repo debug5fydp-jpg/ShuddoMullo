@@ -8,6 +8,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/verification_required_banner.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/services/providers.dart';
 import '../providers/farmer_providers.dart';
@@ -56,6 +57,7 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    if (!isFullyVerified(ref.read(currentUserProvider).valueOrNull)) return;
 
     // Resolve the crop via stream first, then fall back to Firestore.
     final crops = ref.read(farmerCropsProvider).valueOrNull ?? const [];
@@ -94,6 +96,8 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final verified =
+        isFullyVerified(ref.watch(currentUserProvider).valueOrNull);
     return AppScaffold(
       title: tr('মার্কেটপ্লেসে বিক্রি', 'Sell on marketplace'),
       child: Form(
@@ -101,6 +105,7 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const VerificationRequiredBanner(),
             Text(
               tr(
                 'ফসলের পরিমাণ ও বিক্রয় মূল্য নিশ্চিত করুন। বিক্রয় তালিকায় প্রকাশের পর ব্যবসায়ীরা অফার পাঠাবে।',
@@ -171,7 +176,7 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
             ),
             const SizedBox(height: 16),
             ElevatedButton(
-              onPressed: _saving ? null : _submit,
+              onPressed: (!verified || _saving) ? null : _submit,
               child: _saving
                   ? const SizedBox(
                       width: 20,

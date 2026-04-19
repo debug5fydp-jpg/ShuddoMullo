@@ -9,6 +9,7 @@ import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/crop_icon.dart';
+import '../../../core/widgets/verification_required_banner.dart';
 import '../../../data/models/order.dart';
 import '../../../data/services/providers.dart';
 
@@ -37,10 +38,11 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
   }
 
   Future<void> _send() async {
+    final me = ref.read(currentUserProvider).valueOrNull;
+    if (me == null) return;
+    if (!isFullyVerified(me)) return;
     setState(() => _sending = true);
     try {
-      final me = ref.read(currentUserProvider).valueOrNull;
-      if (me == null) return;
       final crop = await ref.read(cropRepositoryProvider).fetch(widget.cropId);
       if (crop == null) return;
 
@@ -96,11 +98,14 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
           _price.text = crop.listedPricePerKg.round().toString();
         }
 
+        final verified =
+            isFullyVerified(ref.watch(currentUserProvider).valueOrNull);
         return AppScaffold(
           title: crop.cropName,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const VerificationRequiredBanner(),
               if (crop.imageUrl != null) ...[
                 ClipRRect(
                   borderRadius: BorderRadius.circular(16),
@@ -204,7 +209,7 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
               ),
               const SizedBox(height: 16),
               ElevatedButton.icon(
-                onPressed: _sending ? null : _send,
+                onPressed: (!verified || _sending) ? null : _send,
                 icon: _sending
                     ? const SizedBox(
                         width: 20,

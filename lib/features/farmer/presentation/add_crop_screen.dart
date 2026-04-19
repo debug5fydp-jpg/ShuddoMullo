@@ -10,6 +10,7 @@ import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/verification_required_banner.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/services/cloudinary_service.dart';
 import '../../../data/services/providers.dart';
@@ -55,6 +56,10 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
     if (!_formKey.currentState!.validate()) return;
     final me = ref.read(currentUserProvider).valueOrNull;
     if (me == null) return;
+    // Defence-in-depth — the banner also disables the submit button, but
+    // guard the handler too in case someone bypasses via a stale
+    // currentUserProvider snapshot.
+    if (!isFullyVerified(me)) return;
     setState(() => _saving = true);
     try {
       // Upload the picked photo first so the crop doc gets written with
@@ -104,6 +109,8 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final verified =
+        isFullyVerified(ref.watch(currentUserProvider).valueOrNull);
     return AppScaffold(
       title: S.addCrop,
       child: Form(
@@ -111,6 +118,7 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const VerificationRequiredBanner(),
             _ImagePickerTile(
               image: _pickedImage,
               onPick: _pickImage,
@@ -127,7 +135,7 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
             _field(_location, S.location, Icons.location_on_outlined, null),
             const SizedBox(height: 12),
             ElevatedButton(
-              onPressed: _saving ? null : _save,
+              onPressed: (!verified || _saving) ? null : _save,
               child: _saving
                   ? const SizedBox(
                       width: 20,
