@@ -23,19 +23,16 @@ class ExitScope extends ConsumerWidget {
   final Widget child;
   final String location;
 
+  // Only true "home" screens show the exit dialog. Non-home bottom-nav
+  // tabs (/farmer/price, /buyer/orders, etc.) fall through to the "no
+  // history → role home" branch below so their first back press returns
+  // the user to the home tab, matching standard Android behaviour.
   static const _rootLocations = {
     '/splash',
     '/role',
     '/complete-profile',
     '/farmer',
-    '/farmer/price',
-    '/farmer/orders',
-    '/farmer/profile',
     '/buyer',
-    '/buyer/orders',
-    '/buyer/trips',
-    '/buyer/market',
-    '/buyer/profile',
     '/admin',
   };
 
