@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/nid_image_viewer.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/models/order.dart';
 import '../../../data/models/user_profile.dart';
@@ -104,6 +105,32 @@ class AdminUserDetailScreen extends ConsumerWidget {
                         ? '—'
                         : Bn.d(user.nidNumber),
                   ),
+                  if (user.nidImageUrl != null && user.nidImageUrl!.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            flex: 2,
+                            child: Text(
+                              tr('এনআইডি ছবি', 'NID image'),
+                              style: const TextStyle(
+                                  color: AppColors.textSecondary),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 3,
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: NidImageThumbnail(
+                                imageUrl: user.nidImageUrl!,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   _KV(
                     label: tr('এনআইডি যাচাই', 'NID verification'),
                     value: user.nidVerified ? tr('যাচাইকৃত', 'Verified') : tr('অযাচাইকৃত', 'Unverified'),
@@ -170,6 +197,85 @@ class AdminUserDetailScreen extends ConsumerWidget {
               ],
 
               const SizedBox(height: 20),
+
+              // NID verify/unverify — skipped for admin accounts, which
+              // don't need NID to transact. Only shown when the user has
+              // uploaded a NID image so admins aren't verifying blank
+              // profiles.
+              if (!user.isAdmin)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: ElevatedButton.icon(
+                    icon: Icon(
+                      user.nidVerified
+                          ? Icons.remove_moderator_outlined
+                          : Icons.verified_user_outlined,
+                    ),
+                    label: Text(
+                      user.nidVerified
+                          ? tr('যাচাই বাতিল করুন', 'Revoke verification')
+                          : tr('NID যাচাই করুন', 'Verify NID'),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: user.nidVerified
+                          ? AppColors.statusDiscussion
+                          : AppColors.accent,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    onPressed: () async {
+                      final verifying = !user.nidVerified;
+                      final hasImage = (user.nidImageUrl ?? '').isNotEmpty;
+                      if (verifying && !hasImage) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(tr(
+                              'এই ব্যবহারকারী এখনো NID ছবি আপলোড করেননি',
+                              'This user has not uploaded a NID image yet',
+                            )),
+                          ),
+                        );
+                        return;
+                      }
+                      final ok = await _confirm(
+                        context,
+                        title: verifying
+                            ? tr('NID যাচাই করবেন?', 'Verify NID?')
+                            : tr('যাচাই বাতিল করবেন?', 'Revoke verification?'),
+                        message: verifying
+                            ? tr(
+                                'যাচাইকৃত হওয়ার পর ব্যবহারকারী লিস্টিং/অর্ডার/ট্রিপ করতে পারবেন।',
+                                'Once verified the user will be able to list, order, and create trips.',
+                              )
+                            : tr(
+                                'যাচাই বাতিল হলে ব্যবহারকারী আর লিস্টিং/অর্ডার করতে পারবেন না।',
+                                'Once revoked the user will no longer be able to list or order.',
+                              ),
+                        confirmLabel: verifying
+                            ? tr('যাচাই করুন', 'Verify')
+                            : tr('বাতিল করুন', 'Revoke'),
+                        confirmColor: verifying
+                            ? AppColors.accent
+                            : AppColors.error,
+                      );
+                      if (!ok) return;
+                      await ref
+                          .read(authRepositoryProvider)
+                          .setNidVerified(user.uid, verifying);
+                      ref.invalidate(adminUserProvider(uid));
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            verifying
+                                ? tr('NID যাচাইকৃত হয়েছে', 'NID verified')
+                                : tr('যাচাই বাতিল হয়েছে', 'Verification revoked'),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
 
               OutlinedButton.icon(
                 icon: Icon(

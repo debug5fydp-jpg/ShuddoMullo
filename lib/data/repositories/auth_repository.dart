@@ -205,6 +205,16 @@ class AuthRepository {
         .set({'blocked': blocked}, SetOptions(merge: true));
   }
 
+  /// Admin-only: flip the `nidVerified` flag on someone else's profile.
+  /// Client-side guard only — Firestore rules still require `isAdmin()` on
+  /// the `/users/{uid}` update path.
+  Future<void> setNidVerified(String uid, bool verified) async {
+    await _firestore
+        .collection('users')
+        .doc(uid)
+        .set({'nidVerified': verified}, SetOptions(merge: true));
+  }
+
   /// In-app password change for email/password users. Google-provider
   /// accounts don't have a Firebase-managed password, so we reject them
   /// early with a clear Bangla message instead of a generic
