@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/l10n/app_locale.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/auth_error.dart';
 import '../../providers/auth_controller.dart';
 
 /// Shared "Continue with Google" button for the login + role-select
@@ -39,14 +39,9 @@ class _GoogleSignInButtonState extends ConsumerState<GoogleSignInButton> {
     } on Object catch (e) {
       if (!mounted) return;
       // Suppress the user-cancelled case silently — they just backed out.
-      final msg = e.toString();
-      if (!msg.contains('cancelled')) {
+      if (!e.toString().contains('cancelled')) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              tr('Google লগইন ব্যর্থ: $msg', 'Google sign-in failed: $msg'),
-            ),
-          ),
+          SnackBar(content: Text(authErrorMessage(e))),
         );
       }
     } finally {

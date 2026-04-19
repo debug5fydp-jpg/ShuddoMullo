@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/auth_error.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../providers/auth_controller.dart';
@@ -82,7 +82,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     } on Object catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = _messageFor(e);
+        _errorMessage = authErrorMessage(e);
         _submitting = false;
       });
     }
@@ -111,38 +111,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         // Fall back to error panel by returning to the form state so the
         // user can correct the email if Firebase now rejects it.
         _sent = false;
-        _errorMessage = _messageFor(e);
+        _errorMessage = authErrorMessage(e);
       });
     }
-  }
-
-  /// Translates a Firebase auth error code into a Bangla sentence the
-  /// farmer can act on. Falls back to a generic message for unknown
-  /// codes / non-Firebase exceptions.
-  String _messageFor(Object e) {
-    if (e is FirebaseAuthException) {
-      switch (e.code) {
-        case 'invalid-email':
-          return tr('ইমেইল ঠিকানাটি সঠিক নয়।', 'The email address is not valid.');
-        case 'user-not-found':
-          return tr('এই ইমেইলের সাথে কোনো একাউন্ট পাওয়া যায়নি।',
-              'No account was found with this email.');
-        case 'missing-email':
-          return tr('দয়া করে ইমেইল ঠিকানা দিন।', 'Please enter an email address.');
-        case 'too-many-requests':
-          return tr('একাধিক চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
-              'Too many attempts. Please try again in a moment.');
-        case 'network-request-failed':
-          return tr('ইন্টারনেট সংযোগে সমস্যা হচ্ছে। সংযোগ দেখে আবার চেষ্টা করুন।',
-              'Internet connection problem. Check your connection and try again.');
-        default:
-          return e.message ??
-              tr('কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।',
-                  'Something went wrong. Please try again.');
-      }
-    }
-    return tr('কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।',
-        'Something went wrong. Please try again.');
   }
 
   @override

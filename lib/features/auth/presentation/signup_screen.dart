@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
+import '../../../core/utils/auth_error.dart';
 import '../../../core/utils/validators.dart';
 import '../../../data/models/user_profile.dart';
 import '../providers/auth_controller.dart';
@@ -57,7 +58,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('নিবন্ধন ব্যর্থ: $e', 'Sign up failed: $e'))),
+        SnackBar(content: Text(authErrorMessage(e))),
       );
     }
   }
