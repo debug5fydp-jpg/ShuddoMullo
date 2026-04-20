@@ -158,6 +158,55 @@ class OrderRepository {
         }
       }
     }
+
+    // Keep the buyer/farmer profile counters fresh whenever an order
+    // lands in a terminal state. totalOrders counts completions,
+    // successRate = completed / (completed + rejected) so both parties
+    // show meaningful stats on their profile + admin detail screens.
+    if (next == OrderStatus.completed || next == OrderStatus.rejected) {
+      await Future.wait([
+        _refreshOrderStats(order.buyerId),
+        _refreshOrderStats(order.farmerId),
+      ]);
+    }
+  }
+
+  /// Recomputes `totalOrders` + `successRate` for a single user by
+  /// counting their completed and rejected orders across both buyer and
+  /// farmer sides. Fire-and-forget: wrapped in its own try so one
+  /// failed recompute doesn't roll back the status update or the
+  /// notifications that already went out.
+  Future<void> _refreshOrderStats(String userId) async {
+    try {
+      final byBuyer =
+          await _orders.where('buyerId', isEqualTo: userId).get();
+      final byFarmer =
+          await _orders.where('farmerId', isEqualTo: userId).get();
+      // Dedup by doc id — no order has the same user as both sides
+      // today, but belt-and-braces in case that assumption changes.
+      final seen = <String>{};
+      var completed = 0;
+      var rejected = 0;
+      for (final doc in [...byBuyer.docs, ...byFarmer.docs]) {
+        if (!seen.add(doc.id)) continue;
+        final status = doc.data()['status'] as String? ?? '';
+        if (status == OrderStatus.completed.name) {
+          completed += 1;
+        } else if (status == OrderStatus.rejected.name) {
+          rejected += 1;
+        }
+      }
+      final considered = completed + rejected;
+      final successRate = considered == 0
+          ? 0
+          : ((completed / considered) * 100).round();
+      await _firestore.collection('users').doc(userId).set(
+        {'totalOrders': completed, 'successRate': successRate},
+        SetOptions(merge: true),
+      );
+    } on Object catch (_) {
+      // Stats are cosmetic — don't bubble the failure up.
+    }
   }
 
   Future<void> delete(String orderId) async {
