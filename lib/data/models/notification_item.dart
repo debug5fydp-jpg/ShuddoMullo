@@ -27,6 +27,7 @@ class AppNotification {
     required this.type,
     required this.createdAt,
     this.read = false,
+    this.route,
   });
 
   final String id;
@@ -36,6 +37,13 @@ class AppNotification {
   final AppNotificationType type;
   final DateTime createdAt;
   final bool read;
+
+  /// Optional deep-link target. When a notification has this set, tapping
+  /// the tile navigates to the given go_router path (e.g.
+  /// `/farmer/order/abc123`) after marking as read. Older notifications
+  /// written before this field existed will have `route == null` and
+  /// simply mark-as-read without navigating.
+  final String? route;
 
   factory AppNotification.fromMap(String id, Map<String, dynamic> m) {
     return AppNotification(
@@ -47,6 +55,7 @@ class AppNotification {
       createdAt:
           (m['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       read: m['read'] as bool? ?? false,
+      route: m['route'] as String?,
     );
   }
 
@@ -57,5 +66,6 @@ class AppNotification {
         'type': type.name,
         'createdAt': Timestamp.fromDate(createdAt),
         'read': read,
+        if (route != null) 'route': route,
       };
 }

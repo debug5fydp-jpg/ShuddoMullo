@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
@@ -100,6 +101,13 @@ class _NotificationTile extends ConsumerWidget {
             await ref
                 .read(notificationServiceProvider)
                 .markRead(item.id);
+          }
+          // Deep-link to the notification's target when it has one.
+          // Old notifications (written before the `route` field existed)
+          // leave this null and fall through to a plain mark-as-read.
+          final target = item.route;
+          if (target != null && target.isNotEmpty && context.mounted) {
+            context.push(target);
           }
         },
         // Outer: rounded container with a uniform border. A non-uniform

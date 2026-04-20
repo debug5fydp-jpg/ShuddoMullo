@@ -54,13 +54,15 @@ class OrderRepository {
 
   Future<PurchaseOrder> create(PurchaseOrder order) async {
     final doc = await _orders.add(order.toMap());
-    // Ping the farmer about the new request.
+    // Ping the farmer about the new request and deep-link to the
+    // farmer-side order detail screen.
     await _notifications.push(
       userId: order.farmerId,
       title: 'নতুন অর্ডার অনুরোধ',
       body:
           '${order.buyerName} আপনার ${order.cropName} এর জন্য অর্ডার পাঠিয়েছেন।',
       type: AppNotificationType.newOrder,
+      route: '/farmer/order/${doc.id}',
     );
     // Echo the order back with its newly-assigned Firestore id.
     return PurchaseOrder.fromMap(doc.id, order.toMap());
@@ -90,14 +92,19 @@ class OrderRepository {
       _ => (null, null, null),
     };
     if (title != null && body != null && type != null) {
-      // Notify the opposite party.
+      // Notify the opposite party and deep-link each recipient to their
+      // own role-scoped order detail screen (farmers use /farmer/order/*,
+      // buyers use /buyer/order/*).
       final recipient =
           next == OrderStatus.completed ? order.farmerId : order.buyerId;
+      final rolePrefix =
+          next == OrderStatus.completed ? '/farmer' : '/buyer';
       await _notifications.push(
         userId: recipient,
         title: title,
         body: body,
         type: type,
+        route: '$rolePrefix/order/${order.id}',
       );
     }
   }

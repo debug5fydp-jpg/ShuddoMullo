@@ -38,11 +38,16 @@ class NotificationService {
 
   /// Persist an in-app notification. The recipient's list view streams
   /// this collection in real-time.
+  ///
+  /// [route] is an optional go_router path the inbox tile deep-links to
+  /// on tap (e.g. `/farmer/order/abc123`). Omit for notifications that
+  /// don't have a meaningful target screen.
   Future<void> push({
     required String userId,
     required String title,
     required String body,
     required AppNotificationType type,
+    String? route,
   }) async {
     await _firestore.collection('notifications').add({
       'userId': userId,
@@ -51,6 +56,7 @@ class NotificationService {
       'type': type.name,
       'createdAt': Timestamp.fromDate(DateTime.now()),
       'read': false,
+      if (route != null) 'route': route,
     });
   }
 
