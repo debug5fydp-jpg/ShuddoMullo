@@ -9,6 +9,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/crop_icon.dart';
 import '../../../core/widgets/notification_bell.dart';
+import '../../../data/services/providers.dart';
 import '../providers/buyer_providers.dart';
 
 /// "বাজার দর" tab — aggregates marketplace crops into per-crop market
@@ -299,7 +300,7 @@ class _BuyerMarketScreenState extends ConsumerState<BuyerMarketScreen> {
   }
 }
 
-class _MarketCard extends StatelessWidget {
+class _MarketCard extends ConsumerWidget {
   const _MarketCard({required this.cropName, required this.crops});
   final String cropName;
   final List<dynamic> crops;
@@ -325,15 +326,31 @@ class _MarketCard extends StatelessWidget {
 
   double get margin => avgLocal - avgFairLow;
 
-  String get route {
+  /// Route label showing the farmer's origin on the left and the
+  /// signed-in buyer's own village/union on the right. Used to read
+  /// `origin → Dhaka` for everyone — the destination is now pulled
+  /// from the buyer's profile so it reflects where *they* are
+  /// actually taking the crop.
+  String _routeFor(String? destination) {
     final origin = crops.first.location as String;
-    return origin.isNotEmpty
-        ? '$origin→${tr('ঢাকা', 'Dhaka')}'
-        : tr('বাজার রুট', 'Market route');
+    final dest = (destination ?? '').trim();
+    if (origin.isEmpty && dest.isEmpty) {
+      return tr('বাজার রুট', 'Market route');
+    }
+    if (dest.isEmpty) return origin;
+    if (origin.isEmpty) return dest;
+    return '$origin→$dest';
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final me = ref.watch(currentUserProvider).valueOrNull;
+    // Prefer the buyer's village, fall back to union if the village is
+    // empty (some older accounts only filled the union field).
+    final destination = (me?.village.isNotEmpty ?? false)
+        ? me!.village
+        : (me?.union ?? '');
+    final route = _routeFor(destination);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
