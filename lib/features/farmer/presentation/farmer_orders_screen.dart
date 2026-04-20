@@ -286,6 +286,7 @@ class _OrderCard extends ConsumerWidget {
           ],
         );
       case OrderStatus.accepted:
+        // Farmer has accepted the order; next step is loading the goods.
         return SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
@@ -293,18 +294,47 @@ class _OrderCard extends ConsumerWidget {
               backgroundColor: AppColors.primary,
             ),
             onPressed: () => updateStatus(OrderStatus.pickup),
-            icon: const Icon(Icons.local_shipping_outlined),
-            label: Text(S.confirmPickup),
+            icon: const Icon(Icons.inventory_2_outlined),
+            label: Text(tr('লোড করা হয়েছে', 'Loaded')),
           ),
         );
       case OrderStatus.pickup:
-      case OrderStatus.transport:
+        // Farmer loaded; start the delivery trip.
         return SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
-            onPressed: () => updateStatus(OrderStatus.completed),
-            icon: const Icon(Icons.check_circle_outline),
-            label: Text(S.confirmDelivery),
+            onPressed: () => updateStatus(OrderStatus.transport),
+            icon: const Icon(Icons.local_shipping_outlined),
+            label: Text(tr('ট্রিপ শুরু করুন', 'Start trip')),
+          ),
+        );
+      case OrderStatus.transport:
+        // Farmer is done handing off; completion is now the buyer's
+        // confirmation. Show a waiting hint instead of a progress button.
+        return Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.statusTransportBg,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.hourglass_bottom,
+                  color: AppColors.statusTransport, size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  tr(
+                    'ব্যবসায়ীর প্রাপ্তি নিশ্চিতকরণের অপেক্ষায়',
+                    'Waiting for buyer to confirm receipt',
+                  ),
+                  style: const TextStyle(
+                    color: AppColors.statusTransport,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
           ),
         );
       case OrderStatus.completed:

@@ -318,28 +318,18 @@ class _BuyerOrderListTile extends ConsumerWidget {
     Widget callBtn() => _CallButton(phone: order.farmerPhone);
 
     switch (order.status) {
-      case OrderStatus.pickup:
-        return Row(
-          children: [
-            Expanded(
-              child: ElevatedButton.icon(
-                onPressed: () => updateStatus(OrderStatus.transport),
-                icon: const Icon(Icons.check),
-                label: Text(tr('পিক-আপ নিশ্চিত', 'Confirm pickup')),
-              ),
-            ),
-            const SizedBox(width: 10),
-            callBtn(),
-          ],
-        );
       case OrderStatus.transport:
+        // Farmer has started the trip — buyer's job is to confirm
+        // receipt once the goods land. This is the only order-status
+        // flip the buyer owns now; earlier steps (loading, trip start)
+        // are farmer-side controls.
         return Row(
           children: [
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: () => updateStatus(OrderStatus.completed),
                 icon: const Icon(Icons.check_circle_outline),
-                label: Text(tr('ডেলিভার নিশ্চিত', 'Confirm delivery')),
+                label: Text(tr('পণ্য পেয়েছি', 'Received')),
               ),
             ),
             const SizedBox(width: 10),
@@ -347,25 +337,11 @@ class _BuyerOrderListTile extends ConsumerWidget {
           ],
         );
       case OrderStatus.accepted:
-        // Buyer has a signed-off offer but pickup hasn't started yet —
-        // they can kick it off from here.
-        return Row(
-          children: [
-            Expanded(
-              child: ElevatedButton.icon(
-                onPressed: () => updateStatus(OrderStatus.pickup),
-                icon: const Icon(Icons.local_shipping_outlined),
-                label: Text(tr('পিক-আপ শুরু', 'Start pickup')),
-              ),
-            ),
-            const SizedBox(width: 10),
-            callBtn(),
-          ],
-        );
+      case OrderStatus.pickup:
       case OrderStatus.pending:
       case OrderStatus.discussion:
-        // Waiting on the farmer — just offer a direct line so the buyer
-        // can nudge them by phone.
+        // Waiting on the farmer for one reason or another — offer a
+        // direct line so the buyer can nudge them by phone.
         if (order.farmerPhone.isEmpty) return const SizedBox.shrink();
         return Align(
           alignment: Alignment.centerRight,

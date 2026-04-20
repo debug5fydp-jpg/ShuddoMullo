@@ -84,6 +84,19 @@ class OrderRepository {
           '${order.farmerName} আপনার অর্ডার প্রত্যাখ্যান করেছেন।',
           AppNotificationType.orderRejected,
         ),
+      // Farmer stamped "loaded" — buyer sees pickup done on their side.
+      OrderStatus.pickup => (
+          'অর্ডার লোড হয়েছে',
+          '${order.farmerName} আপনার অর্ডার লোড করেছেন।',
+          AppNotificationType.orderAccepted,
+        ),
+      // Trip started — buyer should expect delivery and will need to
+      // confirm receipt once the goods arrive.
+      OrderStatus.transport => (
+          'ট্রিপ শুরু হয়েছে',
+          '${order.farmerName} ট্রিপ শুরু করেছেন। পণ্য পেলে নিশ্চিত করুন।',
+          AppNotificationType.orderAccepted,
+        ),
       OrderStatus.completed => (
           'অর্ডার সম্পন্ন',
           'অর্ডার #${order.id.substring(0, 6)} সম্পন্ন হয়েছে।',
@@ -94,7 +107,9 @@ class OrderRepository {
     if (title != null && body != null && type != null) {
       // Notify the opposite party and deep-link each recipient to their
       // own role-scoped order detail screen (farmers use /farmer/order/*,
-      // buyers use /buyer/order/*).
+      // buyers use /buyer/order/*). `completed` is buyer-triggered so
+      // the farmer is the recipient there; every other status change in
+      // this map is farmer-triggered and notifies the buyer.
       final recipient =
           next == OrderStatus.completed ? order.farmerId : order.buyerId;
       final rolePrefix =

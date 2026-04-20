@@ -213,10 +213,6 @@ class AppDrawer extends ConsumerWidget {
               label: S.tabOrders,
               route: '/buyer/orders'),
           _DrawerItem(
-              icon: Icons.local_shipping_outlined,
-              label: S.tabTrips,
-              route: '/buyer/trips'),
-          _DrawerItem(
               icon: Icons.storefront_outlined,
               label: tr('বাজার', 'Market'),
               route: '/buyer/marketplace'),

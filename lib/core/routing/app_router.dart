@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/models/trip.dart';
 import '../../data/models/user_profile.dart';
 import '../../data/services/providers.dart';
 import '../../features/admin/presentation/admin_dashboard_screen.dart';
@@ -21,16 +20,13 @@ import '../../features/auth/presentation/password_change_screen.dart';
 import '../../features/auth/presentation/role_select_screen.dart';
 import '../../features/auth/presentation/signup_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
-import '../../features/buyer/presentation/add_trip_screen.dart';
 import '../../features/buyer/presentation/buyer_dashboard_screen.dart';
 import '../../features/buyer/presentation/buyer_market_screen.dart';
 import '../../features/buyer/presentation/buyer_orders_screen.dart';
 import '../../features/buyer/presentation/buyer_profile_screen.dart';
 import '../../features/buyer/presentation/buyer_shell.dart';
-import '../../features/buyer/presentation/buyer_trips_screen.dart';
 import '../../features/buyer/presentation/crop_detail_screen.dart';
 import '../../features/buyer/presentation/marketplace_browse_screen.dart';
-import '../../features/buyer/providers/trip_providers.dart';
 import '../../features/farmer/presentation/add_cost_screen.dart';
 import '../../features/farmer/presentation/add_crop_screen.dart';
 import '../../features/farmer/presentation/crop_history_screen.dart';
@@ -275,10 +271,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (_, __) => const BuyerOrdersScreen(),
           ),
           GoRoute(
-            path: '/buyer/trips',
-            builder: (_, __) => const BuyerTripsScreen(),
-          ),
-          GoRoute(
             path: '/buyer/market',
             builder: (_, __) => const BuyerMarketScreen(),
           ),
@@ -301,22 +293,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
-        path: '/buyer/trips/add',
-        builder: (_, __) => const AddTripScreen(),
-      ),
-      GoRoute(
         path: '/buyer/order/:orderId',
         builder: (_, state) => OrderDetailScreen(
           orderId: state.pathParameters['orderId']!,
-        ),
-      ),
-      GoRoute(
-        // Edit flow — wrap in a small consumer that fetches the trip so
-        // the screen receives a full Trip, not just an id. Mirrors how
-        // crop_detail_screen.dart does its one-shot fetch.
-        path: '/buyer/trips/edit/:tripId',
-        builder: (_, state) => _EditTripRoute(
-          tripId: state.pathParameters['tripId']!,
         ),
       ),
 
@@ -378,37 +357,5 @@ class _AuthRefresh extends ChangeNotifier {
   _AuthRefresh(Ref ref) {
     ref.listen(authStateProvider, (_, __) => notifyListeners());
     ref.listen(currentUserProvider, (_, __) => notifyListeners());
-  }
-}
-
-/// Resolves a tripId path parameter into a [Trip] before handing off to
-/// [AddTripScreen]. Kept private to the router so the edit screen can
-/// accept the full domain object rather than doing its own fetch.
-class _EditTripRoute extends ConsumerWidget {
-  const _EditTripRoute({required this.tripId});
-  final String tripId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return FutureBuilder<Trip?>(
-      future: ref.read(tripRepositoryProvider).fetch(tripId),
-      builder: (context, snap) {
-        if (snap.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-        final trip = snap.data;
-        if (trip == null) {
-          return Scaffold(
-            appBar: AppBar(title: Text(tr('ট্রিপ', 'Trip'))),
-            body: Center(
-              child: Text(tr('ট্রিপ পাওয়া যায়নি', 'Trip not found')),
-            ),
-          );
-        }
-        return AddTripScreen(existing: trip);
-      },
-    );
   }
 }

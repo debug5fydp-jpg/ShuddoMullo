@@ -4,9 +4,10 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
 
-/// Five-tab bottom-nav shell for the buyer role. Home / Orders / Trips /
-/// Market / Profile — matches the middleman mockups. A simple Drawer is
-/// also exposed with the same items since the mockups show a side menu.
+/// Four-tab bottom-nav shell for the buyer role. Home / Orders / Market /
+/// Profile. "Trips" used to live here as a standalone planning feature
+/// but trip control now rides on the order lifecycle (farmer-owned), so
+/// the tab was removed alongside the trip planning screens.
 class BuyerShell extends StatelessWidget {
   const BuyerShell({
     super.key,
@@ -21,7 +22,6 @@ class BuyerShell extends StatelessWidget {
       get _tabs => [
             (route: '/buyer', icon: Icons.home_outlined, active: Icons.home, label: S.tabHome),
             (route: '/buyer/orders', icon: Icons.assignment_outlined, active: Icons.assignment, label: S.tabOrders),
-            (route: '/buyer/trips', icon: Icons.local_shipping_outlined, active: Icons.local_shipping, label: S.tabTrips),
             (route: '/buyer/market', icon: Icons.show_chart, active: Icons.show_chart, label: S.tabMarket),
             (route: '/buyer/profile', icon: Icons.person_outline, active: Icons.person, label: S.tabProfile),
           ];

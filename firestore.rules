@@ -121,23 +121,6 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // ── /trips/{tripId} ────────────────────────────────────────────────
-    // Buyer-owned pickup/delivery route plans. The buyer who owns the trip
-    // can read and write; admins retain read for oversight.
-    match /trips/{tripId} {
-      allow read: if signedIn() && (
-        resource.data.buyerId == myUid() ||
-        isAdmin()
-      );
-      allow create: if isBuyer() && notBlocked() &&
-                       request.resource.data.buyerId == myUid();
-      allow update: if signedIn() && resource.data.buyerId == myUid();
-      allow delete: if signedIn() && (
-        resource.data.buyerId == myUid() ||
-        isAdmin()
-      );
-    }
-
     // ── /transactions/{txId} ───────────────────────────────────────────
     // Written by FakePaymentService. Payer + payee + admin may read; no
     // client-side updates (append-only).
