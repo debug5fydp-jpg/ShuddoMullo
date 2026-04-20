@@ -9,11 +9,9 @@ import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/notification_bell.dart';
-import '../../../core/widgets/sign_out_confirm.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/models/transaction.dart';
 import '../../../data/models/user_profile.dart';
-import '../../auth/providers/auth_controller.dart';
 import '../../updates/presentation/update_check_bootstrap.dart';
 import '../providers/admin_providers.dart';
 
@@ -44,19 +42,13 @@ class AdminDashboardScreen extends ConsumerWidget {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(S.adminDashboard),
-        actions: [
+        actions: const [
           // NID-submission / new-crop pings land in the shared inbox so
           // the bell's unread count is how admins see incoming review
-          // requests without having to poll the user list.
-          const NotificationBell(),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
-              if (!await confirmSignOut(context)) return;
-              await ref.read(authControllerProvider.notifier).signOut();
-              if (context.mounted) context.go('/role');
-            },
-          ),
+          // requests without having to poll the user list. Logout sits
+          // in the drawer (same as farmer + buyer) so it isn't
+          // duplicated here.
+          NotificationBell(),
         ],
       ),
       drawer: const AppDrawer(),
