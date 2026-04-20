@@ -842,11 +842,12 @@ class _OrderActions extends ConsumerWidget {
       case OrderStatus.accepted:
       case OrderStatus.pickup:
       case OrderStatus.transport:
-        // Buyer's close-out: if payment has landed the buyer can
-        // confirm receipt immediately regardless of whether the farmer
-        // already flipped pickup/transport. This is the "order picked
-        // up" CTA that completes the order end-to-end.
-        if (!iAmFarmer && order.paid) {
+        // Buyer's close-out: can confirm receipt either because the
+        // farmer has flipped the trip to transport (original trigger),
+        // or because payment has landed and the buyer has the goods in
+        // hand — either path completes the order end-to-end.
+        if (!iAmFarmer &&
+            (order.paid || order.status == OrderStatus.transport)) {
           return SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
