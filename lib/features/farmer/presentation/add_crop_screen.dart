@@ -1,9 +1,12 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
@@ -36,14 +39,97 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
   bool _saving = false;
   XFile? _pickedImage;
 
+  // Local draft persistence. SharedPreferences is keyed by the signed-in
+  // uid so two farmers sharing a device can't see each other's drafts.
+  // `_draftRestored` flips to true once _loadDraft has run so the restore
+  // banner only appears when there was actually a draft on disk.
+  Timer? _draftDebounce;
+  bool _draftRestored = false;
+  String? _draftKey;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadDraft());
+    for (final c in [_name, _variety, _land, _yield, _location]) {
+      c.addListener(_scheduleDraftSave);
+    }
+  }
+
   @override
   void dispose() {
+    _draftDebounce?.cancel();
     _name.dispose();
     _variety.dispose();
     _land.dispose();
     _yield.dispose();
     _location.dispose();
     super.dispose();
+  }
+
+  // ── Draft persistence ────────────────────────────────────────────────
+
+  String _keyFor(String uid) => 'add_crop_draft_v1::$uid';
+
+  Future<void> _loadDraft() async {
+    final me = ref.read(currentUserProvider).valueOrNull;
+    if (me == null) return;
+    _draftKey = _keyFor(me.uid);
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_draftKey!);
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      if (!mounted) return;
+      setState(() {
+        _name.text = (map['name'] as String?) ?? '';
+        _variety.text = (map['variety'] as String?) ?? '';
+        _land.text = (map['land'] as String?) ?? '';
+        _yield.text = (map['yield'] as String?) ?? '';
+        _location.text = (map['location'] as String?) ?? '';
+        _draftRestored = true;
+      });
+    } on Object catch (e) {
+      debugPrint('[add_crop] failed to parse draft: $e');
+    }
+  }
+
+  void _scheduleDraftSave() {
+    // Debounce so we don't thrash SharedPreferences on every keystroke.
+    _draftDebounce?.cancel();
+    _draftDebounce =
+        Timer(const Duration(milliseconds: 400), _persistDraft);
+  }
+
+  Future<void> _persistDraft() async {
+    final key = _draftKey;
+    if (key == null) return;
+    final payload = {
+      'name': _name.text,
+      'variety': _variety.text,
+      'land': _land.text,
+      'yield': _yield.text,
+      'location': _location.text,
+    };
+    // Skip writes when the whole form is empty — avoids keeping a stale
+    // empty blob on disk after _clearDraft.
+    final anyFilled = payload.values
+        .whereType<String>()
+        .any((v) => v.trim().isNotEmpty);
+    final prefs = await SharedPreferences.getInstance();
+    if (!anyFilled) {
+      await prefs.remove(key);
+      return;
+    }
+    await prefs.setString(key, jsonEncode(payload));
+  }
+
+  Future<void> _clearDraft() async {
+    final key = _draftKey;
+    if (key == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(key);
+    if (mounted) setState(() => _draftRestored = false);
   }
 
   Future<void> _pickImage() async {
@@ -90,6 +176,10 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
       );
       final newCropId =
           await ref.read(cropRepositoryProvider).create(crop);
+
+      // Crop is committed — drop the local draft so re-entering the form
+      // starts blank next time.
+      await _clearDraft();
 
       // Fan-out a "set market price" notification to every admin so one
       // of them can stamp today's bajar mulyo onto the listing before
@@ -156,6 +246,14 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const VerificationRequiredBanner(),
+            if (_draftRestored) _DraftRestoredBanner(onClear: () async {
+              _name.clear();
+              _variety.clear();
+              _land.clear();
+              _yield.clear();
+              _location.clear();
+              await _clearDraft();
+            }),
             _ImagePickerTile(
               image: _pickedImage,
               onPick: _pickImage,
@@ -272,6 +370,52 @@ class _ImagePickerTile extends StatelessWidget {
                   ),
                 ),
               ),
+      ),
+    );
+  }
+}
+
+/// Small cream banner shown at the top of the add-crop form when a draft
+/// was restored from local storage. Tapping the "Clear" chip empties the
+/// form fields and deletes the saved draft so the farmer can start over.
+class _DraftRestoredBanner extends StatelessWidget {
+  const _DraftRestoredBanner({required this.onClear});
+  final Future<void> Function() onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.accentBg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.accentLight),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.edit_note, color: AppColors.accent),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              tr(
+                'আগে লেখা ড্রাফট দেখানো হয়েছে',
+                'Your saved draft has been restored',
+              ),
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () async => onClear(),
+            child: Text(
+              tr('পরিষ্কার করুন', 'Clear'),
+              style: const TextStyle(color: AppColors.error),
+            ),
+          ),
+        ],
       ),
     );
   }
