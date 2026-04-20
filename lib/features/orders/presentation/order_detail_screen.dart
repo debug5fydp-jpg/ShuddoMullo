@@ -99,7 +99,14 @@ class _OrderDetailBody extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
+
+            // Role-aware order actions — accept/reject while pending,
+            // farmer trip-control buttons later on, buyer's "received"
+            // on transport. Mirrors the buttons on the list tiles so
+            // deep-linking from a notification doesn't dead-end.
+            _OrderActions(order: order),
+            const SizedBox(height: 4),
 
             // Crop image (if any)
             if (crop?.imageUrl != null) ...[
@@ -754,6 +761,94 @@ class _StatusTimeline extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Role-aware action panel shown right below the status chip. Renders
+/// nothing when the signed-in user isn't a party to this order (e.g. an
+/// admin peeking) or when there's no action appropriate for the current
+/// status (rejected / completed terminal states, or the opposite party
+/// waiting on the other).
+class _OrderActions extends ConsumerWidget {
+  const _OrderActions({required this.order});
+  final PurchaseOrder order;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final me = ref.watch(currentUserProvider).valueOrNull;
+    if (me == null) return const SizedBox.shrink();
+    if (me.uid != order.farmerId && me.uid != order.buyerId) {
+      return const SizedBox.shrink();
+    }
+    final iAmFarmer = me.uid == order.farmerId;
+
+    Future<void> updateStatus(OrderStatus s) async {
+      await ref.read(orderRepositoryProvider).updateStatus(order, s);
+    }
+
+    switch (order.status) {
+      case OrderStatus.pending:
+      case OrderStatus.discussion:
+        if (!iAmFarmer) return const SizedBox.shrink();
+        // Farmer decides whether to accept the buyer's offer.
+        return Row(
+          children: [
+            Expanded(
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.error,
+                ),
+                onPressed: () => updateStatus(OrderStatus.rejected),
+                child: Text(tr('প্রত্যাখ্যান', 'Reject')),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: ElevatedButton(
+                onPressed: () => updateStatus(OrderStatus.accepted),
+                child: Text(tr('গ্রহণ করুন', 'Accept')),
+              ),
+            ),
+          ],
+        );
+      case OrderStatus.accepted:
+        if (!iAmFarmer) return const SizedBox.shrink();
+        return SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+            ),
+            onPressed: () => updateStatus(OrderStatus.pickup),
+            icon: const Icon(Icons.inventory_2_outlined),
+            label: Text(tr('লোড করা হয়েছে', 'Loaded')),
+          ),
+        );
+      case OrderStatus.pickup:
+        if (!iAmFarmer) return const SizedBox.shrink();
+        return SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: () => updateStatus(OrderStatus.transport),
+            icon: const Icon(Icons.local_shipping_outlined),
+            label: Text(tr('ট্রিপ শুরু করুন', 'Start trip')),
+          ),
+        );
+      case OrderStatus.transport:
+        if (iAmFarmer) return const SizedBox.shrink();
+        // Buyer closes the order once the goods arrive.
+        return SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: () => updateStatus(OrderStatus.completed),
+            icon: const Icon(Icons.check_circle_outline),
+            label: Text(tr('পণ্য পেয়েছি', 'Received')),
+          ),
+        );
+      case OrderStatus.rejected:
+      case OrderStatus.completed:
+        return const SizedBox.shrink();
+    }
   }
 }
 
