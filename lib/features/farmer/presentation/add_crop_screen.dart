@@ -263,10 +263,12 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
             _field(_name, S.cropName, Icons.grass, V.required),
             _field(_variety, S.variety, Icons.category_outlined, V.required),
             _field(_land, S.landSize, Icons.square_foot, V.positiveNum,
-                keyboard: TextInputType.number),
+                keyboard:
+                    const TextInputType.numberWithOptions(decimal: true)),
             _field(
                 _yield, S.expectedYieldKg, Icons.scale, V.positiveNum,
-                keyboard: TextInputType.number),
+                keyboard:
+                    const TextInputType.numberWithOptions(decimal: true)),
             _field(_location, S.location, Icons.location_on_outlined, null),
             const SizedBox(height: 12),
             ElevatedButton(
