@@ -73,6 +73,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                   bg: AppColors.accentBg,
                   value: Bn.d(farmers),
                   label: S.totalFarmers,
+                  onTap: () => context.push('/admin/users?role=farmer'),
                 ),
               ),
               const SizedBox(width: 12),
@@ -83,6 +84,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                   bg: AppColors.statOrangeBg,
                   value: Bn.d(buyers),
                   label: S.totalBuyers,
+                  onTap: () => context.push('/admin/users?role=buyer'),
                 ),
               ),
             ],
@@ -97,6 +99,9 @@ class AdminDashboardScreen extends ConsumerWidget {
                   bg: AppColors.statBlueBg,
                   value: Bn.d(orders.length),
                   label: S.totalOrders,
+                  // No dedicated admin orders list — transactions is the
+                  // closest oversight surface (completed orders → txn).
+                  onTap: () => context.push('/admin/transactions'),
                 ),
               ),
               const SizedBox(width: 12),
@@ -107,6 +112,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                   bg: AppColors.statPurpleBg,
                   value: Bn.d(crops.length),
                   label: S.totalCrops,
+                  onTap: () => context.push('/admin/listings'),
                 ),
               ),
             ],
@@ -498,6 +504,7 @@ class _StatTile extends StatelessWidget {
     required this.bg,
     required this.value,
     required this.label,
+    this.onTap,
   });
 
   final IconData icon;
@@ -505,10 +512,11 @@ class _StatTile extends StatelessWidget {
   final Color bg;
   final String value;
   final String label;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final tile = Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: bg,
@@ -532,6 +540,17 @@ class _StatTile extends StatelessWidget {
           Text(label,
               style: const TextStyle(color: AppColors.textSecondary)),
         ],
+      ),
+    );
+    if (onTap == null) return tile;
+    // Material ancestor so InkWell's splash ink has something to draw on.
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: tile,
       ),
     );
   }

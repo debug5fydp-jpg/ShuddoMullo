@@ -306,7 +306,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/admin/users',
-        builder: (_, __) => const AdminUsersScreen(),
+        builder: (_, state) {
+          final raw = state.uri.queryParameters['role'];
+          final initialRole = raw == null ? null : roleFromString(raw);
+          // roleFromString defaults to farmer on null/unknown — treat the
+          // missing param as "no filter" instead of silently farmer-only.
+          return AdminUsersScreen(
+            initialRoleFilter: raw == null ? null : initialRole,
+          );
+        },
       ),
       GoRoute(
         path: '/admin/users/:uid',

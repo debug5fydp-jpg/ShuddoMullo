@@ -19,7 +19,13 @@ import '../../../data/services/providers.dart';
 /// village, union, or email — cheap because `UserRepository.watchAll` is
 /// capped at 200 docs.
 class AdminUsersScreen extends ConsumerStatefulWidget {
-  const AdminUsersScreen({super.key});
+  const AdminUsersScreen({super.key, this.initialRoleFilter});
+
+  /// Optional role to pre-select on entry. Set by the admin dashboard's
+  /// "মোট কৃষক" / "মোট ক্রেতা" stat tiles so tapping a tile lands on the
+  /// list already filtered to that role. The pill row still lets the
+  /// admin widen the filter once they're on the screen.
+  final UserRole? initialRoleFilter;
 
   @override
   ConsumerState<AdminUsersScreen> createState() => _AdminUsersScreenState();
@@ -27,6 +33,13 @@ class AdminUsersScreen extends ConsumerStatefulWidget {
 
 class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
   final _search = TextEditingController();
+  UserRole? _roleFilter;
+
+  @override
+  void initState() {
+    super.initState();
+    _roleFilter = widget.initialRoleFilter;
+  }
 
   @override
   void dispose() {
@@ -51,6 +64,37 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
               prefixIcon: const Icon(Icons.search),
             ),
           ),
+          const SizedBox(height: 10),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _RolePill(
+                  label: S.all,
+                  selected: _roleFilter == null,
+                  onTap: () => setState(() => _roleFilter = null),
+                ),
+                _RolePill(
+                  label: S.roleFarmer,
+                  selected: _roleFilter == UserRole.farmer,
+                  onTap: () =>
+                      setState(() => _roleFilter = UserRole.farmer),
+                ),
+                _RolePill(
+                  label: S.roleBuyer,
+                  selected: _roleFilter == UserRole.buyer,
+                  onTap: () =>
+                      setState(() => _roleFilter = UserRole.buyer),
+                ),
+                _RolePill(
+                  label: S.roleAdmin,
+                  selected: _roleFilter == UserRole.admin,
+                  onTap: () =>
+                      setState(() => _roleFilter = UserRole.admin),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 12),
           usersAsync.when(
             loading: () => const Padding(
@@ -59,9 +103,12 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
             ),
             error: (e, _) => Text(tr('ত্রুটি: $e', 'Error: $e')),
             data: (users) {
-              final filtered = q.isEmpty
+              final byRole = _roleFilter == null
                   ? users
-                  : users.where((u) {
+                  : users.where((u) => u.role == _roleFilter).toList();
+              final filtered = q.isEmpty
+                  ? byRole
+                  : byRole.where((u) {
                       return u.name.toLowerCase().contains(q) ||
                           u.phone.toLowerCase().contains(q) ||
                           u.village.toLowerCase().contains(q) ||
@@ -98,6 +145,48 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
 final _users = StreamProvider.autoDispose(
   (ref) => ref.watch(userRepositoryProvider).watchAll(),
 );
+
+class _RolePill extends StatelessWidget {
+  const _RolePill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.accent : AppColors.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: selected ? AppColors.accent : AppColors.border,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: selected ? Colors.white : AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _UserTile extends StatelessWidget {
   const _UserTile({required this.user});
