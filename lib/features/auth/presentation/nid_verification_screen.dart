@@ -108,6 +108,12 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
         final adminUids = await ref
             .read(userRepositoryProvider)
             .fetchAdminUids();
+        debugPrint(
+            '[nid_verification] fanning out to ${adminUids.length} admin(s): $adminUids');
+        if (adminUids.isEmpty) {
+          debugPrint(
+              '[nid_verification] no admins found — check /users where role == admin');
+        }
         final notifService = ref.read(notificationServiceProvider);
         for (final adminUid in adminUids) {
           await notifService.push(
@@ -123,9 +129,10 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
             type: AppNotificationType.priceAlert,
             route: '/admin/users/${me.uid}',
           );
+          debugPrint('[nid_verification] notified admin $adminUid');
         }
-      } on Object catch (e) {
-        debugPrint('[nid_verification] admin notify failed: $e');
+      } on Object catch (e, st) {
+        debugPrint('[nid_verification] admin notify failed: $e\n$st');
       }
 
       if (!mounted) return;
