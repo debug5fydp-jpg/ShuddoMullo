@@ -11,6 +11,7 @@ import '../../../core/utils/phone_launcher.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../data/models/crop.dart';
+import '../../../data/models/notification_item.dart';
 import '../../../data/models/order.dart';
 import '../../../data/models/rating.dart';
 import '../../../data/services/providers.dart';
@@ -32,10 +33,14 @@ class OrderDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return AppScaffold(
       title: tr('অর্ডার বিস্তারিত', 'Order Details'),
-      child: FutureBuilder<PurchaseOrder?>(
-        future: ref.watch(orderRepositoryProvider).fetch(orderId),
+      // StreamBuilder over `watchOne` so the detail view stays live —
+      // flipping paid: true via the payment sheet, or status changes
+      // from the other party, refresh this screen without a pop/push.
+      child: StreamBuilder<PurchaseOrder?>(
+        stream: ref.watch(orderRepositoryProvider).watchOne(orderId),
         builder: (context, snap) {
-          if (snap.connectionState == ConnectionState.waiting) {
+          if (snap.connectionState == ConnectionState.waiting &&
+              !snap.hasData) {
             return const Padding(
               padding: EdgeInsets.symmetric(vertical: 80),
               child: Center(child: CircularProgressIndicator()),
@@ -264,15 +269,38 @@ class _PayNowCta extends ConsumerWidget {
             payeeId: order.farmerId,
             amount: order.totalAmount,
           );
-          if (tx != null && context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  tr('পেমেন্ট সফল হয়েছে', 'Payment successful'),
+          if (tx == null) return;
+
+          // Ping the farmer so they see the payment landed without
+          // refreshing. Wrapped so a transient FCM blip doesn't hide
+          // the payment success snackbar.
+          try {
+            await ref.read(notificationServiceProvider).push(
+                  userId: order.farmerId,
+                  title: tr('পেমেন্ট পেয়েছেন',
+                      'Payment received'),
+                  body: tr(
+                    '${order.buyerName} ${Bn.taka(order.totalAmount)} পরিশোধ করেছেন।',
+                    '${order.buyerName} paid ${Bn.taka(order.totalAmount)}.',
+                  ),
+                  type: AppNotificationType.paymentReceived,
+                  route: '/farmer/order/${order.id}',
+                );
+          } on Object catch (e) {
+            debugPrint('[pay_now] farmer notify failed: $e');
+          }
+
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                tr(
+                  'পেমেন্ট সফল — এবার "পণ্য পেয়েছি" বোতাম চাপুন',
+                  'Payment successful — tap "Received" to close the order',
                 ),
               ),
-            );
-          }
+            ),
+          );
         },
         icon: const Icon(Icons.payments_outlined),
         label: Text(
@@ -812,39 +840,58 @@ class _OrderActions extends ConsumerWidget {
           ],
         );
       case OrderStatus.accepted:
-        if (!iAmFarmer) return const SizedBox.shrink();
-        return SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-            ),
-            onPressed: () => updateStatus(OrderStatus.pickup),
-            icon: const Icon(Icons.inventory_2_outlined),
-            label: Text(tr('লোড করা হয়েছে', 'Loaded')),
-          ),
-        );
       case OrderStatus.pickup:
-        if (!iAmFarmer) return const SizedBox.shrink();
-        return SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            onPressed: () => updateStatus(OrderStatus.transport),
-            icon: const Icon(Icons.local_shipping_outlined),
-            label: Text(tr('ট্রিপ শুরু করুন', 'Start trip')),
-          ),
-        );
       case OrderStatus.transport:
-        if (iAmFarmer) return const SizedBox.shrink();
-        // Buyer closes the order once the goods arrive.
-        return SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            onPressed: () => updateStatus(OrderStatus.completed),
-            icon: const Icon(Icons.check_circle_outline),
-            label: Text(tr('পণ্য পেয়েছি', 'Received')),
-          ),
-        );
+        // Buyer's close-out: if payment has landed the buyer can
+        // confirm receipt immediately regardless of whether the farmer
+        // already flipped pickup/transport. This is the "order picked
+        // up" CTA that completes the order end-to-end.
+        if (!iAmFarmer && order.paid) {
+          return SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () => updateStatus(OrderStatus.completed),
+              icon: const Icon(Icons.check_circle_outline),
+              label: Text(tr('পণ্য পেয়েছি', 'Received')),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.accent,
+                foregroundColor: Colors.white,
+              ),
+            ),
+          );
+        }
+        if (iAmFarmer) {
+          switch (order.status) {
+            case OrderStatus.accepted:
+              return SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                  ),
+                  onPressed: () => updateStatus(OrderStatus.pickup),
+                  icon: const Icon(Icons.inventory_2_outlined),
+                  label: Text(tr('লোড করা হয়েছে', 'Loaded')),
+                ),
+              );
+            case OrderStatus.pickup:
+              return SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () => updateStatus(OrderStatus.transport),
+                  icon: const Icon(Icons.local_shipping_outlined),
+                  label: Text(tr('ট্রিপ শুরু করুন', 'Start trip')),
+                ),
+              );
+            case OrderStatus.transport:
+              // Farmer is done — buyer owns the next move.
+              return const SizedBox.shrink();
+            default:
+              return const SizedBox.shrink();
+          }
+        }
+        // Buyer on unpaid order before transport — nothing to do yet.
+        return const SizedBox.shrink();
       case OrderStatus.rejected:
       case OrderStatus.completed:
         return const SizedBox.shrink();

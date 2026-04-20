@@ -3,16 +3,18 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/order.dart';
 import '../models/notification_item.dart';
 import '../services/notification_service.dart';
+import 'user_repository.dart';
 
 /// Orders / purchase requests. Writes go through here so we can fire the
 /// corresponding in-app notification in the same flow (buyer sends request
 /// → farmer gets "newOrder" notification; farmer accepts → buyer gets
 /// "orderAccepted"; etc.).
 class OrderRepository {
-  OrderRepository(this._firestore, this._notifications);
+  OrderRepository(this._firestore, this._notifications, this._users);
 
   final FirebaseFirestore _firestore;
   final NotificationService _notifications;
+  final UserRepository _users;
 
   CollectionReference<Map<String, dynamic>> get _orders =>
       _firestore.collection('orders');
@@ -50,6 +52,17 @@ class OrderRepository {
   Future<PurchaseOrder?> fetch(String orderId) async {
     final doc = await _orders.doc(orderId).get();
     return doc.exists ? PurchaseOrder.fromMap(doc.id, doc.data()!) : null;
+  }
+
+  /// Live view of a single order — used by the detail screen so the
+  /// status chip + paid badge refresh the moment Firestore changes
+  /// (e.g. after a payment success flips `paid: true`).
+  Stream<PurchaseOrder?> watchOne(String orderId) {
+    return _orders.doc(orderId).snapshots().map(
+          (doc) => doc.exists
+              ? PurchaseOrder.fromMap(doc.id, doc.data()!)
+              : null,
+        );
   }
 
   Future<PurchaseOrder> create(PurchaseOrder order) async {
@@ -121,6 +134,29 @@ class OrderRepository {
         type: type,
         route: '$rolePrefix/order/${order.id}',
       );
+
+      // Completed orders also get fanned out to every admin so the
+      // platform oversight feed sees the transaction close. Wrapped in
+      // try/catch so one broken fan-out doesn't roll back the status
+      // write — the status update has already landed in Firestore by
+      // this point.
+      if (next == OrderStatus.completed) {
+        try {
+          final adminUids = await _users.fetchAdminUids();
+          for (final adminUid in adminUids) {
+            await _notifications.push(
+              userId: adminUid,
+              title: 'অর্ডার সম্পন্ন',
+              body:
+                  '${order.cropName} — অর্ডার #${order.id.substring(0, 6)} সম্পন্ন হয়েছে।',
+              type: AppNotificationType.orderCompleted,
+              route: '/admin/users/${order.buyerId}',
+            );
+          }
+        } on Object catch (_) {
+          // Non-fatal — the primary farmer notification already went out.
+        }
+      }
     }
   }
 

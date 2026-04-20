@@ -78,6 +78,7 @@ final orderRepositoryProvider = Provider<OrderRepository>(
   (ref) => OrderRepository(
     ref.watch(firestoreProvider),
     ref.watch(notificationServiceProvider),
+    ref.watch(userRepositoryProvider),
   ),
 );
 
