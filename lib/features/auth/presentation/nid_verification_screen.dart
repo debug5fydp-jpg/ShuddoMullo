@@ -10,6 +10,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../data/models/notification_item.dart';
 import '../../../data/models/user_profile.dart';
 import '../../../data/services/cloudinary_service.dart';
 import '../../../data/services/providers.dart';
@@ -98,6 +99,35 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
         nidVerified: false,
       );
       await ref.read(authRepositoryProvider).updateProfile(updated);
+
+      // Fan-out a "verify this NID" notification to every admin,
+      // deep-linking to the user detail screen where the approve /
+      // revoke buttons live. Wrapped in try/catch so a transient FCM
+      // hiccup doesn't undo a successful profile write.
+      try {
+        final adminUids = await ref
+            .read(userRepositoryProvider)
+            .fetchAdminUids();
+        final notifService = ref.read(notificationServiceProvider);
+        for (final adminUid in adminUids) {
+          await notifService.push(
+            userId: adminUid,
+            title: tr(
+              'NID যাচাইয়ের অনুরোধ',
+              'NID verification request',
+            ),
+            body: tr(
+              '${me.name} NID কার্ড জমা দিয়েছেন। পর্যালোচনা করুন।',
+              '${me.name} submitted their NID. Please review.',
+            ),
+            type: AppNotificationType.priceAlert,
+            route: '/admin/users/${me.uid}',
+          );
+        }
+      } on Object catch (e) {
+        debugPrint('[nid_verification] admin notify failed: $e');
+      }
+
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

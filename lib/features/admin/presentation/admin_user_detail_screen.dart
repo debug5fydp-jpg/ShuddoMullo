@@ -10,6 +10,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/nid_image_viewer.dart';
 import '../../../data/models/crop.dart';
+import '../../../data/models/notification_item.dart';
 import '../../../data/models/order.dart';
 import '../../../data/models/user_profile.dart';
 import '../../../data/services/providers.dart';
@@ -262,6 +263,36 @@ class AdminUserDetailScreen extends ConsumerWidget {
                       await ref
                           .read(authRepositoryProvider)
                           .setNidVerified(user.uid, verifying);
+
+                      // Ping the user about the verdict so they don't
+                      // have to poll their profile. Wrapped in try/catch
+                      // so a transient FCM blip doesn't undo the flag
+                      // change we just persisted.
+                      try {
+                        await ref.read(notificationServiceProvider).push(
+                              userId: user.uid,
+                              title: verifying
+                                  ? tr('NID যাচাইকৃত ✓',
+                                      'NID verified ✓')
+                                  : tr('NID যাচাই বাতিল',
+                                      'NID verification revoked'),
+                              body: verifying
+                                  ? tr(
+                                      'আপনি এখন লিস্টিং, অর্ডার ও ট্রিপ করতে পারবেন।',
+                                      'You can now list, order, and create trips.',
+                                    )
+                                  : tr(
+                                      'আপনার NID যাচাই বাতিল করা হয়েছে। অ্যাডমিনের সাথে যোগাযোগ করুন।',
+                                      'Your NID verification was revoked. Please contact an admin.',
+                                    ),
+                              type: AppNotificationType.priceAlert,
+                              route: '/nid-verification',
+                            );
+                      } on Object catch (e) {
+                        debugPrint(
+                            '[admin_user_detail] user notify failed: $e');
+                      }
+
                       ref.invalidate(adminUserProvider(uid));
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
