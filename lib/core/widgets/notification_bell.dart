@@ -24,26 +24,43 @@ class NotificationBell extends ConsumerWidget {
       clipBehavior: Clip.none,
       children: [
         IconButton(
-          icon: const Icon(
-            Icons.notifications_none,
-            color: AppColors.textPrimary,
+          // Filled bell when there are unread items, outlined when empty
+          // — gives the admin a clear glanceable signal on top of the
+          // numeric badge. Icon colour is deliberately unset so it
+          // inherits the ambient IconTheme (white in the dark AppBar,
+          // dark on cream profile/orders headers).
+          icon: Icon(
+            hasUnread ? Icons.notifications : Icons.notifications_none,
+            size: 28,
           ),
           onPressed: () => context.push('/notifications'),
         ),
         if (hasUnread)
           Positioned(
-            right: 6,
-            top: 6,
+            right: 4,
+            top: 4,
             child: IgnorePointer(
-              child: CircleAvatar(
-                radius: 9,
-                backgroundColor: AppColors.error,
+              child: Container(
+                constraints: const BoxConstraints(
+                  minWidth: 20,
+                  minHeight: 20,
+                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.error,
+                  borderRadius: BorderRadius.circular(10),
+                  // White ring so the red pill pops against either a
+                  // dark AppBar or a cream profile header.
+                  border: Border.all(color: Colors.white, width: 1.5),
+                ),
+                alignment: Alignment.center,
                 child: Text(
                   label,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
                     height: 1.1,
                   ),
                 ),
