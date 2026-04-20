@@ -36,4 +36,13 @@ class UserRepository {
     final doc = await _users.doc(uid).get();
     return doc.exists ? UserProfile.fromMap(uid, doc.data()!) : null;
   }
+
+  /// One-shot list of every admin's uid. Used by fan-out paths (e.g.
+  /// notify every admin when a farmer lists a new crop so today's
+  /// market price can be stamped on it).
+  Future<List<String>> fetchAdminUids() async {
+    final snap =
+        await _users.where('role', isEqualTo: roleToString(UserRole.admin)).get();
+    return snap.docs.map((d) => d.id).toList();
+  }
 }

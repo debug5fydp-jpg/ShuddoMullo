@@ -10,6 +10,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/crop_icon.dart';
 import '../../../data/models/crop.dart';
+import '../../../data/models/notification_item.dart';
 import '../../../data/services/providers.dart';
 import '../providers/admin_providers.dart';
 
@@ -188,12 +189,6 @@ class AdminListingDetailScreen extends ConsumerWidget {
                         crop.fairPriceLow, crop.fairPriceHigh),
                   ),
                   _KV(
-                    label: tr('বাজার মূল্য', 'Market price'),
-                    value: crop.marketPrice > 0
-                        ? '৳${Bn.d(crop.marketPrice.round())}/${tr('কেজি', 'kg')}'
-                        : '—',
-                  ),
-                  _KV(
                     label: tr('খরচ/কেজি', 'Cost/kg'),
                     value: crop.costPerKg > 0
                         ? '৳${Bn.d(crop.costPerKg.round())}'
@@ -204,6 +199,17 @@ class AdminListingDetailScreen extends ConsumerWidget {
                     value: formatDateBn(crop.createdAt),
                   ),
                 ],
+              ),
+              const SizedBox(height: 12),
+
+              // Market-price editor — admin stamps today's bajar mulyo
+              // here and the farmer gets pinged to add their cost
+              // breakdown. Key on crop.id + crop.marketPrice so the
+              // controller resets when admin provider reloads with new
+              // data.
+              _MarketPriceCard(
+                key: ValueKey('mp-${crop.id}-${crop.marketPrice}'),
+                crop: crop,
               ),
               const SizedBox(height: 20),
 
@@ -389,6 +395,181 @@ class _StatusBadge extends StatelessWidget {
           fontSize: 12,
           fontWeight: FontWeight.w800,
         ),
+      ),
+    );
+  }
+}
+
+/// Editable "today's market price" card shown on the admin listing
+/// detail screen. Submitting updates `crop.marketPrice` and notifies the
+/// farmer that they can now enter their cost breakdown.
+class _MarketPriceCard extends ConsumerStatefulWidget {
+  const _MarketPriceCard({super.key, required this.crop});
+
+  final Crop crop;
+
+  @override
+  ConsumerState<_MarketPriceCard> createState() => _MarketPriceCardState();
+}
+
+class _MarketPriceCardState extends ConsumerState<_MarketPriceCard> {
+  late final TextEditingController _ctrl;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = TextEditingController(
+      text: widget.crop.marketPrice > 0
+          ? widget.crop.marketPrice.round().toString()
+          : '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final value = double.tryParse(_ctrl.text.trim());
+    if (value == null || value <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(tr(
+            'বৈধ বাজার মূল্য দিন',
+            'Enter a valid market price',
+          )),
+        ),
+      );
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      await ref
+          .read(cropRepositoryProvider)
+          .setMarketPrice(widget.crop.id, value);
+
+      // Ping the farmer so they can proceed to cost entry.
+      try {
+        await ref.read(notificationServiceProvider).push(
+              userId: widget.crop.farmerId,
+              title: tr('বাজার মূল্য সেট হয়েছে', 'Market price set'),
+              body: tr(
+                '"${widget.crop.cropName}" এর আজকের বাজার মূল্য ৳${value.round()}/কেজি। এখন খরচ লিখুন।',
+                'Today\'s market price for "${widget.crop.cropName}" is ৳${value.round()}/kg. You can now add costs.',
+              ),
+              type: AppNotificationType.priceAlert,
+              route: '/farmer/add-cost?cropId=${widget.crop.id}',
+            );
+      } on Object catch (e) {
+        debugPrint('[admin_listing] farmer notify failed: $e');
+      }
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(tr(
+            'বাজার মূল্য সংরক্ষিত হয়েছে',
+            'Market price saved',
+          )),
+        ),
+      );
+    } on Object catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hasPrice = widget.crop.marketPrice > 0;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.accentBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.accentLight),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.storefront_outlined, color: AppColors.accent),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  tr('আজকের বাজার মূল্য', "Today's market price"),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            hasPrice
+                ? tr(
+                    'এই দর কৃষকের ন্যায্য মূল্য হিসাবে ব্যবহৃত হবে।',
+                    'This rate will be used for the farmer\'s fair-price calculation.',
+                  )
+                : tr(
+                    'কৃষক "${widget.crop.cropName}" এর জন্য আজকের বাজার দর লিখুন। সেট করার পর কৃষক খরচ যোগ করতে পারবেন।',
+                    'Enter today\'s market rate for "${widget.crop.cropName}". Once set, the farmer can add their costs.',
+                  ),
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _ctrl,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: Colors.white,
+              labelText: tr('বাজার মূল্য (প্রতি কেজি)',
+                  'Market price (per kg)'),
+              suffixText: tr('টাকা', 'Tk'),
+              prefixIcon: const Icon(Icons.attach_money),
+            ),
+          ),
+          const SizedBox(height: 12),
+          ElevatedButton.icon(
+            onPressed: _saving ? null : _save,
+            icon: _saving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(Icons.save_outlined),
+            label: Text(
+              hasPrice
+                  ? tr('মূল্য আপডেট করুন', 'Update price')
+                  : tr('মূল্য সংরক্ষণ করুন', 'Save price'),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.accent,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 12),
+            ),
+          ),
+        ],
       ),
     );
   }

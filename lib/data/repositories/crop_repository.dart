@@ -74,6 +74,16 @@ class CropRepository {
     );
   }
 
+  /// Admin-only: stamp today's market reference price onto a crop doc so
+  /// the farmer's fair-price calc uses an authoritative number. Farmers
+  /// no longer supply `marketPrice` on cost entry.
+  Future<void> setMarketPrice(String cropId, double marketPrice) async {
+    await _crops.doc(cropId).set(
+      {'marketPrice': marketPrice},
+      SetOptions(merge: true),
+    );
+  }
+
   /// Save cost breakdown + recompute fair-price snapshot atomically. The
   /// derived fields (costPerKg, fairPriceLow/High) are written back to the
   /// crop doc so the dashboard doesn't need a second query.
@@ -84,9 +94,14 @@ class CropRepository {
     required double labor,
     required double transport,
     required double other,
-    required double marketPrice,
+    // Optional now — defaults to whatever the admin has already stamped
+    // onto the crop via setMarketPrice. Keeps the field on older tests
+    // and any non-farmer caller that still wants to pass an explicit
+    // override.
+    double? marketPrice,
     double? profitMargin,
   }) async {
+    final effectiveMarket = marketPrice ?? crop.marketPrice;
     final result = _pricing.compute(
       seed: seed,
       fertilizer: fertilizer,
@@ -121,7 +136,7 @@ class CropRepository {
       profitMargin: result.profitMargin,
       fairPriceLow: result.fairPriceLow,
       fairPriceHigh: result.fairPriceHigh,
-      marketPrice: marketPrice,
+      marketPrice: effectiveMarket,
       createdAt: now,
     );
 
@@ -135,7 +150,7 @@ class CropRepository {
         'costPerKg': result.costPerKg,
         'fairPriceLow': result.fairPriceLow,
         'fairPriceHigh': result.fairPriceHigh,
-        'marketPrice': marketPrice,
+        'marketPrice': effectiveMarket,
       },
       SetOptions(merge: true),
     );

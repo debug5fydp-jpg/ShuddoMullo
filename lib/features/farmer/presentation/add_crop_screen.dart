@@ -12,6 +12,7 @@ import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/verification_required_banner.dart';
 import '../../../data/models/crop.dart';
+import '../../../data/models/notification_item.dart';
 import '../../../data/services/cloudinary_service.dart';
 import '../../../data/services/providers.dart';
 
@@ -87,10 +88,46 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
         createdAt: DateTime.now(),
         imageUrl: imageUrl,
       );
-      await ref.read(cropRepositoryProvider).create(crop);
+      final newCropId =
+          await ref.read(cropRepositoryProvider).create(crop);
+
+      // Fan-out a "set market price" notification to every admin so one
+      // of them can stamp today's bajar mulyo onto the listing before
+      // the farmer adds their cost breakdown. Wrapped in a try/catch so
+      // a single FCM hiccup doesn't roll back the crop create — the
+      // farmer already sees a successful save.
+      try {
+        final adminUids = await ref
+            .read(userRepositoryProvider)
+            .fetchAdminUids();
+        final notifService = ref.read(notificationServiceProvider);
+        for (final adminUid in adminUids) {
+          await notifService.push(
+            userId: adminUid,
+            title: tr(
+              'নতুন ফসল — বাজার মূল্য সেট করুন',
+              'New crop — set market price',
+            ),
+            body: tr(
+              '${me.name} "${crop.cropName}" যোগ করেছেন। আজকের বাজার মূল্য সেট করুন।',
+              '${me.name} added "${crop.cropName}". Please set today\'s market price.',
+            ),
+            type: AppNotificationType.priceAlert,
+            route: '/admin/listings/$newCropId',
+          );
+        }
+      } on Object catch (e) {
+        debugPrint('[add_crop] admin notify failed: $e');
+      }
+
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('ফসল যোগ করা হয়েছে', 'Crop added'))),
+        SnackBar(
+          content: Text(tr(
+            'ফসল যোগ হয়েছে — অ্যাডমিন বাজার মূল্য সেট করলে খরচ লিখুন',
+            "Crop added — add your costs once an admin sets the market price",
+          )),
+        ),
       );
       if (context.canPop()) {
         context.pop();
