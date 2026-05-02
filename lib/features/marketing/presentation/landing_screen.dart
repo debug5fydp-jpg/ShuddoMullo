@@ -5,7 +5,6 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/widgets/dot_grid_background.dart';
 import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/tracked_badge.dart';
 
@@ -154,56 +153,109 @@ class _Hero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final headlineSize = isDesktop ? 56.0 : 36.0;
-    final tagSize = isDesktop ? 18.0 : 16.0;
-    return Stack(
-      children: [
-        Container(
-          width: double.infinity,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [AppColors.accentBg, AppColors.background],
+    final headlineSize = isDesktop ? 60.0 : 34.0;
+    final tagSize = isDesktop ? 18.0 : 15.0;
+
+    if (!isDesktop) {
+      // Phone layout: photo stacked above the copy, both on the cream
+      // page bg. The photo gets a soft rounded crop so it feels
+      // editorial rather than full-bleed-billboard.
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 48),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: AspectRatio(
+                aspectRatio: 16 / 10,
+                child: Image.asset(
+                  'assets/images/hero_farmer_field.png',
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+            const SizedBox(height: 32),
+            _HeroCopy(headlineSize: headlineSize, tagSize: tagSize),
+          ],
+        ),
+      );
+    }
+
+    // Desktop: full-bleed photo with the headline copy overlaid on
+    // the right third (where the photo's negative space — sky and
+    // far field — lives). A vertical-to-horizontal cream wash on the
+    // right keeps text crisp without smothering the image, and a
+    // bottom dust gradient sits the photo on the page softly.
+    return SizedBox(
+      height: 640,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/hero_farmer_field.png',
+            fit: BoxFit.cover,
+            alignment: Alignment.centerLeft,
+          ),
+          // Cream wash on the right two-fifths so the headline reads
+          // cleanly off the rice-field highlights underneath.
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  stops: const [0.0, 0.45, 0.65, 1.0],
+                  colors: [
+                    Colors.transparent,
+                    Colors.transparent,
+                    AppColors.background.withValues(alpha: 0.78),
+                    AppColors.background.withValues(alpha: 0.96),
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
-        // Subtle printed-paper texture so the gradient stops feeling
-        // synthetic — gives the cream a hand-made, agricultural feel.
-        const Positioned.fill(child: DotGridBackground()),
-        Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: isDesktop ? 64 : 24,
-        vertical: isDesktop ? 96 : 48,
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1100),
-          child: isDesktop
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
+          // Soft bottom fade so the photo dissolves into the page.
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.7, 1.0],
+                  colors: [
+                    Colors.transparent,
+                    AppColors.background,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          // Headline + CTAs anchored to the right column.
+          Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: 64, vertical: 64),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1200),
+                child: Row(
                   children: [
+                    const Spacer(flex: 5),
                     Expanded(
                       flex: 6,
                       child: _HeroCopy(
-                          headlineSize: headlineSize, tagSize: tagSize),
+                        headlineSize: headlineSize,
+                        tagSize: tagSize,
+                      ),
                     ),
-                    const SizedBox(width: 64),
-                    Expanded(flex: 5, child: const _HeroIllustration()),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _HeroCopy(headlineSize: headlineSize, tagSize: tagSize),
-                    const SizedBox(height: 32),
-                    const _HeroIllustration(),
                   ],
                 ),
-        ),
+              ),
+            ),
+          ),
+        ],
       ),
-        ),
-      ],
     );
   }
 }
@@ -262,121 +314,6 @@ class _HeroCopy extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-class _HeroIllustration extends StatelessWidget {
-  const _HeroIllustration();
-
-  @override
-  Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 1.05,
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: AppColors.border),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.06),
-              blurRadius: 32,
-              offset: const Offset(0, 12),
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.accentBg,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.eco,
-                      color: AppColors.accent, size: 28),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          tr('আজকের ন্যায্য দর', "Today's fair price"),
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          tr('৳৪২–৪৬ /কেজি', '৳42–46 / kg'),
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w900,
-                            color: AppColors.accent,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            for (final row in [
-              (tr('উৎপাদন খরচ', 'Production cost'), '৳28', '/kg'),
-              (tr('মুনাফা মার্জিন', 'Profit margin'), '+18%', ''),
-              (tr('বাজার দর', 'Market reference'), '৳40', '/kg'),
-            ])
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        color: AppColors.accent,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        row.$1,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      row.$2,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
-                      ),
-                    ),
-                    if (row.$3.isNotEmpty)
-                      Text(
-                        row.$3,
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
-                          fontSize: 12,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
     );
   }
 }
