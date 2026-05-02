@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_typography.dart';
 import 'app_drawer.dart';
 import 'responsive_body.dart';
 import 'web_header.dart';
@@ -109,10 +110,10 @@ class _WebPageHeader extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
+              style: AppType.display(
+                size: 28,
                 color: AppColors.textPrimary,
+                weight: FontWeight.w800,
               ),
             ),
           ),

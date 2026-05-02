@@ -7,6 +7,7 @@ import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/notification_bell.dart';
 import '../../../core/widgets/responsive_body.dart';
@@ -588,18 +589,26 @@ class _StatTile extends StatelessWidget {
         children: [
           Icon(icon, color: iconColor, size: 28),
           const SizedBox(height: 16),
+          // Fraunces (en) / Noto (bn) numeral — big chiselled display
+          // digit. Reads like a magazine stat callout instead of a
+          // generic dashboard counter.
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.w800,
+            style: AppType.numeral(
+              size: 40,
               color: AppColors.textPrimary,
-              height: 1.0,
             ),
           ),
           const SizedBox(height: 4),
-          Text(label,
-              style: const TextStyle(color: AppColors.textSecondary)),
+          // Tracked small-caps label so each tile reads as part of the
+          // same editorial spread as the headline above it.
+          Text(
+            label.toUpperCase(),
+            style: AppType.eyebrow(
+              size: 11,
+              color: AppColors.textSecondary,
+            ),
+          ),
         ],
       ),
     );

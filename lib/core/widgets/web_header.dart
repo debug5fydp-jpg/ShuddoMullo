@@ -8,6 +8,7 @@ import '../../data/services/providers.dart';
 import '../constants/app_strings.dart';
 import '../l10n/app_locale.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_typography.dart';
 import 'notification_bell.dart';
 import 'sign_out_confirm.dart';
 import '../../features/auth/providers/auth_controller.dart';
@@ -98,9 +99,9 @@ class WebHeader extends ConsumerWidget {
                   const SizedBox(width: 10),
                   Text(
                     S.appName,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
+                    style: AppType.display(
+                      size: 22,
+                      weight: FontWeight.w800,
                       color: AppColors.primary,
                     ),
                   ),
