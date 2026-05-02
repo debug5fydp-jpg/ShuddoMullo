@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -42,14 +43,28 @@ class ShuddhoMulloApp extends ConsumerWidget {
       // signal indicators render as white-on-cream and vanish. AppBars
       // provide their own overlay style through AppBarTheme and override
       // this when they're visible.
-      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: const SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.dark,
-          statusBarBrightness: Brightness.light,
-        ),
-        child: child ?? const SizedBox.shrink(),
-      ),
+      builder: (context, child) {
+        final wrapped = AnnotatedRegion<SystemUiOverlayStyle>(
+          value: const SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.dark,
+            statusBarBrightness: Brightness.light,
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+        // Bump every Text widget up 15% on desktop web so headings,
+        // buttons, and body copy read at "website" size instead of
+        // phone size. Mobile + native keep their native typography.
+        if (kIsWeb && MediaQuery.sizeOf(context).width >= 900) {
+          return MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: const TextScaler.linear(1.15),
+            ),
+            child: wrapped,
+          );
+        }
+        return wrapped;
+      },
     );
   }
 }

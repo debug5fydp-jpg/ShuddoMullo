@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 
 /// Caps body content width on truly enormous monitors so a phone-style
-/// layout doesn't stretch into illegible 2560px text columns. The
-/// default cap is set to 1400 — comfortably wider than any normal
-/// laptop, so the website feels full-width on most desktops.
+/// layout doesn't stretch into illegible 2560px text columns, and adds
+/// horizontal breathing room from the browser-window edges so the
+/// website doesn't feel pinned to the left/right walls.
+///
+/// On phones (<[breakpoint]) this is a no-op — child renders edge-to-
+/// edge with whatever padding the screen itself supplies. On desktop
+/// the child is wrapped in a centred max-[maxWidth] column with
+/// horizontal padding on each side that scales with width.
 ///
 /// Pass a tighter [maxWidth] (e.g. 480 for auth forms) on screens that
 /// genuinely should sit in a narrow centred column.
@@ -15,20 +20,33 @@ class ResponsiveBody extends StatelessWidget {
     super.key,
     required this.child,
     this.maxWidth = 1400,
+    this.breakpoint = 720,
   });
 
   final Widget child;
   final double maxWidth;
+  final double breakpoint;
 
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    if (width <= maxWidth) return child;
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth),
-        child: child,
+    if (width < breakpoint) return child;
+    // Scale horizontal padding with viewport width so the layout has
+    // breathing room on every browser size — 24 px on a tablet, 64 px
+    // on a 1200-px laptop, 96 px on a 1440-px monitor.
+    final pad = width >= 1200
+        ? 64.0
+        : width >= 900
+            ? 48.0
+            : 24.0;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: pad),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: child,
+        ),
       ),
     );
   }
