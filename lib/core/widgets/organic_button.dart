@@ -39,6 +39,7 @@ class OrganicButton extends StatefulWidget {
     this.variant = OrganicButtonVariant.primary,
     this.size = OrganicButtonSize.medium,
     this.fullWidth = false,
+    this.loading = false,
   });
 
   final String label;
@@ -47,6 +48,11 @@ class OrganicButton extends StatefulWidget {
   final OrganicButtonVariant variant;
   final OrganicButtonSize size;
   final bool fullWidth;
+
+  /// When true, the button is disabled and shows an in-place spinner
+  /// where the icon would normally sit. Use for async submit flows so
+  /// callers don't have to wrap the whole button in a builder.
+  final bool loading;
 
   @override
   State<OrganicButton> createState() => _OrganicButtonState();
@@ -77,7 +83,7 @@ class _OrganicButtonState extends State<OrganicButton> {
         OrganicButtonSize.large => 18,
       };
 
-  bool get _enabled => widget.onPressed != null;
+  bool get _enabled => widget.onPressed != null && !widget.loading;
 
   @override
   Widget build(BuildContext context) {
@@ -148,7 +154,17 @@ class _OrganicButtonState extends State<OrganicButton> {
               height: 1.0,
             ),
           ),
-          if (widget.icon != null)
+          if (widget.loading) ...[
+            const SizedBox(width: 10),
+            SizedBox(
+              width: _iconSize,
+              height: _iconSize,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(foreground),
+              ),
+            ),
+          ] else if (widget.icon != null)
             AnimatedPadding(
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOut,

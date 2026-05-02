@@ -8,6 +8,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/services/providers.dart';
 import '../providers/farmer_providers.dart';
@@ -208,16 +209,14 @@ class _AddCostScreenState extends ConsumerState<AddCostScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: _saving ? null : () => _save(crop),
-            child: _saving
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                        color: Colors.white, strokeWidth: 2),
-                  )
-                : Text(tr('সংরক্ষণ করুন ও ন্যায্য মূল্য দেখুন', 'Save & show fair price')),
+          OrganicButton(
+            label: tr('সংরক্ষণ করুন ও ন্যায্য মূল্য দেখুন',
+                'Save & show fair price'),
+            icon: Icons.show_chart,
+            size: OrganicButtonSize.large,
+            fullWidth: true,
+            loading: _saving,
+            onPressed: () => _save(crop),
           ),
         ],
       ),

@@ -7,6 +7,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/utils/auth_error.dart';
 import '../../../core/utils/validators.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/responsive_body.dart';
 import '../../../data/models/user_profile.dart';
 import '../providers/auth_controller.dart';
@@ -110,18 +111,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 _field(_union, S.union, Icons.map_outlined, V.required),
               ],
               const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: loading ? null : _submit,
-                child: loading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Text(S.signUp),
+              OrganicButton(
+                label: S.signUp,
+                icon: Icons.arrow_forward,
+                size: OrganicButtonSize.large,
+                fullWidth: true,
+                loading: loading,
+                onPressed: _submit,
               ),
               const SizedBox(height: 12),
               TextButton(

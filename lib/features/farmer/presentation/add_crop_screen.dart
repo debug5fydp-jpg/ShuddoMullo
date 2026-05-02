@@ -12,6 +12,7 @@ import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/picked_image.dart';
 import '../../../core/widgets/verification_required_banner.dart';
 import '../../../data/models/crop.dart';
@@ -271,18 +272,13 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
                     const TextInputType.numberWithOptions(decimal: true)),
             _field(_location, S.location, Icons.location_on_outlined, null),
             const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: (!verified || _saving) ? null : _save,
-              child: _saving
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : Text(S.save),
+            OrganicButton(
+              label: S.save,
+              icon: Icons.check,
+              size: OrganicButtonSize.large,
+              fullWidth: true,
+              loading: _saving,
+              onPressed: verified ? _save : null,
             ),
           ],
         ),

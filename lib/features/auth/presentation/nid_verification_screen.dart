@@ -8,6 +8,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/picked_image.dart';
 import '../../../data/models/notification_item.dart';
 import '../../../data/models/user_profile.dart';
@@ -261,18 +262,13 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
               ),
             )
           else
-            ElevatedButton(
-              onPressed: _saving ? null : () => _submit(me),
-              child: _saving
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : Text(tr('জমা দিন', 'Submit')),
+            OrganicButton(
+              label: tr('জমা দিন', 'Submit'),
+              icon: Icons.upload_outlined,
+              size: OrganicButtonSize.large,
+              fullWidth: true,
+              loading: _saving,
+              onPressed: () => _submit(me),
             ),
           const SizedBox(height: 8),
           OutlinedButton(

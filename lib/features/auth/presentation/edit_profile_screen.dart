@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/editable_avatar.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../data/models/user_profile.dart';
 import '../../../data/services/providers.dart';
 import '../providers/auth_controller.dart';
@@ -209,18 +210,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             _field(_bank, tr('ব্যাংক অ্যাকাউন্ট', 'Bank account'),
                 Icons.account_balance_outlined, null),
             const SizedBox(height: 10),
-            ElevatedButton(
-              onPressed: _saving ? null : () => _submit(me),
-              child: _saving
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : Text(tr('সংরক্ষণ করুন', 'Save')),
+            OrganicButton(
+              label: tr('সংরক্ষণ করুন', 'Save'),
+              icon: Icons.check,
+              size: OrganicButtonSize.large,
+              fullWidth: true,
+              loading: _saving,
+              onPressed: () => _submit(me),
             ),
             const SizedBox(height: 8),
             OutlinedButton(

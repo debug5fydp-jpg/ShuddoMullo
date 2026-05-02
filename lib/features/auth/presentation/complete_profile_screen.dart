@@ -6,6 +6,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/editable_avatar.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/responsive_body.dart';
 import '../../../data/models/user_profile.dart';
 import '../../../data/services/providers.dart';
@@ -179,18 +180,13 @@ class _CompleteProfileScreenState
                 _field(_union, S.union, Icons.map_outlined, V.required),
               ],
               const SizedBox(height: 10),
-              ElevatedButton(
-                onPressed: loading ? null : _submit,
-                child: loading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Text(tr('সংরক্ষণ করুন', 'Save')),
+              OrganicButton(
+                label: tr('সংরক্ষণ করুন', 'Save'),
+                icon: Icons.check,
+                size: OrganicButtonSize.large,
+                fullWidth: true,
+                loading: loading,
+                onPressed: _submit,
               ),
             ],
           ),

@@ -7,6 +7,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/utils/auth_error.dart';
 import '../../../core/utils/validators.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/responsive_body.dart';
 import '../providers/auth_controller.dart';
 import 'widgets/google_signin_button.dart';
@@ -126,18 +127,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              ElevatedButton(
-                onPressed: loading ? null : _submit,
-                child: loading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Text(S.signIn),
+              OrganicButton(
+                label: S.signIn,
+                icon: Icons.arrow_forward,
+                size: OrganicButtonSize.large,
+                fullWidth: true,
+                loading: loading,
+                onPressed: _submit,
               ),
               const SizedBox(height: 20),
               Row(

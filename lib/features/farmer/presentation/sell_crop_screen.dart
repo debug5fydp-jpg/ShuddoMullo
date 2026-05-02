@@ -8,6 +8,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/verification_required_banner.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/services/providers.dart';
@@ -175,16 +176,13 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: (!verified || _saving) ? null : _submit,
-              child: _saving
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                          color: Colors.white, strokeWidth: 2),
-                    )
-                  : Text(S.sellNow),
+            OrganicButton(
+              label: S.sellNow,
+              icon: Icons.storefront,
+              size: OrganicButtonSize.large,
+              fullWidth: true,
+              loading: _saving,
+              onPressed: verified ? _submit : null,
             ),
           ],
         ),

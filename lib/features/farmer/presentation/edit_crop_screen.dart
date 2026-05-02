@@ -9,6 +9,7 @@ import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/picked_image.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/services/cloudinary_service.dart';
@@ -218,18 +219,13 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
                   const TextInputType.numberWithOptions(decimal: true)),
           _field(_location, S.location, Icons.location_on_outlined, null),
           const SizedBox(height: 12),
-          ElevatedButton(
-            onPressed: _saving ? null : _save,
-            child: _saving
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 2,
-                    ),
-                  )
-                : Text(tr('সংরক্ষণ করুন', 'Save')),
+          OrganicButton(
+            label: tr('সংরক্ষণ করুন', 'Save'),
+            icon: Icons.check,
+            size: OrganicButtonSize.large,
+            fullWidth: true,
+            loading: _saving,
+            onPressed: _save,
           ),
           const SizedBox(height: 12),
           // History shortcut — routes to the crop-history screen where the

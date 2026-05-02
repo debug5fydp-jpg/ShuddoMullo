@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/auth_error.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../providers/auth_controller.dart';
 
 /// Two-step password reset UX: user submits their email, then sees a
@@ -154,18 +155,13 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             onFieldSubmitted: (_) => _submitting ? null : _send(),
           ),
           const SizedBox(height: 20),
-          ElevatedButton(
-            onPressed: _submitting ? null : _send,
-            child: _submitting
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 2,
-                    ),
-                  )
-                : Text(tr('রিসেট লিংক পাঠান', 'Send reset link')),
+          OrganicButton(
+            label: tr('রিসেট লিংক পাঠান', 'Send reset link'),
+            icon: Icons.email_outlined,
+            size: OrganicButtonSize.large,
+            fullWidth: true,
+            loading: _submitting,
+            onPressed: _send,
           ),
           const SizedBox(height: 12),
           TextButton(
