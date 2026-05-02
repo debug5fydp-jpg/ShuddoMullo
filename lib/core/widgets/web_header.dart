@@ -43,6 +43,19 @@ class WebHeader extends ConsumerWidget {
     final me = ref.watch(currentUserProvider).valueOrNull;
     final tabs = _tabsForRole(me?.role);
 
+    // Header background spans the full viewport, but the inner row
+    // (logo + tabs + profile) is constrained to the same 1400-px
+    // column with the same per-width padding as the body, so the logo
+    // visually lines up with the start of every screen's content.
+    final width = MediaQuery.sizeOf(context).width;
+    final pad = width >= 1600
+        ? 200.0
+        : width >= 1200
+            ? 144.0
+            : width >= 900
+                ? 96.0
+                : 32.0;
+
     return Container(
       decoration: const BoxDecoration(
         color: AppColors.surface,
@@ -50,8 +63,11 @@ class WebHeader extends ConsumerWidget {
           bottom: BorderSide(color: AppColors.border),
         ),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-      child: Row(
+      padding: EdgeInsets.symmetric(horizontal: pad, vertical: 12),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1400),
+          child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Logo + wordmark
@@ -101,6 +117,8 @@ class WebHeader extends ConsumerWidget {
           const SizedBox(width: 8),
           _ProfileMenu(profile: me),
         ],
+      ),
+        ),
       ),
     );
   }
