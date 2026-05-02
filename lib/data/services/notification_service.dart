@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 
 import '../models/notification_item.dart';
 
@@ -29,10 +30,15 @@ class NotificationService {
   }
 
   Future<void> subscribeForUser(String uid) async {
+    // FCM topic subscriptions aren't supported in the web SDK — web push
+    // uses per-device tokens instead. Skip silently so signin/signout
+    // don't blow up on the web build.
+    if (kIsWeb) return;
     await _messaging.subscribeToTopic('user_$uid');
   }
 
   Future<void> unsubscribeForUser(String uid) async {
+    if (kIsWeb) return;
     await _messaging.unsubscribeFromTopic('user_$uid');
   }
 
