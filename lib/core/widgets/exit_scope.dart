@@ -28,6 +28,7 @@ class ExitScope extends ConsumerWidget {
   // history → role home" branch below so their first back press returns
   // the user to the home tab, matching standard Android behaviour.
   static const _rootLocations = {
+    '/',
     '/splash',
     '/role',
     '/complete-profile',

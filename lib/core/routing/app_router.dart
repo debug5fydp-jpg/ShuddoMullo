@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/models/user_profile.dart';
 import '../../data/services/providers.dart';
+import '../../features/marketing/presentation/landing_screen.dart';
 import '../../features/admin/presentation/admin_dashboard_screen.dart';
 import '../../features/admin/presentation/admin_listing_detail_screen.dart';
 import '../../features/admin/presentation/admin_listings_screen.dart';
@@ -52,7 +54,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final me = ref.watch(currentUserProvider).valueOrNull;
 
   return GoRouter(
-    initialLocation: '/splash',
+    // Web users hit `/` first; native users go through /splash so the
+    // splash screen has time to gate on the auth stream's first value.
+    initialLocation: kIsWeb ? '/' : '/splash',
     refreshListenable: _AuthRefresh(ref),
     redirect: (context, state) {
       final loc = state.matchedLocation;
@@ -65,11 +69,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           loc == '/login' ||
           loc == '/role' ||
           loc == '/signup' ||
-          loc == '/forgot';
+          loc == '/forgot' ||
+          loc == '/';
 
       if (!signedIn) {
-        // Keep the user on one of the auth routes.
-        return isAuthRoute && loc != '/splash' ? null : '/role';
+        // Web visitors landing on `/` see the public marketing page;
+        // anyone deep-linking to an auth route or role-select stays
+        // there. Native apps don't have a `/` — they boot at /splash —
+        // so the marketing page is web-only.
+        if (kIsWeb && loc == '/') return null;
+        return isAuthRoute && loc != '/splash' && loc != '/'
+            ? null
+            : (kIsWeb ? '/' : '/role');
       }
 
       // Signed in via Google but no Firestore profile yet — send the user
@@ -136,6 +147,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/splash',
         builder: (_, __) => const SplashScreen(),
+      ),
+      GoRoute(
+        // Public marketing landing page — only meaningful on web. On
+        // native, the redirect funnels everyone to /splash → /role and
+        // /  is unreachable. Showing it on native too would feel weird
+        // (no URL bar) and add an extra back-press to reach the role
+        // picker.
+        path: '/',
+        builder: (_, __) => const LandingScreen(),
       ),
       GoRoute(
         path: '/role',
