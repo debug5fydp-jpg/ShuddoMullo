@@ -9,6 +9,7 @@ import '../constants/app_strings.dart';
 import '../l10n/app_locale.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import 'language_menu.dart';
 import 'notification_bell.dart';
 import 'sign_out_confirm.dart';
 import '../../features/auth/providers/auth_controller.dart';
@@ -121,7 +122,9 @@ class WebHeader extends ConsumerWidget {
             const SizedBox(width: 8),
           ],
           const Spacer(),
-          // Right cluster: bell + profile menu
+          // Right cluster: language toggle + bell + profile menu
+          const LanguageMenu(),
+          const SizedBox(width: 8),
           const NotificationBell(),
           const SizedBox(width: 8),
           _ProfileMenu(profile: me),

@@ -5,6 +5,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/language_menu.dart';
 import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/tracked_badge.dart';
 
@@ -89,6 +90,8 @@ class _Header extends StatelessWidget {
               onTap: () {},
             ),
             const SizedBox(width: 24),
+            const LanguageMenu(compact: true),
+            const SizedBox(width: 12),
             // Top nav carries only "Sign in" — for returning users
             // who just want to land in the login form. The "Get
             // started" CTA lives in the hero below so we don't
@@ -100,6 +103,8 @@ class _Header extends StatelessWidget {
               onPressed: () => context.push('/login'),
             ),
           ] else ...[
+            const LanguageMenu(compact: true),
+            const SizedBox(width: 8),
             OrganicButton(
               label: tr('সাইন ইন', 'Sign in'),
               variant: OrganicButtonVariant.secondary,
