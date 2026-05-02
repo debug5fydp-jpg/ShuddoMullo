@@ -42,22 +42,48 @@ class AppScaffold extends StatelessWidget {
     // top chrome — drop the dark-green AppBar and insert a slim
     // breadcrumb-style page heading inside the body so users still
     // see the page title + a back link.
-    final body = Padding(
-      padding: padding,
-      child: webHeader
-          ? Column(
+    //
+    // When `scrollable: false`, the caller's child (often a ListView /
+    // CustomScrollView) needs an Expanded slot inside the Column,
+    // otherwise the unbounded sliver fails to lay out and the page
+    // renders zero-size — which is what was happening on the
+    // notification inbox after the web header was introduced.
+    Widget scrollableBody;
+    if (webHeader) {
+      final header = _WebPageHeader(title: title, actions: actions);
+      if (scrollable) {
+        scrollableBody = SingleChildScrollView(
+          child: Padding(
+            padding: padding,
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                _WebPageHeader(title: title, actions: actions),
+                header,
                 const SizedBox(height: 8),
                 child,
               ],
-            )
-          : child,
-    );
-    final scrollableBody =
-        scrollable ? SingleChildScrollView(child: body) : body;
+            ),
+          ),
+        );
+      } else {
+        scrollableBody = Padding(
+          padding: padding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              header,
+              const SizedBox(height: 8),
+              Expanded(child: child),
+            ],
+          ),
+        );
+      }
+    } else {
+      final body = Padding(padding: padding, child: child);
+      scrollableBody =
+          scrollable ? SingleChildScrollView(child: body) : body;
+    }
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: webHeader
