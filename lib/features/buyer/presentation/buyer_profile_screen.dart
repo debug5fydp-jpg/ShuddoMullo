@@ -10,6 +10,7 @@ import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/editable_avatar.dart';
 import '../../../core/widgets/nid_image_viewer.dart';
 import '../../../core/widgets/notification_bell.dart';
+import '../../../core/widgets/responsive_body.dart';
 import '../../../core/widgets/sign_out_confirm.dart';
 import '../../../data/services/providers.dart';
 import '../../../data/services/settings_service.dart';
@@ -64,7 +65,8 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       body: SafeArea(
-        child: ListView(
+        child: ResponsiveBody(
+          child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             Row(
@@ -308,6 +310,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
               ),
             ),
           ],
+        ),
         ),
       ),
     );

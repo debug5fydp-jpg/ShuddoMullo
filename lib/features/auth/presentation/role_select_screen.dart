@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
+import '../../../core/widgets/responsive_body.dart';
 import '../../../data/models/user_profile.dart';
 import 'widgets/google_signin_button.dart';
 
@@ -22,7 +23,9 @@ class RoleSelectScreen extends StatelessWidget {
         // shorter devices — the earlier fixed Column + Spacer combo
         // overflowed by ~250 px on 5.5" screens once the English copy
         // (slightly longer than Bangla) was added.
-        child: SingleChildScrollView(
+        child: ResponsiveBody(
+          maxWidth: 480,
+          child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,6 +141,7 @@ class RoleSelectScreen extends StatelessWidget {
               ),
             ],
           ),
+        ),
         ),
       ),
     );

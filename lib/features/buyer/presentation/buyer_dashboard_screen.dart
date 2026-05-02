@@ -8,6 +8,7 @@ import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/notification_bell.dart';
+import '../../../core/widgets/responsive_body.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../data/services/providers.dart';
 import '../../updates/presentation/update_check_bootstrap.dart';
@@ -30,7 +31,8 @@ class BuyerDashboardScreen extends ConsumerWidget {
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       body: SafeArea(
-        child: ListView(
+        child: ResponsiveBody(
+          child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
             Row(
@@ -178,6 +180,7 @@ class BuyerDashboardScreen extends ConsumerWidget {
               ),
             ),
           ],
+        ),
         ),
       ),
       ),

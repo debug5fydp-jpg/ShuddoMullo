@@ -9,6 +9,7 @@ import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/notification_bell.dart';
+import '../../../core/widgets/responsive_body.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/models/transaction.dart';
 import '../../../data/models/user_profile.dart';
@@ -52,7 +53,8 @@ class AdminDashboardScreen extends ConsumerWidget {
         ],
       ),
       drawer: const AppDrawer(),
-      body: ListView(
+      body: ResponsiveBody(
+        child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text(
@@ -160,6 +162,7 @@ class AdminDashboardScreen extends ConsumerWidget {
             onTap: () => context.push('/admin/transactions'),
           ),
         ],
+      ),
       ),
       ),
     );

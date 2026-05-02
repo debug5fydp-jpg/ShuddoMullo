@@ -8,6 +8,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/notification_bell.dart';
+import '../../../core/widgets/responsive_body.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/services/providers.dart';
@@ -48,7 +49,8 @@ class FarmerDashboardScreen extends ConsumerWidget {
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       body: SafeArea(
-        child: RefreshIndicator(
+        child: ResponsiveBody(
+          child: RefreshIndicator(
           onRefresh: () async {
             // Stream-based providers, so refresh is essentially a no-op —
             // but RefreshIndicator makes the dashboard feel responsive.
@@ -167,6 +169,7 @@ class FarmerDashboardScreen extends ConsumerWidget {
               ),
             ],
           ),
+        ),
         ),
       ),
       ),

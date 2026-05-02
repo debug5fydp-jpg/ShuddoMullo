@@ -6,6 +6,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/editable_avatar.dart';
+import '../../../core/widgets/responsive_body.dart';
 import '../../../data/models/user_profile.dart';
 import '../../../data/services/providers.dart';
 import '../providers/auth_controller.dart';
@@ -90,7 +91,9 @@ class _CompleteProfileScreenState
         title: Text(tr('প্রোফাইল সম্পূর্ণ করুন', 'Complete your profile')),
       ),
       body: SafeArea(
-        child: Form(
+        child: ResponsiveBody(
+          maxWidth: 480,
+          child: Form(
           key: _formKey,
           child: ListView(
             padding: const EdgeInsets.all(20),
@@ -191,6 +194,7 @@ class _CompleteProfileScreenState
               ),
             ],
           ),
+        ),
         ),
       ),
     );

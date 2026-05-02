@@ -7,6 +7,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/utils/auth_error.dart';
 import '../../../core/utils/validators.dart';
+import '../../../core/widgets/responsive_body.dart';
 import '../providers/auth_controller.dart';
 import 'widgets/google_signin_button.dart';
 
@@ -52,7 +53,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Form(
+        child: ResponsiveBody(
+          maxWidth: 480,
+          child: Form(
           key: _formKey,
           child: ListView(
             padding: const EdgeInsets.all(24),
@@ -163,6 +166,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ],
           ),
+        ),
         ),
       ),
     );

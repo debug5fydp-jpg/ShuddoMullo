@@ -7,6 +7,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/utils/auth_error.dart';
 import '../../../core/utils/validators.dart';
+import '../../../core/widgets/responsive_body.dart';
 import '../../../data/models/user_profile.dart';
 import '../providers/auth_controller.dart';
 
@@ -76,7 +77,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(tr('$roleLabel নিবন্ধন', '$roleLabel signup'))),
       body: SafeArea(
-        child: Form(
+        child: ResponsiveBody(
+          maxWidth: 480,
+          child: Form(
           key: _formKey,
           child: ListView(
             padding: const EdgeInsets.all(20),
@@ -128,6 +131,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               ),
             ],
           ),
+        ),
         ),
       ),
     );

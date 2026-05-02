@@ -10,6 +10,7 @@ import '../../../core/utils/phone_launcher.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/crop_icon.dart';
 import '../../../core/widgets/notification_bell.dart';
+import '../../../core/widgets/responsive_body.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../data/models/order.dart';
 import '../../../data/services/providers.dart';
@@ -53,7 +54,8 @@ class _BuyerOrdersScreenState extends ConsumerState<BuyerOrdersScreen> {
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       body: SafeArea(
-        child: ListView(
+        child: ResponsiveBody(
+          child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             Row(
@@ -145,6 +147,7 @@ class _BuyerOrdersScreenState extends ConsumerState<BuyerOrdersScreen> {
                     child: _BuyerOrderListTile(order: o),
                   )),
           ],
+        ),
         ),
       ),
     );

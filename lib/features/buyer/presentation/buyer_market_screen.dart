@@ -9,6 +9,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/crop_icon.dart';
 import '../../../core/widgets/notification_bell.dart';
+import '../../../core/widgets/responsive_body.dart';
 import '../../../data/services/providers.dart';
 import '../providers/buyer_providers.dart';
 
@@ -59,7 +60,8 @@ class _BuyerMarketScreenState extends ConsumerState<BuyerMarketScreen> {
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       body: SafeArea(
-        child: ListView(
+        child: ResponsiveBody(
+          child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             Row(
@@ -171,6 +173,7 @@ class _BuyerMarketScreenState extends ConsumerState<BuyerMarketScreen> {
                     ),
                   )),
           ],
+        ),
         ),
       ),
     );
