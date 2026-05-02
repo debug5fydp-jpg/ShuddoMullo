@@ -324,7 +324,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   icon: Icons.mail_outline,
                   label: tr('যাচাইকরণ ইমেইল পাঠান',
                       'Send verification email'),
-                  variant: OrganicButtonVariant.secondary,
+                  variant: OrganicButtonVariant.warning,
                   fullWidth: true,
                   loading: _sendingVerification,
                 ),

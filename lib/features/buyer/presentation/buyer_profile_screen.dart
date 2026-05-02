@@ -306,7 +306,7 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
               },
               icon: Icons.logout,
               label: S.signOut,
-              variant: OrganicButtonVariant.ghost,
+              variant: OrganicButtonVariant.destructive,
               size: OrganicButtonSize.large,
               fullWidth: true,
             ),

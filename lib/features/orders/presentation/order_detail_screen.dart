@@ -817,7 +817,7 @@ class _OrderActions extends ConsumerWidget {
               child: OrganicButton(
                 label: tr('প্রত্যাখ্যান', 'Reject'),
                 icon: Icons.close,
-                variant: OrganicButtonVariant.secondary,
+                variant: OrganicButtonVariant.destructive,
                 size: OrganicButtonSize.medium,
                 fullWidth: true,
                 onPressed: () => updateStatus(OrderStatus.rejected),

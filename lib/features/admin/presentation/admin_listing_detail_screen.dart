@@ -247,7 +247,7 @@ class AdminListingDetailScreen extends ConsumerWidget {
               OrganicButton(
                 icon: Icons.delete_outline,
                 label: tr('মুছে ফেলুন', 'Delete'),
-                variant: OrganicButtonVariant.secondary,
+                variant: OrganicButtonVariant.destructive,
                 size: OrganicButtonSize.large,
                 fullWidth: true,
                 onPressed: () async {

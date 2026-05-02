@@ -217,7 +217,7 @@ class AdminUserDetailScreen extends ConsumerWidget {
                     size: OrganicButtonSize.large,
                     fullWidth: true,
                     variant: user.nidVerified
-                        ? OrganicButtonVariant.secondary
+                        ? OrganicButtonVariant.warning
                         : OrganicButtonVariant.primary,
                     onPressed: () async {
                       final verifying = !user.nidVerified;
@@ -308,7 +308,9 @@ class AdminUserDetailScreen extends ConsumerWidget {
                 label: user.blocked
                     ? tr('আনব্লক করুন', 'Unblock')
                     : tr('ব্লক করুন', 'Block'),
-                variant: OrganicButtonVariant.secondary,
+                variant: user.blocked
+                    ? OrganicButtonVariant.primary
+                    : OrganicButtonVariant.destructive,
                 size: OrganicButtonSize.large,
                 fullWidth: true,
                 onPressed: () async {

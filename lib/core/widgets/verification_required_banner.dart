@@ -90,7 +90,7 @@ class VerificationRequiredBanner extends ConsumerWidget {
               label: pending
                   ? tr('অবস্থা দেখুন', 'View status')
                   : tr('এখনই যাচাই করুন', 'Verify now'),
-              variant: OrganicButtonVariant.secondary,
+              variant: OrganicButtonVariant.warning,
               size: OrganicButtonSize.medium,
               onPressed: () => context.push('/nid-verification'),
             ),

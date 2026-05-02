@@ -10,7 +10,11 @@ import '../theme/app_colors.dart';
 ///   alongside primary for a "Sign in / Get started" cluster.
 /// * [ghost] — no border, no fill at rest. Hover paints the cream
 ///   pill background. Best for tertiary actions buried in toolbars.
-enum OrganicButtonVariant { primary, secondary, ghost }
+/// * [destructive] — red gradient fill, white text. Reject / Block /
+///   Delete / Sign out — irreversible or potentially harmful actions.
+/// * [warning] — orange gradient fill, white text. Revoke / verify
+///   email — flag a state change without making it look fatal.
+enum OrganicButtonVariant { primary, secondary, ghost, destructive, warning }
 
 enum OrganicButtonSize { small, medium, large }
 
@@ -128,10 +132,61 @@ class _OrganicButtonState extends State<OrganicButton> {
           color: hovered ? AppColors.accentBg : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
         ),
+      OrganicButtonVariant.destructive => BoxDecoration(
+          gradient: LinearGradient(
+            colors: hovered
+                ? const [Color(0xFFFF7A66), Color(0xFFE04A35)]
+                : const [Color(0xFFFF8E7A), AppColors.error],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+          borderRadius: BorderRadius.circular(12),
+          border: Border(
+            top: BorderSide(
+              color: Colors.white.withValues(alpha: 0.22),
+              width: 1,
+            ),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color:
+                  AppColors.error.withValues(alpha: hovered ? 0.34 : 0.18),
+              blurRadius: hovered ? 22 : 10,
+              offset: Offset(0, hovered ? 8 : 4),
+            ),
+          ],
+        ),
+      OrganicButtonVariant.warning => BoxDecoration(
+          gradient: LinearGradient(
+            colors: hovered
+                ? const [Color(0xFFF1B566), Color(0xFFD9893A)]
+                : const [Color(0xFFF4C57E), AppColors.warning],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+          borderRadius: BorderRadius.circular(12),
+          border: Border(
+            top: BorderSide(
+              color: Colors.white.withValues(alpha: 0.22),
+              width: 1,
+            ),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.warning
+                  .withValues(alpha: hovered ? 0.34 : 0.18),
+              blurRadius: hovered ? 22 : 10,
+              offset: Offset(0, hovered ? 8 : 4),
+            ),
+          ],
+        ),
     };
 
     final foreground = switch (variant) {
-      OrganicButtonVariant.primary => Colors.white,
+      OrganicButtonVariant.primary ||
+      OrganicButtonVariant.destructive ||
+      OrganicButtonVariant.warning =>
+        Colors.white,
       OrganicButtonVariant.secondary || OrganicButtonVariant.ghost =>
         AppColors.textPrimary,
     };

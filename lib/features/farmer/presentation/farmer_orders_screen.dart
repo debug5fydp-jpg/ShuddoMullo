@@ -271,7 +271,7 @@ class _OrderCard extends ConsumerWidget {
               child: OrganicButton(
                 label: S.reject,
                 icon: Icons.close,
-                variant: OrganicButtonVariant.secondary,
+                variant: OrganicButtonVariant.destructive,
                 fullWidth: true,
                 onPressed: () => updateStatus(OrderStatus.rejected),
               ),
