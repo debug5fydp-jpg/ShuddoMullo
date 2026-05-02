@@ -12,8 +12,28 @@ import '../../../core/widgets/tracked_badge.dart';
 /// Public marketing landing page shown at `/` on web for unauthenticated
 /// visitors. Hero + 3-feature grid + CTA. Mobile users skip this — the
 /// router redirect lands them straight on /role for a phone-first feel.
-class LandingScreen extends StatelessWidget {
+class LandingScreen extends StatefulWidget {
   const LandingScreen({super.key});
+
+  @override
+  State<LandingScreen> createState() => _LandingScreenState();
+}
+
+class _LandingScreenState extends State<LandingScreen> {
+  final _featuresKey = GlobalKey();
+  final _howKey = GlobalKey();
+
+  void _scrollTo(GlobalKey key) {
+    final ctx = key.currentContext;
+    if (ctx == null) return;
+    Scrollable.ensureVisible(
+      ctx,
+      duration: const Duration(milliseconds: 600),
+      curve: Curves.easeInOutCubic,
+      alignment: 0.05, // small offset from the top so the section
+                      // doesn't sit flush against the header
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,10 +46,20 @@ class LandingScreen extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              _Header(isDesktop: isDesktop),
+              _Header(
+                isDesktop: isDesktop,
+                onFeaturesTap: () => _scrollTo(_featuresKey),
+                onHowTap: () => _scrollTo(_howKey),
+              ),
               _Hero(isDesktop: isDesktop),
-              _Features(isDesktop: isDesktop),
-              _Roles(isDesktop: isDesktop),
+              KeyedSubtree(
+                key: _featuresKey,
+                child: _Features(isDesktop: isDesktop),
+              ),
+              KeyedSubtree(
+                key: _howKey,
+                child: _Roles(isDesktop: isDesktop),
+              ),
               _Cta(isDesktop: isDesktop),
               _Footer(),
             ],
@@ -41,8 +71,14 @@ class LandingScreen extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.isDesktop});
+  const _Header({
+    required this.isDesktop,
+    required this.onFeaturesTap,
+    required this.onHowTap,
+  });
   final bool isDesktop;
+  final VoidCallback onFeaturesTap;
+  final VoidCallback onHowTap;
 
   @override
   Widget build(BuildContext context) {
@@ -82,12 +118,12 @@ class _Header extends StatelessWidget {
           if (isDesktop) ...[
             _NavLink(
               label: tr('বৈশিষ্ট্য', 'Features'),
-              onTap: () {},
+              onTap: onFeaturesTap,
             ),
             const SizedBox(width: 24),
             _NavLink(
               label: tr('কীভাবে কাজ করে', 'How it works'),
-              onTap: () {},
+              onTap: onHowTap,
             ),
             const SizedBox(width: 24),
             const LanguageMenu(compact: true),
