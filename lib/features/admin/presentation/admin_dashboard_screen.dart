@@ -66,75 +66,125 @@ class AdminDashboardScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _StatTile(
-                  icon: Icons.grass,
-                  iconColor: AppColors.accent,
-                  bg: AppColors.accentBg,
-                  value: Bn.d(farmers),
-                  label: S.totalFarmers,
-                  onTap: () => context.push('/admin/users?role=farmer'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _StatTile(
-                  icon: Icons.local_shipping,
-                  iconColor: AppColors.statOrange,
-                  bg: AppColors.statOrangeBg,
-                  value: Bn.d(buyers),
-                  label: S.totalBuyers,
-                  onTap: () => context.push('/admin/users?role=buyer'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _StatTile(
-                  icon: Icons.assignment,
-                  iconColor: AppColors.statBlue,
-                  bg: AppColors.statBlueBg,
-                  value: Bn.d(orders.length),
-                  label: S.totalOrders,
-                  // No dedicated admin orders list — transactions is the
-                  // closest oversight surface (completed orders → txn).
-                  onTap: () => context.push('/admin/transactions'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _StatTile(
-                  icon: Icons.eco,
-                  iconColor: AppColors.statPurple,
-                  bg: AppColors.statPurpleBg,
-                  value: Bn.d(crops.length),
-                  label: S.totalCrops,
-                  onTap: () => context.push('/admin/listings'),
-                ),
-              ),
-            ],
+          // 4-across stat tiles on wide screens, 2x2 on narrower ones,
+          // stacked on phones — collapses gracefully because each tile
+          // is sized as a fraction of the available width.
+          LayoutBuilder(
+            builder: (context, c) {
+              final w = c.maxWidth;
+              final cols = w >= 900 ? 4 : (w >= 600 ? 2 : 1);
+              const gap = 12.0;
+              final tileW = (w - gap * (cols - 1)) / cols;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  SizedBox(
+                    width: tileW,
+                    child: _StatTile(
+                      icon: Icons.grass,
+                      iconColor: AppColors.accent,
+                      bg: AppColors.accentBg,
+                      value: Bn.d(farmers),
+                      label: S.totalFarmers,
+                      onTap: () =>
+                          context.push('/admin/users?role=farmer'),
+                    ),
+                  ),
+                  SizedBox(
+                    width: tileW,
+                    child: _StatTile(
+                      icon: Icons.local_shipping,
+                      iconColor: AppColors.statOrange,
+                      bg: AppColors.statOrangeBg,
+                      value: Bn.d(buyers),
+                      label: S.totalBuyers,
+                      onTap: () =>
+                          context.push('/admin/users?role=buyer'),
+                    ),
+                  ),
+                  SizedBox(
+                    width: tileW,
+                    child: _StatTile(
+                      icon: Icons.assignment,
+                      iconColor: AppColors.statBlue,
+                      bg: AppColors.statBlueBg,
+                      value: Bn.d(orders.length),
+                      label: S.totalOrders,
+                      onTap: () => context.push('/admin/transactions'),
+                    ),
+                  ),
+                  SizedBox(
+                    width: tileW,
+                    child: _StatTile(
+                      icon: Icons.eco,
+                      iconColor: AppColors.statPurple,
+                      bg: AppColors.statPurpleBg,
+                      value: Bn.d(crops.length),
+                      label: S.totalCrops,
+                      onTap: () => context.push('/admin/listings'),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 24),
 
           // ── Charts ───────────────────────────────────────────────────
-          _ChartCard(
-            title: tr('সাপ্তাহিক ফসল লিস্টিং (গত ৮ সপ্তাহ)', 'Weekly crop listings (last 8 weeks)'),
-            child: _CropsPerWeekChart(crops: crops),
-          ),
-          const SizedBox(height: 12),
-          _ChartCard(
-            title: tr('লেনদেন — পেমেন্ট পদ্ধতি অনুযায়ী', 'Transactions — by payment method'),
-            child: _PaymentMethodPie(txs: txs),
-          ),
-          const SizedBox(height: 12),
-          _ChartCard(
-            title: tr('দৈনিক লেনদেনের পরিমাণ (গত ১৪ দিন)', 'Daily transaction volume (last 14 days)'),
-            child: _DailyVolumeChart(txs: txs),
+          // Wide screens: 2 columns of charts (bar + pie), 3rd chart
+          // (line) full-width below. Narrow: stacked.
+          LayoutBuilder(
+            builder: (context, c) {
+              final twoCol = c.maxWidth >= 900;
+              const gap = 12.0;
+              return Column(
+                children: [
+                  if (twoCol)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: _ChartCard(
+                            title: tr(
+                                'সাপ্তাহিক ফসল লিস্টিং (গত ৮ সপ্তাহ)',
+                                'Weekly crop listings (last 8 weeks)'),
+                            child: _CropsPerWeekChart(crops: crops),
+                          ),
+                        ),
+                        const SizedBox(width: gap),
+                        Expanded(
+                          child: _ChartCard(
+                            title: tr(
+                                'লেনদেন — পেমেন্ট পদ্ধতি অনুযায়ী',
+                                'Transactions — by payment method'),
+                            child: _PaymentMethodPie(txs: txs),
+                          ),
+                        ),
+                      ],
+                    )
+                  else ...[
+                    _ChartCard(
+                      title: tr('সাপ্তাহিক ফসল লিস্টিং (গত ৮ সপ্তাহ)',
+                          'Weekly crop listings (last 8 weeks)'),
+                      child: _CropsPerWeekChart(crops: crops),
+                    ),
+                    const SizedBox(height: gap),
+                    _ChartCard(
+                      title: tr('লেনদেন — পেমেন্ট পদ্ধতি অনুযায়ী',
+                          'Transactions — by payment method'),
+                      child: _PaymentMethodPie(txs: txs),
+                    ),
+                  ],
+                  const SizedBox(height: gap),
+                  _ChartCard(
+                    title: tr('দৈনিক লেনদেনের পরিমাণ (গত ১৪ দিন)',
+                        'Daily transaction volume (last 14 days)'),
+                    child: _DailyVolumeChart(txs: txs),
+                  ),
+                ],
+              );
+            },
           ),
 
           const SizedBox(height: 24),

@@ -381,20 +381,45 @@ class _MarketplaceBrowseScreenState
               ),
             )
           else
-            ...filtered.map((c) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _MarketTile(
-                    cropId: c.id,
-                    cropName: c.cropName,
-                    variety: c.variety,
-                    quantityKg: c.quantityKg,
-                    price: c.listedPricePerKg,
-                    location: c.location,
-                    fairLow: c.fairPriceLow,
-                    fairHigh: c.fairPriceHigh,
-                    imageUrl: c.imageUrl,
-                  ),
-                )),
+            // Responsive grid — 1 column on phones, 2 on tablets, 3 on
+            // most laptops, 4 on wide desktops. The website feel comes
+            // from seeing several crops at a glance instead of scrolling
+            // a single column.
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final w = constraints.maxWidth;
+                final cols = w >= 1200
+                    ? 4
+                    : w >= 900
+                        ? 3
+                        : w >= 600
+                            ? 2
+                            : 1;
+                const gap = 14.0;
+                final cardWidth = (w - gap * (cols - 1)) / cols;
+                return Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
+                  children: [
+                    for (final c in filtered)
+                      SizedBox(
+                        width: cardWidth,
+                        child: _MarketTile(
+                          cropId: c.id,
+                          cropName: c.cropName,
+                          variety: c.variety,
+                          quantityKg: c.quantityKg,
+                          price: c.listedPricePerKg,
+                          location: c.location,
+                          fairLow: c.fairPriceLow,
+                          fairHigh: c.fairPriceHigh,
+                          imageUrl: c.imageUrl,
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
         ],
       ),
     );
@@ -581,102 +606,184 @@ class _MarketTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return _HoverCard(
       onTap: () => context.push('/buyer/crop/$cropId'),
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            if (imageUrl != null)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: CachedNetworkImage(
-                  imageUrl: imageUrl!,
-                  width: 56,
-                  height: 56,
-                  fit: BoxFit.cover,
-                  placeholder: (_, __) =>
-                      CropIconChip(cropName: cropName, size: 56),
-                  errorWidget: (_, __, ___) =>
-                      CropIconChip(cropName: cropName, size: 56),
-                ),
-              )
-            else
-              CropIconChip(cropName: cropName, size: 56),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    cropName,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Cover photo — square, fills card width.
+          AspectRatio(
+            aspectRatio: 1.4,
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(16),
+              ),
+              child: imageUrl != null
+                  ? CachedNetworkImage(
+                      imageUrl: imageUrl!,
+                      fit: BoxFit.cover,
+                      placeholder: (_, __) =>
+                          CropIconChip(cropName: cropName, size: 96),
+                      errorWidget: (_, __, ___) =>
+                          CropIconChip(cropName: cropName, size: 96),
+                    )
+                  : Container(
+                      color: AppColors.accentBg,
+                      alignment: Alignment.center,
+                      child: CropIconChip(cropName: cropName, size: 96),
                     ),
-                  ),
-                  Text(variety,
-                      style:
-                          const TextStyle(color: AppColors.textSecondary)),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      const Icon(Icons.location_on,
-                          size: 14, color: AppColors.textSecondary),
-                      const SizedBox(width: 2),
-                      // Flexible + ellipsis — a long location (e.g.
-                      // "Charnobipur") paired with the quantity to its
-                      // right was overflowing the 154 px slot.
-                      Flexible(
-                        child: Text(
-                          location,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          softWrap: false,
-                          style: const TextStyle(
-                              color: AppColors.textSecondary, fontSize: 13),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        cropName,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(width: 12),
-                      const Icon(Icons.scale,
-                          size: 14, color: AppColors.textSecondary),
-                      const SizedBox(width: 2),
-                      Text(Bn.kg(quantityKg),
-                          style: const TextStyle(
-                              color: AppColors.textSecondary, fontSize: 13)),
-                    ],
+                    ),
+                    Text(
+                      '৳${Bn.d(price.round())}',
+                      style: const TextStyle(
+                        color: AppColors.accent,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        variety,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 13,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Text(
+                      '/${tr('কেজি', 'kg')}',
+                      style: const TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    const Icon(Icons.location_on_outlined,
+                        size: 14, color: AppColors.textSecondary),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        location,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            color: AppColors.textSecondary, fontSize: 13),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.scale,
+                        size: 14, color: AppColors.textSecondary),
+                    const SizedBox(width: 4),
+                    Text(
+                      Bn.kg(quantityKg),
+                      style: const TextStyle(
+                          color: AppColors.textSecondary, fontSize: 13),
+                    ),
+                  ],
+                ),
+                if (fairHigh > 0) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.accentBg,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      '${tr('ন্যায্য দর', 'Fair')}: ৳${Bn.d(fairLow.round())}–${Bn.d(fairHigh.round())}',
+                      style: const TextStyle(
+                        color: AppColors.accent,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ],
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  '৳${Bn.d(price.round())}/${tr('কেজি', 'kg')}',
-                  style: const TextStyle(
-                    color: AppColors.accent,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                if (fairHigh > 0)
-                  Text(
-                    '${tr('ন্যায্য', 'Fair')}: ৳${Bn.d(fairLow.round())}-${Bn.d(fairHigh.round())}',
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12,
-                    ),
-                  ),
               ],
             ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Card wrapper that lifts on hover (web only) and triggers `onTap` on
+/// click. Reusable across grid tiles and dashboards.
+class _HoverCard extends StatefulWidget {
+  const _HoverCard({required this.child, required this.onTap});
+  final Widget child;
+  final VoidCallback onTap;
+
+  @override
+  State<_HoverCard> createState() => _HoverCardState();
+}
+
+class _HoverCardState extends State<_HoverCard> {
+  bool _hover = false;
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          transform: Matrix4.translationValues(0, _hover ? -3 : 0, 0),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: _hover ? AppColors.accentLight : AppColors.border,
+            ),
+            boxShadow: _hover
+                ? [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.08),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                    ),
+                  ]
+                : null,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: widget.child,
+          ),
         ),
       ),
     );
