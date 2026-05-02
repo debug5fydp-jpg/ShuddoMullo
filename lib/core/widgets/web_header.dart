@@ -154,6 +154,9 @@ class WebHeader extends ConsumerWidget {
   }
 
   List<_Tab> _tabsForRole(UserRole? role) {
+    // Profile tab is intentionally absent — the avatar dropdown in
+    // the right cluster already opens the profile screen, so a
+    // separate inline tab is redundant on web.
     switch (role) {
       case UserRole.farmer:
         return [
@@ -161,7 +164,6 @@ class WebHeader extends ConsumerWidget {
           _Tab(tr('ফসল', 'Crops'), Icons.grass, '/farmer/crops'),
           _Tab(S.tabPrice, Icons.show_chart, '/farmer/price'),
           _Tab(S.tabOrders, Icons.assignment_outlined, '/farmer/orders'),
-          _Tab(S.tabProfile, Icons.person_outline, '/farmer/profile'),
         ];
       case UserRole.buyer:
         return [
@@ -170,7 +172,6 @@ class WebHeader extends ConsumerWidget {
           _Tab(tr('বাজার', 'Market'), Icons.show_chart, '/buyer/market'),
           _Tab(tr('মার্কেটপ্লেস', 'Marketplace'),
               Icons.storefront_outlined, '/buyer/marketplace'),
-          _Tab(S.tabProfile, Icons.person_outline, '/buyer/profile'),
         ];
       case UserRole.admin:
         return [
