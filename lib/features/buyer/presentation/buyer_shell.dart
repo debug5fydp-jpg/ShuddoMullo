@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/widgets/web_header.dart';
 
 /// Four-tab bottom-nav shell for the buyer role. Home / Orders / Market /
 /// Profile. "Trips" used to live here as a standalone planning feature
@@ -42,56 +43,72 @@ class BuyerShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currentIndex = _currentIndex();
+    final webHeader = isWebHeaderActive(context);
     return Scaffold(
       backgroundColor: AppColors.background,
-      drawer: Drawer(
-        child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              for (var i = 0; i < _tabs.length; i++)
-                ListTile(
-                  leading: Icon(
-                    i == currentIndex ? _tabs[i].active : _tabs[i].icon,
-                    color: AppColors.accent,
-                  ),
-                  title: Text(_tabs[i].label),
-                  selected: i == currentIndex,
-                  selectedTileColor: AppColors.accentBg,
-                  onTap: () {
-                    Navigator.pop(context);
-                    context.go(_tabs[i].route);
-                  },
-                ),
-            ],
-          ),
-        ),
-      ),
-      body: child,
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: currentIndex,
-        onTap: (i) => context.go(_tabs[i].route),
-        items: [
-          for (var i = 0; i < _tabs.length; i++)
-            BottomNavigationBarItem(
-              icon: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: i == currentIndex
-                    ? BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                            color: AppColors.accent, width: 1.5),
-                      )
-                    : null,
-                child: Icon(
-                  i == currentIndex ? _tabs[i].active : _tabs[i].icon,
-                  size: 22,
+      drawer: webHeader
+          ? null
+          : Drawer(
+              child: SafeArea(
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    for (var i = 0; i < _tabs.length; i++)
+                      ListTile(
+                        leading: Icon(
+                          i == currentIndex
+                              ? _tabs[i].active
+                              : _tabs[i].icon,
+                          color: AppColors.accent,
+                        ),
+                        title: Text(_tabs[i].label),
+                        selected: i == currentIndex,
+                        selectedTileColor: AppColors.accentBg,
+                        onTap: () {
+                          Navigator.pop(context);
+                          context.go(_tabs[i].route);
+                        },
+                      ),
+                  ],
                 ),
               ),
-              label: _tabs[i].label,
             ),
-        ],
-      ),
+      body: webHeader
+          ? Column(
+              children: [
+                WebHeader(currentRoute: location),
+                Expanded(child: child),
+              ],
+            )
+          : child,
+      bottomNavigationBar: webHeader
+          ? null
+          : BottomNavigationBar(
+              currentIndex: currentIndex,
+              onTap: (i) => context.go(_tabs[i].route),
+              items: [
+                for (var i = 0; i < _tabs.length; i++)
+                  BottomNavigationBarItem(
+                    icon: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: i == currentIndex
+                          ? BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                  color: AppColors.accent, width: 1.5),
+                            )
+                          : null,
+                      child: Icon(
+                        i == currentIndex
+                            ? _tabs[i].active
+                            : _tabs[i].icon,
+                        size: 22,
+                      ),
+                    ),
+                    label: _tabs[i].label,
+                  ),
+              ],
+            ),
     );
   }
 }

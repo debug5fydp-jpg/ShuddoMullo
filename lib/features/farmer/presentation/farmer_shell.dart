@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/widgets/web_header.dart';
 
 /// Bottom-nav shell for the farmer role: Home / Price / Orders / Profile.
 /// Route segments match the four child tabs — go_router handles the state
@@ -42,23 +43,37 @@ class FarmerShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currentIndex = _currentIndex();
+    final webHeader = isWebHeaderActive(context);
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: child,
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: currentIndex,
-        onTap: (i) => context.go(_tabs[i].route),
-        items: [
-          for (var i = 0; i < _tabs.length; i++)
-            BottomNavigationBarItem(
-              icon: _NavIcon(
-                icon: i == currentIndex ? _tabs[i].active : _tabs[i].icon,
-                active: i == currentIndex,
-              ),
-              label: _tabs[i].label,
+      body: webHeader
+          ? Column(
+              children: [
+                WebHeader(currentRoute: location),
+                Expanded(child: child),
+              ],
+            )
+          : child,
+      // Hide the phone bottom nav whenever the WebHeader is taking
+      // over — desktop users navigate from the inline tabs at the top.
+      bottomNavigationBar: webHeader
+          ? null
+          : BottomNavigationBar(
+              currentIndex: currentIndex,
+              onTap: (i) => context.go(_tabs[i].route),
+              items: [
+                for (var i = 0; i < _tabs.length; i++)
+                  BottomNavigationBarItem(
+                    icon: _NavIcon(
+                      icon: i == currentIndex
+                          ? _tabs[i].active
+                          : _tabs[i].icon,
+                      active: i == currentIndex,
+                    ),
+                    label: _tabs[i].label,
+                  ),
+              ],
             ),
-        ],
-      ),
     );
   }
 }

@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 
-/// Caps body content width on tablet/desktop so a phone-style layout
-/// doesn't stretch awkwardly across a 1920px browser window.
+/// Caps body content width on truly enormous monitors so a phone-style
+/// layout doesn't stretch into illegible 2560px text columns. The
+/// default cap is set to 1400 — comfortably wider than any normal
+/// laptop, so the website feels full-width on most desktops.
 ///
-/// On screens narrower than [maxWidth] this is a no-op — child renders
-/// edge-to-edge. On wider screens the child is wrapped in a
-/// width-constrained, centred column with whitespace on either side,
-/// matching how most mobile-first web apps degrade gracefully on
-/// desktop.
+/// Pass a tighter [maxWidth] (e.g. 480 for auth forms) on screens that
+/// genuinely should sit in a narrow centred column.
 ///
 /// Apply this around screen bodies (after the Scaffold's AppBar /
 /// BottomNavigationBar so those remain full-width).
@@ -15,7 +14,7 @@ class ResponsiveBody extends StatelessWidget {
   const ResponsiveBody({
     super.key,
     required this.child,
-    this.maxWidth = 720,
+    this.maxWidth = 1400,
   });
 
   final Widget child;
