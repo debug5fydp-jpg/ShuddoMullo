@@ -10,6 +10,7 @@ import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/notification_bell.dart';
 import '../../../core/widgets/responsive_body.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../../core/widgets/web_header.dart';
 import '../../../data/services/providers.dart';
 import '../../updates/presentation/update_check_bootstrap.dart';
 import '../providers/buyer_providers.dart';
@@ -35,37 +36,39 @@ class BuyerDashboardScreen extends ConsumerWidget {
           child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
-            Row(
-              children: [
-                Builder(
-                  builder: (ctx) => IconButton(
-                    icon: const Icon(Icons.menu,
-                        color: AppColors.textPrimary),
-                    onPressed: () => Scaffold.of(ctx).openDrawer(),
+            if (!isWebHeaderActive(context)) ...[
+              Row(
+                children: [
+                  Builder(
+                    builder: (ctx) => IconButton(
+                      icon: const Icon(Icons.menu,
+                          color: AppColors.textPrimary),
+                      onPressed: () => Scaffold.of(ctx).openDrawer(),
+                    ),
                   ),
-                ),
-                const Spacer(),
-                Column(
-                  children: [
-                    Text(
-                      S.appName,
-                      style: TextStyle(
-                        color: AppColors.accent,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                  const Spacer(),
+                  Column(
+                    children: [
+                      Text(
+                        S.appName,
+                        style: TextStyle(
+                          color: AppColors.accent,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-                    Text(
-                      S.roleBuyer,
-                      style: TextStyle(color: AppColors.textSecondary),
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                const NotificationBell(),
-              ],
-            ),
-            const SizedBox(height: 8),
+                      Text(
+                        S.roleBuyer,
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                    ],
+                  ),
+                  const Spacer(),
+                  const NotificationBell(),
+                ],
+              ),
+              const SizedBox(height: 8),
+            ],
             Text(
               '${S.welcome}, ${me?.name ?? ''}',
               style: const TextStyle(

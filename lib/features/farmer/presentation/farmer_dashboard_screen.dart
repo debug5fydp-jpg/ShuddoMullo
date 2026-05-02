@@ -10,6 +10,7 @@ import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/notification_bell.dart';
 import '../../../core/widgets/responsive_body.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../../core/widgets/web_header.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/services/providers.dart';
 import '../../updates/presentation/update_check_bootstrap.dart';
@@ -61,20 +62,23 @@ class FarmerDashboardScreen extends ConsumerWidget {
             children: [
               // Top row mirrors the buyer dashboard: drawer button on the
               // left and the notification bell on the right. Bell routes
-              // to the shared inbox and wears an unread-count badge.
-              Row(
-                children: [
-                  Builder(
-                    builder: (ctx) => IconButton(
-                      icon: const Icon(Icons.menu,
-                          color: AppColors.textPrimary),
-                      onPressed: () => Scaffold.of(ctx).openDrawer(),
+              // to the shared inbox and wears an unread-count badge. On
+              // desktop web the WebHeader supplies both, so we hide the
+              // duplicate row here.
+              if (!isWebHeaderActive(context))
+                Row(
+                  children: [
+                    Builder(
+                      builder: (ctx) => IconButton(
+                        icon: const Icon(Icons.menu,
+                            color: AppColors.textPrimary),
+                        onPressed: () => Scaffold.of(ctx).openDrawer(),
+                      ),
                     ),
-                  ),
-                  const Spacer(),
-                  const NotificationBell(),
-                ],
-              ),
+                    const Spacer(),
+                    const NotificationBell(),
+                  ],
+                ),
               _Header(
                 farmerName: me?.name ?? tr('কৃষক', 'Farmer'),
                 village: me?.village ?? '',

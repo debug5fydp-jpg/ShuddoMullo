@@ -12,6 +12,7 @@ import '../../../core/widgets/nid_image_viewer.dart';
 import '../../../core/widgets/notification_bell.dart';
 import '../../../core/widgets/responsive_body.dart';
 import '../../../core/widgets/sign_out_confirm.dart';
+import '../../../core/widgets/web_header.dart';
 import '../../../data/services/providers.dart';
 import '../../../data/services/settings_service.dart';
 import '../../auth/providers/auth_controller.dart';
@@ -69,31 +70,34 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
           child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Row(
-              children: [
-                Builder(
-                  builder: (ctx) => IconButton(
-                    icon: const Icon(Icons.menu),
-                    onPressed: () => Scaffold.of(ctx).openDrawer(),
+            if (!isWebHeaderActive(context)) ...[
+              Row(
+                children: [
+                  Builder(
+                    builder: (ctx) => IconButton(
+                      icon: const Icon(Icons.menu),
+                      onPressed: () => Scaffold.of(ctx).openDrawer(),
+                    ),
                   ),
-                ),
-                const Spacer(),
-                Column(
-                  children: [
-                    Text(S.appName,
-                        style: TextStyle(
-                          color: AppColors.accent,
-                          fontWeight: FontWeight.w800,
-                        )),
-                    Text(S.roleBuyer,
-                        style: TextStyle(color: AppColors.textSecondary)),
-                  ],
-                ),
-                const Spacer(),
-                const NotificationBell(),
-              ],
-            ),
-            const SizedBox(height: 8),
+                  const Spacer(),
+                  Column(
+                    children: [
+                      Text(S.appName,
+                          style: TextStyle(
+                            color: AppColors.accent,
+                            fontWeight: FontWeight.w800,
+                          )),
+                      Text(S.roleBuyer,
+                          style:
+                              TextStyle(color: AppColors.textSecondary)),
+                    ],
+                  ),
+                  const Spacer(),
+                  const NotificationBell(),
+                ],
+              ),
+              const SizedBox(height: 8),
+            ],
             Text(
               tr('প্রোফাইল ও সেটিংস', 'Profile & settings'),
               style: const TextStyle(

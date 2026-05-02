@@ -11,6 +11,7 @@ import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/crop_icon.dart';
 import '../../../core/widgets/notification_bell.dart';
 import '../../../core/widgets/responsive_body.dart';
+import '../../../core/widgets/web_header.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../data/models/order.dart';
 import '../../../data/services/providers.dart';
@@ -58,32 +59,34 @@ class _BuyerOrdersScreenState extends ConsumerState<BuyerOrdersScreen> {
           child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Row(
-              children: [
-                Builder(
-                  builder: (ctx) => IconButton(
-                    icon: const Icon(Icons.menu),
-                    onPressed: () => Scaffold.of(ctx).openDrawer(),
+            if (!isWebHeaderActive(context)) ...[
+              Row(
+                children: [
+                  Builder(
+                    builder: (ctx) => IconButton(
+                      icon: const Icon(Icons.menu),
+                      onPressed: () => Scaffold.of(ctx).openDrawer(),
+                    ),
                   ),
-                ),
-                const Spacer(),
-                Column(
-                  children: [
-                    Text(S.appName,
-                        style: TextStyle(
-                          color: AppColors.accent,
-                          fontWeight: FontWeight.w800,
-                        )),
-                    Text(S.roleBuyer,
-                        style:
-                            TextStyle(color: AppColors.textSecondary)),
-                  ],
-                ),
-                const Spacer(),
-                const NotificationBell(),
-              ],
-            ),
-            const SizedBox(height: 4),
+                  const Spacer(),
+                  Column(
+                    children: [
+                      Text(S.appName,
+                          style: TextStyle(
+                            color: AppColors.accent,
+                            fontWeight: FontWeight.w800,
+                          )),
+                      Text(S.roleBuyer,
+                          style: TextStyle(
+                              color: AppColors.textSecondary)),
+                    ],
+                  ),
+                  const Spacer(),
+                  const NotificationBell(),
+                ],
+              ),
+              const SizedBox(height: 4),
+            ],
             Text(
               S.orderList,
               style: TextStyle(

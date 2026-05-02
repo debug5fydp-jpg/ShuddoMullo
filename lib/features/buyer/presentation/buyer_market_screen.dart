@@ -10,6 +10,7 @@ import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/crop_icon.dart';
 import '../../../core/widgets/notification_bell.dart';
 import '../../../core/widgets/responsive_body.dart';
+import '../../../core/widgets/web_header.dart';
 import '../../../data/services/providers.dart';
 import '../providers/buyer_providers.dart';
 
@@ -64,31 +65,34 @@ class _BuyerMarketScreenState extends ConsumerState<BuyerMarketScreen> {
           child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Row(
-              children: [
-                Builder(
-                  builder: (ctx) => IconButton(
-                    icon: const Icon(Icons.menu),
-                    onPressed: () => Scaffold.of(ctx).openDrawer(),
+            if (!isWebHeaderActive(context)) ...[
+              Row(
+                children: [
+                  Builder(
+                    builder: (ctx) => IconButton(
+                      icon: const Icon(Icons.menu),
+                      onPressed: () => Scaffold.of(ctx).openDrawer(),
+                    ),
                   ),
-                ),
-                const Spacer(),
-                Column(
-                  children: [
-                    Text(S.appName,
-                        style: TextStyle(
-                          color: AppColors.accent,
-                          fontWeight: FontWeight.w800,
-                        )),
-                    Text(S.roleBuyer,
-                        style: TextStyle(color: AppColors.textSecondary)),
-                  ],
-                ),
-                const Spacer(),
-                const NotificationBell(),
-              ],
-            ),
-            const SizedBox(height: 8),
+                  const Spacer(),
+                  Column(
+                    children: [
+                      Text(S.appName,
+                          style: TextStyle(
+                            color: AppColors.accent,
+                            fontWeight: FontWeight.w800,
+                          )),
+                      Text(S.roleBuyer,
+                          style:
+                              TextStyle(color: AppColors.textSecondary)),
+                    ],
+                  ),
+                  const Spacer(),
+                  const NotificationBell(),
+                ],
+              ),
+              const SizedBox(height: 8),
+            ],
             Text(
               S.marketRates,
               style: TextStyle(
