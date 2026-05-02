@@ -21,6 +21,32 @@
   <meta name="description" content="ShuddhoMullo — Fair crop pricing marketplace for farmers in Bangladesh." />
   <meta name="theme-color" content="#1B4332" />
 
+  <!-- Self-heal users who still have the old Flutter service worker
+       registered from earlier deploys. We've moved off PWA caching
+       (--pwa-strategy=none); on first visit after this ships, every
+       SW for this origin gets unregistered and Cache Storage is
+       wiped, then the page reloads once into a clean state. The
+       reload guard prevents an infinite loop.  -->
+  <script>
+    (function () {
+      if (!('serviceWorker' in navigator)) return;
+      if (sessionStorage.getItem('sw_purged') === '1') return;
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        if (!regs.length) return;
+        sessionStorage.setItem('sw_purged', '1');
+        Promise.all(regs.map(function (r) { return r.unregister(); }))
+          .then(function () {
+            if (window.caches && caches.keys) {
+              return caches.keys().then(function (keys) {
+                return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+              });
+            }
+          })
+          .finally(function () { window.location.reload(); });
+      });
+    })();
+  </script>
+
 
   <!-- Open Graph / sharing -->
   <meta property="og:title" content="ShuddhoMullo" />
