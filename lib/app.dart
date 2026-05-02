@@ -44,7 +44,14 @@ class ShuddhoMulloApp extends ConsumerWidget {
       // provide their own overlay style through AppBarTheme and override
       // this when they're visible.
       builder: (context, child) {
+        // Keying the wrapped subtree on the locale code forces a
+        // full rebuild whenever the user flips Bangla ↔ English.
+        // Without this the cached page widgets in GoRouter's stack
+        // keep their old tr()/S.foo strings until the next route
+        // change or page reload — locale changes appeared to do
+        // nothing until the user refreshed.
         final wrapped = AnnotatedRegion<SystemUiOverlayStyle>(
+          key: ValueKey('locale-${locale.code}'),
           value: const SystemUiOverlayStyle(
             statusBarColor: Colors.transparent,
             statusBarIconBrightness: Brightness.dark,
