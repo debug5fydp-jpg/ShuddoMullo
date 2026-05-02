@@ -1,8 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../models/user_profile.dart';
+
+const _googleOauthClientId =
+    '984932756097-o9rs9v7rstujulmpmm7l6m77nukq4a6l.apps.googleusercontent.com';
 
 /// Thin wrapper around FirebaseAuth + the `/users/{uid}` document.
 ///
@@ -13,11 +17,14 @@ class AuthRepository {
   AuthRepository(this._auth, this._firestore, {GoogleSignIn? google})
       : _google = google ??
             GoogleSignIn(
-              // Web-client id from google-services.json (client_type 3). Needed
-              // so the serverAuthCode / idToken is issued for the Firebase
-              // project rather than the Android app's client.
-              serverClientId:
-                  '984932756097-o9rs9v7rstujulmpmm7l6m77nukq4a6l.apps.googleusercontent.com',
+              // Web vs native need different params:
+              //   • web reads `clientId` (and only that — `serverClientId`
+              //     is silently ignored by google_sign_in_web)
+              //   • native (Android/iOS) reads `serverClientId` so the
+              //     id-token is minted for the Firebase web client and
+              //     not the Android client tied to the SHA1
+              clientId: kIsWeb ? _googleOauthClientId : null,
+              serverClientId: kIsWeb ? null : _googleOauthClientId,
               scopes: const ['email', 'profile'],
             );
 
