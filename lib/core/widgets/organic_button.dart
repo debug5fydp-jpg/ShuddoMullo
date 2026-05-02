@@ -246,12 +246,13 @@ class _OrganicButtonState extends State<OrganicButton> {
         _press = false;
       }),
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTapDown: (_) {
           if (_enabled) setState(() => _press = true);
         },
         onTapUp: (_) => setState(() => _press = false),
         onTapCancel: () => setState(() => _press = false),
-        onTap: widget.onPressed,
+        onTap: _enabled ? () => widget.onPressed?.call() : null,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           curve: Curves.easeOut,
