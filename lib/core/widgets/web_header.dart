@@ -346,8 +346,22 @@ class _ProfileMenu extends ConsumerWidget {
         } else if (value == 'edit') {
           context.push('/edit-profile');
         } else if (value == 'signout') {
-          if (!await confirmSignOut(context)) return;
-          await ref.read(authControllerProvider.notifier).signOut();
+          // Defer one microtask so the popup has fully unmounted
+          // before we open the confirm dialog — without this the
+          // dialog can fail to surface on web and the whole flow
+          // appears as a no-op tap.
+          await Future<void>.delayed(Duration.zero);
+          if (!context.mounted) return;
+          final confirmed = await confirmSignOut(context);
+          if (!confirmed) return;
+          try {
+            await ref.read(authControllerProvider.notifier).signOut();
+          } on Object catch (e) {
+            debugPrint('[web_header] signOut failed: $e');
+          }
+          // Router's auth redirect handles the navigation when the
+          // user goes signedIn → null, so context.go is just a
+          // belt-and-braces nudge.
           if (context.mounted) context.go('/');
         }
       },
