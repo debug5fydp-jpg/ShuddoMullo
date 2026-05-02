@@ -9,6 +9,7 @@ import '../../../core/utils/bn_numerals.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/nid_image_viewer.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/models/notification_item.dart';
 import '../../../data/models/order.dart';
@@ -206,24 +207,18 @@ class AdminUserDetailScreen extends ConsumerWidget {
               if (!user.isAdmin)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: ElevatedButton.icon(
-                    icon: Icon(
-                      user.nidVerified
-                          ? Icons.remove_moderator_outlined
-                          : Icons.verified_user_outlined,
-                    ),
-                    label: Text(
-                      user.nidVerified
-                          ? tr('যাচাই বাতিল করুন', 'Revoke verification')
-                          : tr('NID যাচাই করুন', 'Verify NID'),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: user.nidVerified
-                          ? AppColors.statusDiscussion
-                          : AppColors.accent,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
+                  child: OrganicButton(
+                    icon: user.nidVerified
+                        ? Icons.remove_moderator_outlined
+                        : Icons.verified_user_outlined,
+                    label: user.nidVerified
+                        ? tr('যাচাই বাতিল করুন', 'Revoke verification')
+                        : tr('NID যাচাই করুন', 'Verify NID'),
+                    size: OrganicButtonSize.large,
+                    fullWidth: true,
+                    variant: user.nidVerified
+                        ? OrganicButtonVariant.secondary
+                        : OrganicButtonVariant.primary,
                     onPressed: () async {
                       final verifying = !user.nidVerified;
                       final hasImage = (user.nidImageUrl ?? '').isNotEmpty;
@@ -308,19 +303,14 @@ class AdminUserDetailScreen extends ConsumerWidget {
                   ),
                 ),
 
-              OutlinedButton.icon(
-                icon: Icon(
-                  user.blocked ? Icons.lock_open : Icons.block,
-                ),
-                label: Text(user.blocked ? tr('আনব্লক করুন', 'Unblock') : tr('ব্লক করুন', 'Block')),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor:
-                      user.blocked ? AppColors.accent : AppColors.error,
-                  side: BorderSide(
-                    color: user.blocked ? AppColors.accent : AppColors.error,
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
+              OrganicButton(
+                icon: user.blocked ? Icons.lock_open : Icons.block,
+                label: user.blocked
+                    ? tr('আনব্লক করুন', 'Unblock')
+                    : tr('ব্লক করুন', 'Block'),
+                variant: OrganicButtonVariant.secondary,
+                size: OrganicButtonSize.large,
+                fullWidth: true,
                 onPressed: () async {
                   final blocking = !user.blocked;
                   final ok = await _confirm(

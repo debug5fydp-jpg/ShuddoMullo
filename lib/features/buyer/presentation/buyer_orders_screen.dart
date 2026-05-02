@@ -10,6 +10,7 @@ import '../../../core/utils/phone_launcher.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/crop_icon.dart';
 import '../../../core/widgets/notification_bell.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/responsive_body.dart';
 import '../../../core/widgets/web_header.dart';
 import '../../../core/widgets/status_chip.dart';
@@ -332,10 +333,11 @@ class _BuyerOrderListTile extends ConsumerWidget {
         return Row(
           children: [
             Expanded(
-              child: ElevatedButton.icon(
+              child: OrganicButton(
+                label: tr('পণ্য পেয়েছি', 'Received'),
+                icon: Icons.check_circle_outline,
+                fullWidth: true,
                 onPressed: () => updateStatus(OrderStatus.completed),
-                icon: const Icon(Icons.check_circle_outline),
-                label: Text(tr('পণ্য পেয়েছি', 'Received')),
               ),
             ),
             const SizedBox(width: 10),

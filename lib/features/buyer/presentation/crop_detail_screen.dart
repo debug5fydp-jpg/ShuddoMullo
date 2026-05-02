@@ -9,6 +9,7 @@ import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/crop_icon.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/verification_required_banner.dart';
 import '../../../data/models/order.dart';
 import '../../../data/services/providers.dart';
@@ -208,17 +209,13 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              ElevatedButton.icon(
-                onPressed: (!verified || _sending) ? null : _send,
-                icon: _sending
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                            color: Colors.white, strokeWidth: 2),
-                      )
-                    : const Icon(Icons.send),
-                label: Text(tr('অফার পাঠান', 'Send offer')),
+              OrganicButton(
+                label: tr('অফার পাঠান', 'Send offer'),
+                icon: Icons.send,
+                size: OrganicButtonSize.large,
+                fullWidth: true,
+                loading: _sending,
+                onPressed: verified ? _send : null,
               ),
             ],
           ),

@@ -10,6 +10,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/phone_launcher.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/crop_icon.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../data/models/order.dart';
 import '../../../data/services/providers.dart';
@@ -29,13 +30,12 @@ class FarmerOrdersScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ElevatedButton.icon(
+          OrganicButton(
+            label: tr('নতুন অফার তৈরি করুন', 'Create new offer'),
+            icon: Icons.add_circle_outline,
+            size: OrganicButtonSize.large,
+            fullWidth: true,
             onPressed: () => context.push('/farmer/add-crop'),
-            icon: const Icon(Icons.add_circle_outline),
-            label: Text(tr('নতুন অফার তৈরি করুন', 'Create new offer')),
-            style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-            ),
           ),
           const SizedBox(height: 16),
           if (orders.isEmpty)
@@ -268,45 +268,42 @@ class _OrderCard extends ConsumerWidget {
         return Row(
           children: [
             Expanded(
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.error,
-                ),
+              child: OrganicButton(
+                label: S.reject,
+                icon: Icons.close,
+                variant: OrganicButtonVariant.secondary,
+                fullWidth: true,
                 onPressed: () => updateStatus(OrderStatus.rejected),
-                child: Text(S.reject),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: ElevatedButton(
+              child: OrganicButton(
+                label: S.accept,
+                icon: Icons.check,
+                fullWidth: true,
                 onPressed: () => updateStatus(OrderStatus.accepted),
-                child: Text(S.accept),
               ),
             ),
           ],
         );
       case OrderStatus.accepted:
         // Farmer has accepted the order; next step is loading the goods.
-        return SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-            ),
-            onPressed: () => updateStatus(OrderStatus.pickup),
-            icon: const Icon(Icons.inventory_2_outlined),
-            label: Text(tr('লোড করা হয়েছে', 'Loaded')),
-          ),
+        return OrganicButton(
+          label: tr('লোড করা হয়েছে', 'Loaded'),
+          icon: Icons.inventory_2_outlined,
+          size: OrganicButtonSize.large,
+          fullWidth: true,
+          onPressed: () => updateStatus(OrderStatus.pickup),
         );
       case OrderStatus.pickup:
         // Farmer loaded; start the delivery trip.
-        return SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            onPressed: () => updateStatus(OrderStatus.transport),
-            icon: const Icon(Icons.local_shipping_outlined),
-            label: Text(tr('ট্রিপ শুরু করুন', 'Start trip')),
-          ),
+        return OrganicButton(
+          label: tr('ট্রিপ শুরু করুন', 'Start trip'),
+          icon: Icons.local_shipping_outlined,
+          size: OrganicButtonSize.large,
+          fullWidth: true,
+          onPressed: () => updateStatus(OrderStatus.transport),
         );
       case OrderStatus.transport:
         // Farmer is done handing off; completion is now the buyer's
@@ -338,12 +335,12 @@ class _OrderCard extends ConsumerWidget {
           ),
         );
       case OrderStatus.completed:
-        return SizedBox(
-          width: double.infinity,
-          child: OutlinedButton(
-            onPressed: () => context.push('/farmer/order/${order.id}'),
-            child: Text(S.viewDetails),
-          ),
+        return OrganicButton(
+          label: S.viewDetails,
+          icon: Icons.arrow_forward,
+          variant: OrganicButtonVariant.ghost,
+          fullWidth: true,
+          onPressed: () => context.push('/farmer/order/${order.id}'),
         );
       case OrderStatus.rejected:
         return const SizedBox.shrink();

@@ -5,6 +5,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../data/models/transaction.dart';
 import '../../../data/services/providers.dart';
 
@@ -175,9 +176,12 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    ElevatedButton(
+                    OrganicButton(
+                      label: S.payNow,
+                      icon: Icons.payments_outlined,
+                      size: OrganicButtonSize.large,
+                      fullWidth: true,
                       onPressed: _pay,
-                      child: Text(S.payNow),
                     ),
                   ],
                 ),

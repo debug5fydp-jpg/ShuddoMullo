@@ -9,6 +9,7 @@ import '../../../core/utils/bn_numerals.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/crop_icon.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/models/notification_item.dart';
 import '../../../data/services/providers.dart';
@@ -215,14 +216,11 @@ class AdminListingDetailScreen extends ConsumerWidget {
 
               // Actions
               if (crop.status != CropStatus.sold)
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.check_circle_outline),
-                  label: Text(tr('বিক্রি হিসেবে চিহ্নিত করুন', 'Mark as sold')),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.accent,
-                    side: const BorderSide(color: AppColors.accent),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
+                OrganicButton(
+                  icon: Icons.check_circle_outline,
+                  label: tr('বিক্রি হিসেবে চিহ্নিত করুন', 'Mark as sold'),
+                  size: OrganicButtonSize.large,
+                  fullWidth: true,
                   onPressed: () async {
                     final ok = await _confirm(
                       context,
@@ -246,14 +244,12 @@ class AdminListingDetailScreen extends ConsumerWidget {
                   },
                 ),
               const SizedBox(height: 10),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.delete_outline),
-                label: Text(tr('মুছে ফেলুন', 'Delete')),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.error,
-                  side: const BorderSide(color: AppColors.error),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
+              OrganicButton(
+                icon: Icons.delete_outline,
+                label: tr('মুছে ফেলুন', 'Delete'),
+                variant: OrganicButtonVariant.secondary,
+                size: OrganicButtonSize.large,
+                fullWidth: true,
                 onPressed: () async {
                   final ok = await _confirm(
                     context,
@@ -546,45 +542,15 @@ class _MarketPriceCardState extends ConsumerState<_MarketPriceCard> {
             ),
           ),
           const SizedBox(height: 12),
-          // Full-width pill button — matches the primary CTAs elsewhere
-          // on the screen (Mark as sold, Delete) so the market-price
-          // save sits at the same visual weight and isn't squeezed to
-          // its content width.
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: _saving ? null : _save,
-              icon: _saving
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Icon(Icons.save_outlined),
-              label: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Text(
-                  hasPrice
-                      ? tr('মূল্য আপডেট করুন', 'Update price')
-                      : tr('মূল্য সংরক্ষণ করুন', 'Save price'),
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.accent,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
+          OrganicButton(
+            label: hasPrice
+                ? tr('মূল্য আপডেট করুন', 'Update price')
+                : tr('মূল্য সংরক্ষণ করুন', 'Save price'),
+            icon: Icons.save_outlined,
+            size: OrganicButtonSize.large,
+            fullWidth: true,
+            loading: _saving,
+            onPressed: _save,
           ),
         ],
       ),

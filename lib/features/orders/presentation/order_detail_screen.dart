@@ -9,6 +9,7 @@ import '../../../core/utils/bn_numerals.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/phone_launcher.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/models/notification_item.dart';
@@ -258,10 +259,13 @@ class _PayNowCta extends ConsumerWidget {
       // Only the buyer pays. Farmers see the order without this button.
       return const SizedBox.shrink();
     }
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton.icon(
-        onPressed: () async {
+    return OrganicButton(
+      label:
+          '${tr('এখন পেমেন্ট করুন', 'Pay now')} · ${Bn.taka(order.totalAmount)}',
+      icon: Icons.payments_outlined,
+      size: OrganicButtonSize.large,
+      fullWidth: true,
+      onPressed: () async {
           final tx = await showPaymentSheet(
             context,
             orderId: order.id,
@@ -302,15 +306,6 @@ class _PayNowCta extends ConsumerWidget {
             ),
           );
         },
-        icon: const Icon(Icons.payments_outlined),
-        label: Text(
-          '${tr('এখন পেমেন্ট করুন', 'Pay now')} · ${Bn.taka(order.totalAmount)}',
-        ),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          padding: const EdgeInsets.symmetric(vertical: 14),
-        ),
-      ),
     );
   }
 }
@@ -387,15 +382,12 @@ class _RatingCta extends ConsumerWidget {
             },
           );
         }
-        return ElevatedButton.icon(
+        return OrganicButton(
+          label: tr('রেটিং দিন', 'Rate'),
+          icon: Icons.star,
+          size: OrganicButtonSize.large,
+          fullWidth: true,
           onPressed: () => context.push('/rate-order/${order.id}'),
-          icon: const Icon(Icons.star),
-          label: Text(tr('রেটিং দিন', 'Rate')),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.accent,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 14),
-          ),
         );
       },
     );
@@ -822,19 +814,23 @@ class _OrderActions extends ConsumerWidget {
         return Row(
           children: [
             Expanded(
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.error,
-                ),
+              child: OrganicButton(
+                label: tr('প্রত্যাখ্যান', 'Reject'),
+                icon: Icons.close,
+                variant: OrganicButtonVariant.secondary,
+                size: OrganicButtonSize.medium,
+                fullWidth: true,
                 onPressed: () => updateStatus(OrderStatus.rejected),
-                child: Text(tr('প্রত্যাখ্যান', 'Reject')),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: ElevatedButton(
+              child: OrganicButton(
+                label: tr('গ্রহণ করুন', 'Accept'),
+                icon: Icons.check,
+                size: OrganicButtonSize.medium,
+                fullWidth: true,
                 onPressed: () => updateStatus(OrderStatus.accepted),
-                child: Text(tr('গ্রহণ করুন', 'Accept')),
               ),
             ),
           ],
@@ -848,41 +844,31 @@ class _OrderActions extends ConsumerWidget {
         // hand — either path completes the order end-to-end.
         if (!iAmFarmer &&
             (order.paid || order.status == OrderStatus.transport)) {
-          return SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () => updateStatus(OrderStatus.completed),
-              icon: const Icon(Icons.check_circle_outline),
-              label: Text(tr('পণ্য পেয়েছি', 'Received')),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.accent,
-                foregroundColor: Colors.white,
-              ),
-            ),
+          return OrganicButton(
+            label: tr('পণ্য পেয়েছি', 'Received'),
+            icon: Icons.check_circle_outline,
+            size: OrganicButtonSize.large,
+            fullWidth: true,
+            onPressed: () => updateStatus(OrderStatus.completed),
           );
         }
         if (iAmFarmer) {
           switch (order.status) {
             case OrderStatus.accepted:
-              return SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                  ),
-                  onPressed: () => updateStatus(OrderStatus.pickup),
-                  icon: const Icon(Icons.inventory_2_outlined),
-                  label: Text(tr('লোড করা হয়েছে', 'Loaded')),
-                ),
+              return OrganicButton(
+                label: tr('লোড করা হয়েছে', 'Loaded'),
+                icon: Icons.inventory_2_outlined,
+                size: OrganicButtonSize.large,
+                fullWidth: true,
+                onPressed: () => updateStatus(OrderStatus.pickup),
               );
             case OrderStatus.pickup:
-              return SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () => updateStatus(OrderStatus.transport),
-                  icon: const Icon(Icons.local_shipping_outlined),
-                  label: Text(tr('ট্রিপ শুরু করুন', 'Start trip')),
-                ),
+              return OrganicButton(
+                label: tr('ট্রিপ শুরু করুন', 'Start trip'),
+                icon: Icons.local_shipping_outlined,
+                size: OrganicButtonSize.large,
+                fullWidth: true,
+                onPressed: () => updateStatus(OrderStatus.transport),
               );
             case OrderStatus.transport:
               // Farmer is done — buyer owns the next move.

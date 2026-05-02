@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/verification_required_banner.dart';
 import '../../../data/models/order.dart';
 import '../../../data/models/rating.dart';
@@ -234,24 +235,13 @@ class _RateOrderScreenState extends ConsumerState<RateOrderScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          ElevatedButton.icon(
-            onPressed: (!verified || _saving) ? null : _submit,
-            icon: _saving
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : const Icon(Icons.send),
-            label: Text(tr('জমা দিন', 'Submit')),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.accent,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-            ),
+          OrganicButton(
+            label: tr('জমা দিন', 'Submit'),
+            icon: Icons.send,
+            size: OrganicButtonSize.large,
+            fullWidth: true,
+            loading: _saving,
+            onPressed: verified ? _submit : null,
           ),
         ],
       ],

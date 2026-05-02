@@ -7,6 +7,7 @@ import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../providers/auth_controller.dart';
 
 /// In-app password change for email/password users. Reauthentication is
@@ -179,27 +180,25 @@ class _PasswordChangeScreenState extends ConsumerState<PasswordChangeScreen> {
               },
             ),
             const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: _submitting ? null : _submit,
-              child: _submitting
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : Text(tr('সংরক্ষণ করুন', 'Save')),
+            OrganicButton(
+              label: tr('সংরক্ষণ করুন', 'Save'),
+              icon: Icons.check,
+              size: OrganicButtonSize.large,
+              fullWidth: true,
+              loading: _submitting,
+              onPressed: _submit,
             ),
             const SizedBox(height: 10),
-            OutlinedButton(
+            OrganicButton(
+              label: tr('বাতিল', 'Cancel'),
+              variant: OrganicButtonVariant.ghost,
+              size: OrganicButtonSize.medium,
+              fullWidth: true,
               onPressed: _submitting
                   ? null
                   : () {
                       if (context.canPop()) context.pop();
                     },
-              child: Text(tr('বাতিল', 'Cancel')),
             ),
           ],
         ),
