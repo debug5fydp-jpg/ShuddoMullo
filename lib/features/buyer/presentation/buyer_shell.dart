@@ -73,14 +73,10 @@ class BuyerShell extends StatelessWidget {
                 ),
               ),
             ),
-      body: webHeader
-          ? Column(
-              children: [
-                WebHeader(currentRoute: location),
-                Expanded(child: child),
-              ],
-            )
-          : child,
+      // WebHeader is rendered globally by the top-level ShellRoute now,
+      // so the shell only needs to surface its body. Bottom nav still
+      // gets suppressed on web (handled below).
+      body: child,
       bottomNavigationBar: webHeader
           ? null
           : BottomNavigationBar(

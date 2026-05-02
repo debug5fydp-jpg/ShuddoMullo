@@ -46,14 +46,10 @@ class FarmerShell extends StatelessWidget {
     final webHeader = isWebHeaderActive(context);
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: webHeader
-          ? Column(
-              children: [
-                WebHeader(currentRoute: location),
-                Expanded(child: child),
-              ],
-            )
-          : child,
+      // WebHeader is rendered globally by the top-level ShellRoute now,
+      // so the shell only needs to surface its body. Bottom nav still
+      // gets suppressed on web (handled below).
+      body: child,
       // Hide the phone bottom nav whenever the WebHeader is taking
       // over — desktop users navigate from the inline tabs at the top.
       bottomNavigationBar: webHeader

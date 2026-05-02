@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../theme/app_colors.dart';
 import 'app_drawer.dart';
 import 'responsive_body.dart';
+import 'web_header.dart';
 
 /// Simple scaffold preset: dark-green AppBar with back arrow, cream
 /// background, body in ListView padded. Used by most non-tab screens.
@@ -33,23 +35,90 @@ class AppScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final body = Padding(padding: padding, child: child);
+    final webHeader = isWebHeaderActive(context);
+
+    // On web wide screens the global WebHeader already provides the
+    // top chrome — drop the dark-green AppBar and insert a slim
+    // breadcrumb-style page heading inside the body so users still
+    // see the page title + a back link.
+    final body = Padding(
+      padding: padding,
+      child: webHeader
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _WebPageHeader(title: title, actions: actions),
+                const SizedBox(height: 8),
+                child,
+              ],
+            )
+          : child,
+    );
     final scrollableBody =
         scrollable ? SingleChildScrollView(child: body) : body;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(title),
-        leading: leading,
-        actions: actions,
-      ),
-      drawer: drawer,
-      // Wrap in ResponsiveBody so the form/list content sits in a
-      // centred 720-px column on desktop browsers instead of
-      // stretching across the full window. AppBar / drawer / bottom
-      // nav stay full-width.
+      appBar: webHeader
+          ? null
+          : AppBar(
+              title: Text(title),
+              leading: leading,
+              actions: actions,
+            ),
+      // Drawer is also redundant on web — WebHeader carries the role
+      // tabs + sign-out menu — so suppress it there too.
+      drawer: webHeader ? null : drawer,
       body: ResponsiveBody(child: scrollableBody),
       bottomNavigationBar: bottom,
+    );
+  }
+}
+
+/// In-body page heading used on desktop web in place of the AppBar.
+/// Renders a back-link arrow + page title at body-content scale, on the
+/// cream background, so the whole screen reads as one continuous
+/// surface under the global WebHeader.
+class _WebPageHeader extends StatelessWidget {
+  const _WebPageHeader({required this.title, this.actions});
+  final String title;
+  final List<Widget>? actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          if (Navigator.of(context).canPop())
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: IconButton(
+                icon: const Icon(Icons.arrow_back,
+                    color: AppColors.textPrimary),
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    Navigator.of(context).maybePop();
+                  }
+                },
+                tooltip: 'Back',
+              ),
+            ),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          if (actions != null) ...actions!,
+        ],
+      ),
     );
   }
 }

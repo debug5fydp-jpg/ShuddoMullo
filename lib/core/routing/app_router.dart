@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/models/user_profile.dart';
 import '../../data/services/providers.dart';
 import '../../features/marketing/presentation/landing_screen.dart';
+import '../widgets/web_header.dart';
 import '../../features/admin/presentation/admin_dashboard_screen.dart';
 import '../../features/admin/presentation/admin_listing_detail_screen.dart';
 import '../../features/admin/presentation/admin_listings_screen.dart';
@@ -139,10 +140,32 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // login, dashboards, etc.) prompts the user before closing the
       // app. Deep pushes still pop normally via GoRouter.canPop.
       ShellRoute(
-        builder: (context, state, child) => ExitScope(
-          location: state.matchedLocation,
-          child: child,
-        ),
+        builder: (context, state, child) {
+          final loc = state.matchedLocation;
+          // Auth + landing routes never show the WebHeader — there's
+          // no signed-in user to surface tabs / a profile menu for.
+          const noHeaderRoutes = {
+            '/',
+            '/splash',
+            '/role',
+            '/login',
+            '/signup',
+            '/forgot',
+            '/complete-profile',
+          };
+          final showHeader = !noHeaderRoutes.contains(loc);
+          return ExitScope(
+            location: loc,
+            child: showHeader && isWebHeaderActive(context)
+                ? Column(
+                    children: [
+                      WebHeader(currentRoute: loc),
+                      Expanded(child: child),
+                    ],
+                  )
+                : child,
+          );
+        },
         routes: [
       GoRoute(
         path: '/splash',

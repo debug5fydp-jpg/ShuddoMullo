@@ -10,6 +10,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/notification_bell.dart';
 import '../../../core/widgets/responsive_body.dart';
+import '../../../core/widgets/web_header.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/models/transaction.dart';
 import '../../../data/models/user_profile.dart';
@@ -38,21 +39,26 @@ class AdminDashboardScreen extends ConsumerWidget {
     final farmers = users.where((u) => u.role == UserRole.farmer).length;
     final buyers = users.where((u) => u.role == UserRole.buyer).length;
 
+    final webHeader = isWebHeaderActive(context);
     return UpdateCheckBootstrap(
       child: Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(S.adminDashboard),
-        actions: const [
-          // NID-submission / new-crop pings land in the shared inbox so
-          // the bell's unread count is how admins see incoming review
-          // requests without having to poll the user list. Logout sits
-          // in the drawer (same as farmer + buyer) so it isn't
-          // duplicated here.
-          NotificationBell(),
-        ],
-      ),
-      drawer: const AppDrawer(),
+      // Suppress the AppBar on web wide — global WebHeader carries the
+      // bell, the drawer/sign-out menu, and the role tabs already.
+      appBar: webHeader
+          ? null
+          : AppBar(
+              title: Text(S.adminDashboard),
+              actions: const [
+                // NID-submission / new-crop pings land in the shared inbox so
+                // the bell's unread count is how admins see incoming review
+                // requests without having to poll the user list. Logout sits
+                // in the drawer (same as farmer + buyer) so it isn't
+                // duplicated here.
+                NotificationBell(),
+              ],
+            ),
+      drawer: webHeader ? null : const AppDrawer(),
       body: ResponsiveBody(
         child: ListView(
         padding: const EdgeInsets.all(16),
