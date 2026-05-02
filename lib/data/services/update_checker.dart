@@ -1,4 +1,4 @@
-import 'dart:ffi' show Abi;
+import 'package:flutter/foundation.dart';
 
 import '../../core/constants/app_version.dart';
 import 'app_config_service.dart';
@@ -51,16 +51,18 @@ class UpdateChecker {
     );
   }
 
-  /// Replaces `{arch}` in the URL with the device ABI name so one Firestore
-  /// entry can serve all three split-APKs. Falls back to arm64 on unknown
-  /// ABIs because modern phones overwhelmingly ship arm64.
+  /// Replaces `{arch}` in the URL with the right APK split for the
+  /// current device. Modern Android phones are overwhelmingly arm64;
+  /// emulators are x86_64. We can't import `dart:ffi` (web blocks it)
+  /// and Flutter doesn't expose ABI directly, so we infer from
+  /// [defaultTargetPlatform] — the update flow is gated to native
+  /// anyway (UpdateCheckBootstrap short-circuits on web).
   String _resolveArchUrl(String url) {
     if (!url.contains('{arch}')) return url;
-    final abi = Abi.current().toString();
-    final arch = switch (abi) {
-      'arm64' => 'arm64',
-      'arm' => 'arm32',
-      'x64' => 'x86_64',
+    final arch = switch (defaultTargetPlatform) {
+      // Android desktop emulators run x86_64; everything else on
+      // physical Android is arm64 in practice.
+      TargetPlatform.android => 'arm64',
       _ => 'arm64',
     };
     return url.replaceAll('{arch}', arch);

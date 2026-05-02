@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -10,6 +8,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/picked_image.dart';
 import '../../../data/models/notification_item.dart';
 import '../../../data/models/user_profile.dart';
 import '../../../data/services/cloudinary_service.dart';
@@ -190,11 +189,10 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: _pickedImage != null
-                  ? Image.file(
-                      File(_pickedImage!.path),
+                  ? PickedImage(
+                      file: _pickedImage!,
                       height: 200,
                       width: double.infinity,
-                      fit: BoxFit.cover,
                     )
                   : CachedNetworkImage(
                       imageUrl: me.nidImageUrl!,

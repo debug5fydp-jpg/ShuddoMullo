@@ -1,4 +1,5 @@
 import 'package:cloudinary_public/cloudinary_public.dart';
+import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 
 /// Thin wrapper over cloudinary_public so the rest of the app never imports
@@ -43,13 +44,24 @@ class CloudinaryService {
   }
 
   Future<String> _upload(XFile file, {required String folder}) async {
-    final response = await _cloudinary.uploadFile(
-      CloudinaryFile.fromFile(
-        file.path,
-        resourceType: CloudinaryResourceType.Image,
-        folder: folder,
-      ),
-    );
+    // On web image_picker hands back an XFile whose `path` is a blob:
+    // URL — `CloudinaryFile.fromFile` expects an OS path, so we read the
+    // bytes and use the in-memory variant instead. On Android/iOS the
+    // path is real and `fromFile` is preferred (avoids double-buffering
+    // a large image in memory).
+    final cloudinaryFile = kIsWeb
+        ? CloudinaryFile.fromBytesData(
+            await file.readAsBytes(),
+            identifier: file.name,
+            resourceType: CloudinaryResourceType.Image,
+            folder: folder,
+          )
+        : CloudinaryFile.fromFile(
+            file.path,
+            resourceType: CloudinaryResourceType.Image,
+            folder: folder,
+          );
+    final response = await _cloudinary.uploadFile(cloudinaryFile);
     return response.secureUrl;
   }
 }

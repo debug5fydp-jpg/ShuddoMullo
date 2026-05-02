@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +9,7 @@ import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/picked_image.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/services/cloudinary_service.dart';
 import '../../../data/services/providers.dart';
@@ -343,8 +342,8 @@ class _EditImageTile extends StatelessWidget {
 
   Widget _buildContent() {
     if (pickedImage != null) {
-      return Image.file(
-        File(pickedImage!.path),
+      return PickedImage(
+        file: pickedImage!,
         fit: BoxFit.cover,
         width: double.infinity,
         height: double.infinity,

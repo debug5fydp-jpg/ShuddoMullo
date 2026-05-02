@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,6 +28,11 @@ class _UpdateCheckBootstrapState extends ConsumerState<UpdateCheckBootstrap> {
   @override
   void initState() {
     super.initState();
+    // The update check downloads APKs through dio + path_provider +
+    // open_filex — all native-only. Skip on web entirely; web users
+    // always get the latest build on tab refresh because Firebase
+    // Hosting serves the freshest deploy.
+    if (kIsWeb) return;
     if (_checked) return;
     _checked = true;
     WidgetsBinding.instance.addPostFrameCallback((_) => _run());
