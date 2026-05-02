@@ -8,6 +8,7 @@ import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/notification_bell.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/responsive_body.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/web_header.dart';
@@ -174,13 +175,12 @@ class BuyerDashboardScreen extends ConsumerWidget {
                     child: BuyerOrderCard(order: o),
                   )),
             const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: () => context.push('/buyer/marketplace'),
-                icon: const Icon(Icons.storefront),
-                label: Text(tr('মার্কেটপ্লেস ব্রাউজ করুন', 'Browse marketplace')),
-              ),
+            OrganicButton(
+              onPressed: () => context.push('/buyer/marketplace'),
+              icon: Icons.storefront,
+              label: tr('মার্কেটপ্লেস ব্রাউজ করুন', 'Browse marketplace'),
+              size: OrganicButtonSize.large,
+              fullWidth: true,
             ),
           ],
         ),

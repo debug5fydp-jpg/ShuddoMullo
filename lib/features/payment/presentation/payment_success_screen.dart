@@ -5,6 +5,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
+import '../../../core/widgets/organic_button.dart';
 
 /// Success confirmation after the simulated payment completes. Shows the
 /// fake transaction id so the supervisor can see the end-to-end flow has
@@ -78,12 +79,12 @@ class PaymentSuccessScreen extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => context.go('/'),
-                  child: Text(tr('ড্যাশবোর্ডে ফিরে যান', 'Back to Dashboard')),
-                ),
+              OrganicButton(
+                onPressed: () => context.go('/'),
+                icon: Icons.arrow_forward,
+                label: tr('ড্যাশবোর্ডে ফিরে যান', 'Back to Dashboard'),
+                size: OrganicButtonSize.large,
+                fullWidth: true,
               ),
             ],
           ),

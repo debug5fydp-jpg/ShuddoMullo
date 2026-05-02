@@ -230,16 +230,17 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
           const SizedBox(height: 12),
           // History shortcut — routes to the crop-history screen where the
           // farmer can scrub through every cost entry and the resulting
-          // fair-price snapshots. Kept as an OutlinedButton so it sits
-          // visually below the primary Save CTA.
-          OutlinedButton.icon(
+          // fair-price snapshots. Sits visually below the primary Save CTA.
+          OrganicButton(
             onPressed: _saving
                 ? null
                 : () => context.push(
                       '/farmer/crop/${widget.cropId}/history',
                     ),
-            icon: const Icon(Icons.history),
-            label: Text(tr('ইতিহাস দেখুন', 'View history')),
+            icon: Icons.history,
+            label: tr('ইতিহাস দেখুন', 'View history'),
+            variant: OrganicButtonVariant.secondary,
+            fullWidth: true,
           ),
         ],
       ),
@@ -314,10 +315,13 @@ class _EditImageTile extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: OutlinedButton.icon(
+              child: OrganicButton(
                 onPressed: onPick,
-                icon: const Icon(Icons.photo_camera_outlined),
-                label: Text(tr('ছবি পরিবর্তন করুন', 'Change photo')),
+                icon: Icons.photo_camera_outlined,
+                label: tr('ছবি পরিবর্তন করুন', 'Change photo'),
+                variant: OrganicButtonVariant.secondary,
+                size: OrganicButtonSize.small,
+                fullWidth: true,
               ),
             ),
             if (_hasImage) ...[

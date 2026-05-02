@@ -10,6 +10,7 @@ import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/editable_avatar.dart';
 import '../../../core/widgets/nid_image_viewer.dart';
 import '../../../core/widgets/notification_bell.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/responsive_body.dart';
 import '../../../core/widgets/sign_out_confirm.dart';
 import '../../../core/widgets/web_header.dart';
@@ -288,30 +289,26 @@ class _BuyerProfileScreenState extends ConsumerState<BuyerProfileScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            OutlinedButton.icon(
+            OrganicButton(
               onPressed: () => context.push('/income-history'),
-              icon: const Icon(Icons.show_chart),
-              label: Text(S.viewIncomeHistory),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-              ),
+              icon: Icons.show_chart,
+              label: S.viewIncomeHistory,
+              variant: OrganicButtonVariant.secondary,
+              size: OrganicButtonSize.large,
+              fullWidth: true,
             ),
             const SizedBox(height: 10),
-            OutlinedButton.icon(
+            OrganicButton(
               onPressed: () async {
                 if (!await confirmSignOut(context)) return;
                 await ref.read(authControllerProvider.notifier).signOut();
                 if (context.mounted) context.go('/role');
               },
-              icon: const Icon(Icons.logout, color: AppColors.error),
-              label: Text(
-                S.signOut,
-                style: TextStyle(color: AppColors.error),
-              ),
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: AppColors.error),
-                padding: const EdgeInsets.symmetric(vertical: 16),
-              ),
+              icon: Icons.logout,
+              label: S.signOut,
+              variant: OrganicButtonVariant.ghost,
+              size: OrganicButtonSize.large,
+              fullWidth: true,
             ),
           ],
         ),

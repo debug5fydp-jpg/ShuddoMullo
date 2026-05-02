@@ -8,6 +8,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/crop_icon.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../data/services/providers.dart';
 import '../providers/farmer_providers.dart';
 
@@ -229,48 +230,24 @@ class FarmerPriceScreen extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(
-                  // Tight padding + 13 sp so the full "মূল্য সতর্কতা
-                  // সেট করুন" label fits on one line inside the
-                  // half-width Expanded slot next to the Sell button.
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 12),
-                    textStyle: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  onPressed: () =>
-                      _showAlertSnack(context, crop.cropName),
-                  child: Text(
-                    S.setPriceAlert,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    softWrap: false,
-                  ),
+                child: OrganicButton(
+                  onPressed: () => _showAlertSnack(context, crop.cropName),
+                  label: S.setPriceAlert,
+                  icon: Icons.notifications_outlined,
+                  variant: OrganicButtonVariant.secondary,
+                  size: OrganicButtonSize.small,
+                  fullWidth: true,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 12),
-                    textStyle: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                child: OrganicButton(
                   onPressed: () =>
                       context.push('/farmer/sell?cropId=${crop.id}'),
-                  child: Text(
-                    S.sellNow,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    softWrap: false,
-                  ),
+                  label: S.sellNow,
+                  icon: Icons.storefront,
+                  size: OrganicButtonSize.small,
+                  fullWidth: true,
                 ),
               ),
             ],

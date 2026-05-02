@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../providers/farmer_providers.dart';
 import '../widgets/farmer_crop_card.dart';
 
@@ -24,13 +25,12 @@ class FarmerCropsScreen extends ConsumerWidget {
       title: S.myActiveCrops,
       child: Column(
         children: [
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () => context.push('/farmer/add-crop'),
-              icon: const Icon(Icons.add),
-              label: Text(S.addCrop),
-            ),
+          OrganicButton(
+            onPressed: () => context.push('/farmer/add-crop'),
+            icon: Icons.add,
+            label: S.addCrop,
+            size: OrganicButtonSize.large,
+            fullWidth: true,
           ),
           const SizedBox(height: 16),
           if (crops.isEmpty)

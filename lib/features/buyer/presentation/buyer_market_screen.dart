@@ -9,6 +9,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/crop_icon.dart';
 import '../../../core/widgets/notification_bell.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/responsive_body.dart';
 import '../../../core/widgets/web_header.dart';
 import '../../../data/services/providers.dart';
@@ -154,14 +155,14 @@ class _BuyerMarketScreenState extends ConsumerState<BuyerMarketScreen> {
                       ),
                       if (_cropFilter != null || _areaFilter != null) ...[
                         const SizedBox(height: 12),
-                        OutlinedButton.icon(
+                        OrganicButton(
                           onPressed: () => setState(() {
                             _cropFilter = null;
                             _areaFilter = null;
                           }),
-                          icon: const Icon(Icons.filter_alt_off_outlined),
-                          label: Text(
-                              tr('ফিল্টার রিসেট করুন', 'Reset filters')),
+                          icon: Icons.filter_alt_off_outlined,
+                          label: tr('ফিল্টার রিসেট করুন', 'Reset filters'),
+                          variant: OrganicButtonVariant.secondary,
                         ),
                       ],
                     ],
@@ -442,19 +443,13 @@ class _MarketCard extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () => context.push(
-                '/buyer/marketplace?crop=${Uri.encodeComponent(cropName)}',
-              ),
-              icon: const Icon(Icons.shopping_cart_outlined, size: 18),
-              label: Text(tr('দেখুন ও ক্রয় করুন', 'View & buy listings')),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.accent,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-              ),
+          OrganicButton(
+            onPressed: () => context.push(
+              '/buyer/marketplace?crop=${Uri.encodeComponent(cropName)}',
             ),
+            icon: Icons.shopping_cart_outlined,
+            label: tr('দেখুন ও ক্রয় করুন', 'View & buy listings'),
+            fullWidth: true,
           ),
         ],
       ),

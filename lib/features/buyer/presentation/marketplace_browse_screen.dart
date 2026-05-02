@@ -10,6 +10,7 @@ import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/crop_icon.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../providers/buyer_providers.dart';
 
 /// Sort options for the marketplace browse screen.
@@ -367,13 +368,14 @@ class _MarketplaceBrowseScreenState
                     ),
                     if (activeCount > 0 || q.isNotEmpty) ...[
                       const SizedBox(height: 12),
-                      OutlinedButton.icon(
+                      OrganicButton(
                         onPressed: () {
                           _search.clear();
                           _resetFilters();
                         },
-                        icon: const Icon(Icons.filter_alt_off_outlined),
-                        label: Text(tr('ফিল্টার রিসেট করুন', 'Reset filters')),
+                        icon: Icons.filter_alt_off_outlined,
+                        label: tr('ফিল্টার রিসেট করুন', 'Reset filters'),
+                        variant: OrganicButtonVariant.secondary,
                       ),
                     ],
                   ],

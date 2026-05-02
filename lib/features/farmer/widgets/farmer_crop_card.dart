@@ -6,6 +6,7 @@ import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/widgets/crop_icon.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../data/models/crop.dart';
 
 /// Crop tile shown on the farmer dashboard. Three stats row (jomi /
@@ -114,46 +115,23 @@ class FarmerCropCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: ElevatedButton(
-                    // Shrink the horizontal padding + font so the full
-                    // "খরচ যোগ করুন" fits on one line inside the narrow
-                    // half-width slot next to the Sell button.
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                      textStyle: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                  child: OrganicButton(
                     onPressed: onAddCost,
-                    child: Text(
-                      tr('খরচ যোগ করুন', 'Add cost'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      softWrap: false,
-                    ),
+                    label: tr('খরচ যোগ করুন', 'Add cost'),
+                    icon: Icons.add_chart,
+                    variant: OrganicButtonVariant.secondary,
+                    size: OrganicButtonSize.small,
+                    fullWidth: true,
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                      textStyle: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                  child: OrganicButton(
                     onPressed: onSell,
-                    child: Text(
-                      tr('বিক্রয় করুন', 'Sell'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      softWrap: false,
-                    ),
+                    label: tr('বিক্রয় করুন', 'Sell'),
+                    icon: Icons.storefront,
+                    size: OrganicButtonSize.small,
+                    fullWidth: true,
                   ),
                 ),
               ],

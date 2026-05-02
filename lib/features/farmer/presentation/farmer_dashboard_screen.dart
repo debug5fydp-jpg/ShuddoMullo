@@ -8,6 +8,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/notification_bell.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/responsive_body.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/web_header.dart';
@@ -401,10 +402,10 @@ class _EmptyCrops extends StatelessWidget {
             style: const TextStyle(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 12),
-          ElevatedButton.icon(
+          OrganicButton(
             onPressed: onAdd,
-            icon: const Icon(Icons.add),
-            label: Text(S.addCrop),
+            icon: Icons.add,
+            label: S.addCrop,
           ),
         ],
       ),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../l10n/app_locale.dart';
 import '../theme/app_colors.dart';
+import 'organic_button.dart';
 import '../../data/models/user_profile.dart';
 import '../../data/services/providers.dart';
 
@@ -82,17 +83,16 @@ class VerificationRequiredBanner extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 10),
-          ElevatedButton.icon(
-            onPressed: () => context.push('/nid-verification'),
-            icon: const Icon(Icons.verified_user_outlined, size: 18),
-            label: Text(
-              pending
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OrganicButton(
+              icon: Icons.verified_user_outlined,
+              label: pending
                   ? tr('অবস্থা দেখুন', 'View status')
                   : tr('এখনই যাচাই করুন', 'Verify now'),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.orange,
-              foregroundColor: Colors.white,
+              variant: OrganicButtonVariant.secondary,
+              size: OrganicButtonSize.medium,
+              onPressed: () => context.push('/nid-verification'),
             ),
           ),
         ],

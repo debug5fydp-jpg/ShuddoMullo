@@ -253,13 +253,13 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
           ),
           const SizedBox(height: 24),
           if (status == NidStatus.verified && !_allowEdit)
-            OutlinedButton.icon(
+            OrganicButton(
               onPressed: () => setState(() => _allowEdit = true),
-              icon: const Icon(Icons.edit),
-              label: Text(tr('পরিবর্তন করুন', 'Change')),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-              ),
+              icon: Icons.edit,
+              label: tr('পরিবর্তন করুন', 'Change'),
+              variant: OrganicButtonVariant.secondary,
+              size: OrganicButtonSize.large,
+              fullWidth: true,
             )
           else
             OrganicButton(
@@ -271,13 +271,15 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
               onPressed: () => _submit(me),
             ),
           const SizedBox(height: 8),
-          OutlinedButton(
+          OrganicButton(
             onPressed: (_saving || _uploading)
                 ? null
                 : () {
                     if (context.canPop()) context.pop();
                   },
-            child: Text(S.cancel),
+            label: S.cancel,
+            variant: OrganicButtonVariant.ghost,
+            fullWidth: true,
           ),
         ],
       ),
