@@ -129,26 +129,57 @@ class AuthRepository {
   /// if this is a brand-new Google account and the caller should send the
   /// user through the complete-profile flow (role select + village / union
   /// / phone).
+  ///
+  /// Two code paths:
+  ///   • **Mobile** uses the google_sign_in package — native Google
+  ///     account picker, returns an idToken/accessToken pair we hand to
+  ///     Firebase Auth.
+  ///   • **Web** uses Firebase Auth's built-in `signInWithPopup` flow.
+  ///     Avoids the GSI "origin_mismatch" error by riding Firebase's
+  ///     own authorized domains (localhost / firebaseapp.com / web.app
+  ///     are pre-authorized for the project) instead of the JS origins
+  ///     on the standalone OAuth client.
   Future<UserProfile?> signInWithGoogle() async {
-    final account = await _google.signIn();
-    if (account == null) {
-      // User cancelled the consent screen.
-      throw FirebaseAuthException(
-        code: 'cancelled',
-        message: 'Google লগইন বাতিল করা হয়েছে',
+    final UserCredential cred;
+    if (kIsWeb) {
+      try {
+        final provider = GoogleAuthProvider()
+          ..addScope('email')
+          ..addScope('profile')
+          ..setCustomParameters({'prompt': 'select_account'});
+        cred = await _auth.signInWithPopup(provider);
+      } on FirebaseAuthException catch (e) {
+        // popup-closed-by-user / cancelled-popup-request → treat the
+        // same as the user cancelling on mobile so the caller's UX
+        // branch (silent dismissal) still applies.
+        if (e.code == 'popup-closed-by-user' ||
+            e.code == 'cancelled-popup-request') {
+          throw FirebaseAuthException(
+            code: 'cancelled',
+            message: 'Google লগইন বাতিল করা হয়েছে',
+          );
+        }
+        rethrow;
+      }
+    } else {
+      final account = await _google.signIn();
+      if (account == null) {
+        throw FirebaseAuthException(
+          code: 'cancelled',
+          message: 'Google লগইন বাতিল করা হয়েছে',
+        );
+      }
+      final auth = await account.authentication;
+      final credential = GoogleAuthProvider.credential(
+        idToken: auth.idToken,
+        accessToken: auth.accessToken,
       );
+      cred = await _auth.signInWithCredential(credential);
     }
 
-    final auth = await account.authentication;
-    final credential = GoogleAuthProvider.credential(
-      idToken: auth.idToken,
-      accessToken: auth.accessToken,
-    );
-    final cred = await _auth.signInWithCredential(credential);
     final uid = cred.user!.uid;
-
-    // Profile doc may not exist yet for first-time Google sign-ins — the
-    // caller is responsible for detecting this and routing to the
+    // Profile doc may not exist yet for first-time Google sign-ins —
+    // the caller is responsible for detecting this and routing to the
     // complete-profile screen.
     return fetchProfile(uid);
   }
