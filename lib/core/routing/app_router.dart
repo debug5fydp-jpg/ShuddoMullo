@@ -52,7 +52,14 @@ import '../widgets/exit_scope.dart';
 /// auth routes and auth'd users on their role-specific shell.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authStateProvider);
-  final me = ref.watch(currentUserProvider).valueOrNull;
+  // Capture the full AsyncValue once via watch — the redirect
+  // closure uses this snapshot instead of calling ref.read at
+  // dispatch time. Riverpod throws "Cannot use ref functions after
+  // the dependency of a provider changed but before the provider
+  // rebuilt" if you ref.read inside a callback that fires during
+  // a mid-rebuild notification (which sign-out triggers).
+  final profileAsync = ref.watch(currentUserProvider);
+  final me = profileAsync.valueOrNull;
 
   return GoRouter(
     // Web users hit `/` first; native users go through /splash so the
@@ -91,8 +98,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // in loading state until the very first emit so we don't fire
       // on the brief gap between auth resolving and watchProfile
       // subscribing — that gap was bouncing every refresh + every
-      // Continue-with-Google sign-in to /complete-profile.
-      final profileAsync = ref.read(currentUserProvider);
+      // Continue-with-Google sign-in to /complete-profile. Reads the
+      // captured profileAsync from the provider scope above instead
+      // of ref.read'ing here (would crash mid-rebuild on sign-out).
       if (me == null) {
         final settled = !profileAsync.isLoading && profileAsync.hasValue;
         if (settled && profileAsync.value == null) {
