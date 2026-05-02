@@ -182,11 +182,11 @@ class _Hero extends StatelessWidget {
       );
     }
 
-    // Desktop: full-bleed photo with the headline copy overlaid on
-    // the right third (where the photo's negative space — sky and
-    // far field — lives). A vertical-to-horizontal cream wash on the
-    // right keeps text crisp without smothering the image, and a
-    // bottom dust gradient sits the photo on the page softly.
+    // Desktop: full-bleed photo with the headline copy floating in
+    // a soft cream card on the right. The card is what gives the
+    // text its contrast — the image itself stays fully visible
+    // (no sweeping foggy gradient). A subtle bottom fade dissolves
+    // the photo into the page below.
     return SizedBox(
       height: 640,
       child: Stack(
@@ -197,25 +197,6 @@ class _Hero extends StatelessWidget {
             fit: BoxFit.cover,
             alignment: Alignment.centerLeft,
           ),
-          // Cream wash on the right two-fifths so the headline reads
-          // cleanly off the rice-field highlights underneath.
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  stops: const [0.0, 0.45, 0.65, 1.0],
-                  colors: [
-                    Colors.transparent,
-                    Colors.transparent,
-                    AppColors.background.withValues(alpha: 0.78),
-                    AppColors.background.withValues(alpha: 0.96),
-                  ],
-                ),
-              ),
-            ),
-          ),
           // Soft bottom fade so the photo dissolves into the page.
           Positioned.fill(
             child: DecoratedBox(
@@ -223,7 +204,7 @@ class _Hero extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  stops: const [0.7, 1.0],
+                  stops: const [0.78, 1.0],
                   colors: [
                     Colors.transparent,
                     AppColors.background,
@@ -232,21 +213,40 @@ class _Hero extends StatelessWidget {
               ),
             ),
           ),
-          // Headline + CTAs anchored to the right column.
+          // Headline + CTAs in a floating card so the photo stays
+          // visible right up to the card edge.
           Padding(
             padding: const EdgeInsets.symmetric(
-                horizontal: 64, vertical: 64),
+                horizontal: 64, vertical: 56),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1200),
                 child: Row(
                   children: [
-                    const Spacer(flex: 5),
+                    const Spacer(flex: 6),
                     Expanded(
-                      flex: 6,
-                      child: _HeroCopy(
-                        headlineSize: headlineSize,
-                        tagSize: tagSize,
+                      flex: 5,
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(36, 36, 36, 40),
+                        decoration: BoxDecoration(
+                          color:
+                              AppColors.background.withValues(alpha: 0.95),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: AppColors.border.withValues(alpha: 0.6),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.08),
+                              blurRadius: 32,
+                              offset: const Offset(0, 12),
+                            ),
+                          ],
+                        ),
+                        child: _HeroCopy(
+                          headlineSize: headlineSize,
+                          tagSize: tagSize,
+                        ),
                       ),
                     ),
                   ],
