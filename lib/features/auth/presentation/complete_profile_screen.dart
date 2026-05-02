@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
+import '../../../core/utils/bn_numerals.dart';
+import '../../../core/utils/locale_digit_formatter.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/editable_avatar.dart';
 import '../../../core/widgets/organic_button.dart';
@@ -55,7 +57,7 @@ class _CompleteProfileScreenState
       await ref.read(authControllerProvider.notifier).completeGoogleProfile(
             role: _role,
             name: _name.text.trim(),
-            phone: _phone.text.trim(),
+            phone: Bn.toLatin(_phone.text).trim(),
             village: _village.text.trim(),
             union: _union.text.trim(),
             photoUrl: _uploadedPhotoUrl,
@@ -208,6 +210,8 @@ class _CompleteProfileScreenState
       child: TextFormField(
         controller: controller,
         keyboardType: keyboard,
+        inputFormatters:
+            keyboard == null ? null : LocaleDigitFormatter.list,
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: Icon(icon),

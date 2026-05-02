@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/bn_numerals.dart';
+import '../../../core/utils/locale_digit_formatter.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/editable_avatar.dart';
@@ -64,16 +66,22 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   void _prefill(UserProfile me) {
     if (_prefilled) return;
     _prefilled = true;
+    // Server stores numeric fields as Latin digits — convert to the
+    // active locale's script when prefilling so the visible value
+    // matches what the user would type.
+    String numLocalised(String s) =>
+        AppLocale.current == AppLocale.bn ? Bn.d(s) : s;
     _name.text = me.name;
-    _phone.text = me.phone;
+    _phone.text = numLocalised(me.phone);
     _village.text = me.village;
     _union.text = me.union;
-    _nid.text = me.nidNumber ?? '';
-    _totalLand.text =
-        me.totalLandAcres != null ? me.totalLandAcres!.toString() : '';
-    _bkash.text = me.bkashNumber ?? '';
-    _nagad.text = me.nagadNumber ?? '';
-    _bank.text = me.bankAccount ?? '';
+    _nid.text = numLocalised(me.nidNumber ?? '');
+    _totalLand.text = me.totalLandAcres != null
+        ? numLocalised(me.totalLandAcres!.toString())
+        : '';
+    _bkash.text = numLocalised(me.bkashNumber ?? '');
+    _nagad.text = numLocalised(me.nagadNumber ?? '');
+    _bank.text = numLocalised(me.bankAccount ?? '');
     _uploadedPhotoUrl = me.profilePhotoUrl;
   }
 
@@ -81,18 +89,26 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
     try {
+      // Persist phone / NID / payment numbers in Latin script so server
+      // queries + payment integrations stay locale-agnostic. The visible
+      // input may have been Bangla digits while the user typed.
+      final phoneLatin = Bn.toLatin(_phone.text).trim();
+      final nidLatin = Bn.toLatin(_nid.text).trim();
+      final bkashLatin = Bn.toLatin(_bkash.text).trim();
+      final nagadLatin = Bn.toLatin(_nagad.text).trim();
+      final bankLatin = Bn.toLatin(_bank.text).trim();
       final updated = me.copyWith(
         name: _name.text.trim(),
-        phone: _phone.text.trim(),
+        phone: phoneLatin,
         village: _village.text.trim(),
         union: _union.text.trim(),
-        nidNumber: _nid.text.trim().isEmpty ? null : _nid.text.trim(),
+        nidNumber: nidLatin.isEmpty ? null : nidLatin,
         totalLandAcres: me.isFarmer
-            ? double.tryParse(_totalLand.text.trim())
+            ? Bn.parseDouble(_totalLand.text)
             : me.totalLandAcres,
-        bkashNumber: _bkash.text.trim().isEmpty ? null : _bkash.text.trim(),
-        nagadNumber: _nagad.text.trim().isEmpty ? null : _nagad.text.trim(),
-        bankAccount: _bank.text.trim().isEmpty ? null : _bank.text.trim(),
+        bkashNumber: bkashLatin.isEmpty ? null : bkashLatin,
+        nagadNumber: nagadLatin.isEmpty ? null : nagadLatin,
+        bankAccount: bankLatin.isEmpty ? null : bankLatin,
         profilePhotoUrl: _uploadedPhotoUrl,
       );
       await ref.read(authRepositoryProvider).updateProfile(updated);
@@ -194,7 +210,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 Icons.terrain_outlined,
                 (v) {
                   if (v == null || v.trim().isEmpty) return null;
-                  return double.tryParse(v.trim()) == null
+                  return Bn.parseDouble(v) == null
                       ? tr('সঠিক সংখ্যা দিন', 'Enter a valid number')
                       : null;
                 },
@@ -423,6 +439,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       child: TextFormField(
         controller: controller,
         keyboardType: keyboard,
+        inputFormatters:
+            keyboard == null ? null : LocaleDigitFormatter.list,
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: Icon(icon),

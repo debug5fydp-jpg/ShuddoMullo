@@ -7,6 +7,7 @@ import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/locale_digit_formatter.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/crop_icon.dart';
 import '../../../core/widgets/organic_button.dart';
@@ -415,10 +416,11 @@ class _MarketPriceCardState extends ConsumerState<_MarketPriceCard> {
   @override
   void initState() {
     super.initState();
+    final raw = widget.crop.marketPrice > 0
+        ? widget.crop.marketPrice.round().toString()
+        : '';
     _ctrl = TextEditingController(
-      text: widget.crop.marketPrice > 0
-          ? widget.crop.marketPrice.round().toString()
-          : '',
+      text: AppLocale.current == AppLocale.bn ? Bn.d(raw) : raw,
     );
   }
 
@@ -429,7 +431,7 @@ class _MarketPriceCardState extends ConsumerState<_MarketPriceCard> {
   }
 
   Future<void> _save() async {
-    final value = double.tryParse(_ctrl.text.trim());
+    final value = Bn.parseDouble(_ctrl.text);
     if (value == null || value <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -532,6 +534,7 @@ class _MarketPriceCardState extends ConsumerState<_MarketPriceCard> {
           TextField(
             controller: _ctrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: LocaleDigitFormatter.list,
             decoration: InputDecoration(
               filled: true,
               fillColor: Colors.white,

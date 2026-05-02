@@ -7,6 +7,8 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/bn_numerals.dart';
+import '../../../core/utils/locale_digit_formatter.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/organic_button.dart';
@@ -68,11 +70,16 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
         });
         return;
       }
+      String numLocalised(num n) {
+        final s = n.toString();
+        return AppLocale.current == AppLocale.bn ? Bn.d(s) : s;
+      }
       _name.text = crop.cropName;
       _variety.text = crop.variety;
-      _land.text = crop.landAcres == 0 ? '' : crop.landAcres.toString();
-      _yield.text =
-          crop.expectedYieldKg == 0 ? '' : crop.expectedYieldKg.toString();
+      _land.text = crop.landAcres == 0 ? '' : numLocalised(crop.landAcres);
+      _yield.text = crop.expectedYieldKg == 0
+          ? ''
+          : numLocalised(crop.expectedYieldKg);
       _location.text = crop.location;
       setState(() {
         _crop = crop;
@@ -127,13 +134,13 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
             .uploadCropPhoto(_pickedImage!, farmerId: crop.farmerId);
       }
 
-      final expectedYield = double.parse(_yield.text.trim());
+      final expectedYield = Bn.parseDouble(_yield.text)!;
       final updated = Crop(
         id: crop.id,
         farmerId: crop.farmerId,
         cropName: _name.text.trim(),
         variety: _variety.text.trim(),
-        landAcres: double.parse(_land.text.trim()),
+        landAcres: Bn.parseDouble(_land.text)!,
         expectedYieldKg: expectedYield,
         // Preserve the current quantity on edit — editing expected yield
         // shouldn't silently change how much is on the marketplace.
@@ -259,6 +266,8 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
       child: TextFormField(
         controller: controller,
         keyboardType: keyboard,
+        inputFormatters:
+            keyboard == null ? null : LocaleDigitFormatter.list,
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: Icon(icon),

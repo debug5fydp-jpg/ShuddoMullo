@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/bn_numerals.dart';
+import '../../../core/utils/locale_digit_formatter.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/picked_image.dart';
@@ -93,8 +95,11 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
     }
     setState(() => _saving = true);
     try {
+      // Always store the NID in Latin digits server-side so admin
+      // search + comparison stay locale-agnostic, even if the user
+      // typed the number while Bangla was active.
       final updated = me.copyWith(
-        nidNumber: _nid.text.trim(),
+        nidNumber: Bn.toLatin(_nid.text).trim(),
         nidImageUrl: _uploadedUrl,
         nidVerified: false,
       );
@@ -230,6 +235,7 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
             controller: _nid,
             readOnly: readOnly,
             keyboardType: TextInputType.number,
+            inputFormatters: LocaleDigitFormatter.list,
             decoration: InputDecoration(
               labelText: S.nidNumber,
               prefixIcon: Icon(Icons.badge_outlined),

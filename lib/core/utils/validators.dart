@@ -1,4 +1,5 @@
 import '../l10n/app_locale.dart';
+import 'bn_numerals.dart';
 
 /// Simple form validators. Kept tiny on purpose — thesis demo, not production.
 class V {
@@ -32,7 +33,9 @@ class V {
     if (v == null || v.trim().isEmpty) {
       return tr('ফোন নম্বর দিন', 'Enter phone number');
     }
-    final digits = v.replaceAll(RegExp(r'\D'), '');
+    // Accept either Latin or Bangla numerals — strip everything that
+    // isn't a digit in either script, then count length.
+    final digits = Bn.toLatin(v).replaceAll(RegExp(r'\D'), '');
     return digits.length >= 10
         ? null
         : tr('সঠিক ফোন নম্বর দিন', 'Enter a valid phone number');
@@ -40,7 +43,7 @@ class V {
 
   static String? positiveNum(String? v) {
     if (v == null || v.trim().isEmpty) return tr('মান দিন', 'Enter a value');
-    final n = num.tryParse(v.trim());
+    final n = Bn.parseDouble(v);
     if (n == null) return tr('সংখ্যা দিন', 'Enter a number');
     if (n <= 0) {
       return tr('শূন্যের বেশি মান দিন', 'Enter a value greater than zero');
@@ -53,7 +56,7 @@ class V {
   /// seed stock → no seed cost).
   static String? nonNegativeNum(String? v) {
     if (v == null || v.trim().isEmpty) return null;
-    final n = num.tryParse(v.trim());
+    final n = Bn.parseDouble(v);
     if (n == null) return tr('সংখ্যা দিন', 'Enter a number');
     if (n < 0) return tr('ঋণাত্মক মান নয়', 'Value cannot be negative');
     return null;

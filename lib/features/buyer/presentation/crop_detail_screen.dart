@@ -7,6 +7,7 @@ import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/utils/locale_digit_formatter.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/crop_icon.dart';
 import '../../../core/widgets/organic_button.dart';
@@ -58,9 +59,9 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
         farmerName: farmer?.name ?? '',
         cropId: crop.id,
         cropName: crop.cropName,
-        quantityKg: double.tryParse(_qty.text.trim()) ?? crop.quantityKg,
+        quantityKg: Bn.parseDouble(_qty.text) ?? crop.quantityKg,
         offeredPricePerKg:
-            double.tryParse(_price.text.trim()) ?? crop.listedPricePerKg,
+            Bn.parseDouble(_price.text) ?? crop.listedPricePerKg,
         status: OrderStatus.pending,
         createdAt: DateTime.now(),
         farmerLocation: crop.location,
@@ -92,11 +93,17 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
           );
         }
         // Seed defaults once.
+        // Seed the form in the active locale's digit script so the
+        // values look natural to a Bangla user.
+        String numLocalised(num n) {
+          final s = n.round().toString();
+          return AppLocale.current == AppLocale.bn ? Bn.d(s) : s;
+        }
         if (_qty.text.isEmpty) {
-          _qty.text = crop.quantityKg.round().toString();
+          _qty.text = numLocalised(crop.quantityKg);
         }
         if (_price.text.isEmpty) {
-          _price.text = crop.listedPricePerKg.round().toString();
+          _price.text = numLocalised(crop.listedPricePerKg);
         }
 
         final verified =
@@ -192,6 +199,7 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
                 controller: _qty,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: LocaleDigitFormatter.list,
                 decoration: InputDecoration(
                   labelText: S.quantity,
                   suffixText: tr('কেজি', 'kg'),
@@ -202,6 +210,7 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
                 controller: _price,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: LocaleDigitFormatter.list,
                 decoration: InputDecoration(
                   labelText: tr('প্রস্তাবিত দর (প্রতি কেজি)',
                       'Proposed price (per kg)'),

@@ -6,6 +6,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/utils/auth_error.dart';
+import '../../../core/utils/bn_numerals.dart';
+import '../../../core/utils/locale_digit_formatter.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/responsive_body.dart';
@@ -51,7 +53,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             email: _email.text.trim(),
             password: _password.text,
             name: _name.text.trim(),
-            phone: _phone.text.trim(),
+            phone: Bn.toLatin(_phone.text).trim(),
             role: widget.role,
             village: _village.text.trim(),
             union: _union.text.trim(),
@@ -133,6 +135,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     );
   }
 
+  static bool _isNumeric(TextInputType? type) =>
+      type == TextInputType.phone ||
+      type == TextInputType.number ||
+      type == const TextInputType.numberWithOptions(decimal: true) ||
+      type == const TextInputType.numberWithOptions(signed: true);
+
   Widget _field(
     TextEditingController controller,
     String label,
@@ -148,6 +156,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         controller: controller,
         obscureText: obscure,
         keyboardType: keyboard,
+        inputFormatters: _isNumeric(keyboard)
+            ? LocaleDigitFormatter.list
+            : null,
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: Icon(icon),

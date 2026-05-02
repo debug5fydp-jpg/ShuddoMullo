@@ -17,6 +17,19 @@ class Bn {
     '9': '৯',
   };
 
+  static const _reverse = {
+    '০': '0',
+    '১': '1',
+    '২': '2',
+    '৩': '3',
+    '৪': '4',
+    '৫': '5',
+    '৬': '6',
+    '৭': '7',
+    '৮': '8',
+    '৯': '9',
+  };
+
   /// Translate all Latin digits in [input] to Bangla digits.
   static String d(Object? input) {
     if (input == null) return '';
@@ -26,6 +39,28 @@ class Bn {
       buf.write(_map[ch] ?? ch);
     }
     return buf.toString();
+  }
+
+  /// Translate all Bangla digits in [input] to Latin digits. Used when
+  /// parsing user input so `double.parse` / `num.tryParse` accept it
+  /// regardless of which script the user typed.
+  static String toLatin(String? input) {
+    if (input == null) return '';
+    final buf = StringBuffer();
+    for (final ch in input.split('')) {
+      buf.write(_reverse[ch] ?? ch);
+    }
+    return buf.toString();
+  }
+
+  /// Locale-agnostic numeric parsing. Trims, normalises any Bangla
+  /// digits to Latin, and delegates to `double.tryParse`. Returns null
+  /// for empty or unparseable input.
+  static double? parseDouble(String? input) {
+    if (input == null) return null;
+    final s = toLatin(input).trim();
+    if (s.isEmpty) return null;
+    return double.tryParse(s);
   }
 
   /// Format a taka amount with grouping (1,000 -> ১,০০০) and the ৳ prefix.

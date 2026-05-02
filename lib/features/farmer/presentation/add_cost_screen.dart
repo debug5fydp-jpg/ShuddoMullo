@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
+import '../../../core/utils/locale_digit_formatter.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/utils/validators.dart';
@@ -55,7 +56,7 @@ class _AddCostScreenState extends ConsumerState<AddCostScreen> {
   }
 
   double _parse(TextEditingController c) =>
-      double.tryParse(c.text.trim()) ?? 0;
+      Bn.parseDouble(c.text) ?? 0;
 
   double get _total =>
       _parse(_seed) +
@@ -235,6 +236,7 @@ class _AddCostScreenState extends ConsumerState<AddCostScreen> {
         controller: c,
         keyboardType:
             const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: LocaleDigitFormatter.list,
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: Icon(icon),

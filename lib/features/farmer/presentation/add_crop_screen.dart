@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/bn_numerals.dart';
+import '../../../core/utils/locale_digit_formatter.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/organic_button.dart';
@@ -160,13 +162,13 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
             .uploadCropPhoto(_pickedImage!, farmerId: me.uid);
       }
 
-      final expectedYield = double.parse(_yield.text.trim());
+      final expectedYield = Bn.parseDouble(_yield.text)!;
       final crop = Crop(
         id: '',
         farmerId: me.uid,
         cropName: _name.text.trim(),
         variety: _variety.text.trim(),
-        landAcres: double.parse(_land.text.trim()),
+        landAcres: Bn.parseDouble(_land.text)!,
         expectedYieldKg: expectedYield,
         quantityKg: expectedYield,
         location: _location.text.trim().isEmpty
@@ -298,6 +300,8 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
       child: TextFormField(
         controller: controller,
         keyboardType: keyboard,
+        inputFormatters:
+            keyboard == null ? null : LocaleDigitFormatter.list,
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: Icon(icon),

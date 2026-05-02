@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
+import '../../../core/utils/locale_digit_formatter.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/organic_button.dart';
@@ -42,9 +43,13 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
       var crop = crops.where((c) => c.id == widget.cropId).firstOrNull;
       crop ??= await ref.read(cropRepositoryProvider).fetch(widget.cropId);
       if (!mounted || crop == null) return;
-      _quantity.text = crop.expectedYieldKg.round().toString();
+      String numLocalised(num n) {
+        final s = n.round().toString();
+        return AppLocale.current == AppLocale.bn ? Bn.d(s) : s;
+      }
+      _quantity.text = numLocalised(crop.expectedYieldKg);
       final mid = (crop.fairPriceLow + crop.fairPriceHigh) / 2;
-      _price.text = (mid > 0 ? mid : crop.costPerKg * 1.2).round().toString();
+      _price.text = numLocalised(mid > 0 ? mid : crop.costPerKg * 1.2);
       setState(() {}); // repaint the estimate panel with the seeded values
     });
   }
@@ -75,8 +80,8 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
     setState(() => _saving = true);
     try {
       final updated = crop.copyWith(
-        quantityKg: double.parse(_quantity.text.trim()),
-        listedPricePerKg: double.parse(_price.text.trim()),
+        quantityKg: Bn.parseDouble(_quantity.text)!,
+        listedPricePerKg: Bn.parseDouble(_price.text)!,
         status: CropStatus.active,
       );
       await ref.read(cropRepositoryProvider).update(updated);
@@ -124,6 +129,7 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
               ),
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: LocaleDigitFormatter.list,
               validator: V.positiveNum,
             ),
             const SizedBox(height: 14),
@@ -149,6 +155,7 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
               ),
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: LocaleDigitFormatter.list,
               validator: V.positiveNum,
             ),
             const SizedBox(height: 16),
@@ -191,8 +198,8 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
   }
 
   double _estimate() {
-    final q = double.tryParse(_quantity.text.trim()) ?? 0;
-    final p = double.tryParse(_price.text.trim()) ?? 0;
+    final q = Bn.parseDouble(_quantity.text) ?? 0;
+    final p = Bn.parseDouble(_price.text) ?? 0;
     return q * p;
   }
 }
