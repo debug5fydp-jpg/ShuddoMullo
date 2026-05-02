@@ -762,45 +762,17 @@ class _Cta extends StatelessWidget {
                   spacing: 12,
                   runSpacing: 12,
                   children: [
-                    ElevatedButton.icon(
+                    OrganicButton(
                       onPressed: () => context.push('/role'),
-                      icon: const Icon(Icons.arrow_forward),
-                      label: Text(tr('শুরু করুন', 'Get started')),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: AppColors.primary,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 28, vertical: 18),
-                        textStyle: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
+                      icon: Icons.arrow_forward,
+                      label: tr('শুরু করুন', 'Get started'),
+                      size: OrganicButtonSize.large,
                     ),
-                    OutlinedButton(
+                    OrganicButton(
                       onPressed: () => context.push('/login'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.5),
-                          width: 1.5,
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 28, vertical: 18),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: Text(
-                        tr('লগইন করুন', 'Sign in'),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                        ),
-                      ),
+                      label: tr('লগইন করুন', 'Sign in'),
+                      variant: OrganicButtonVariant.secondary,
+                      size: OrganicButtonSize.large,
                     ),
                   ],
                 ),

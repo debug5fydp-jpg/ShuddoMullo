@@ -219,22 +219,26 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               onPressed: () => _submit(me),
             ),
             const SizedBox(height: 8),
-            OutlinedButton(
+            OrganicButton(
               onPressed: _saving
                   ? null
                   : () {
                       if (context.canPop()) context.pop();
                     },
-              child: Text(S.cancel),
+              label: S.cancel,
+              variant: OrganicButtonVariant.ghost,
+              fullWidth: true,
             ),
             if (_hasPasswordProvider()) ...[
               const SizedBox(height: 18),
-              OutlinedButton.icon(
+              OrganicButton(
                 onPressed: _saving
                     ? null
                     : () => context.push('/change-password'),
-                icon: const Icon(Icons.lock_reset),
-                label: Text(tr('পাসওয়ার্ড পরিবর্তন', 'Change password')),
+                icon: Icons.lock_reset,
+                label: tr('পাসওয়ার্ড পরিবর্তন', 'Change password'),
+                variant: OrganicButtonVariant.secondary,
+                fullWidth: true,
               ),
             ],
           ],
@@ -315,23 +319,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           Row(
             children: [
               Expanded(
-                child: ElevatedButton.icon(
+                child: OrganicButton(
                   onPressed: _sendingVerification ? null : _sendVerification,
-                  icon: _sendingVerification
-                      ? const SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.mail_outline, size: 18),
-                  label: Text(tr('যাচাইকরণ ইমেইল পাঠান', 'Send verification email')),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange,
-                    foregroundColor: Colors.white,
-                  ),
+                  icon: Icons.mail_outline,
+                  label: tr('যাচাইকরণ ইমেইল পাঠান',
+                      'Send verification email'),
+                  variant: OrganicButtonVariant.secondary,
+                  fullWidth: true,
+                  loading: _sendingVerification,
                 ),
               ),
               const SizedBox(width: 8),

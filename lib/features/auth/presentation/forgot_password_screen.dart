@@ -256,40 +256,22 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           ),
         ),
         const SizedBox(height: 24),
-        OutlinedButton.icon(
+        OrganicButton(
           onPressed: canResend ? _resend : null,
-          icon: _submitting
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColors.accent,
-                  ),
-                )
-              : const Icon(Icons.refresh, color: AppColors.accent),
-          label: Text(
-            resendLabel,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.accent,
-            side: BorderSide(
-              color: canResend
-                  ? AppColors.accent
-                  : AppColors.border,
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
+          icon: Icons.refresh,
+          label: resendLabel,
+          variant: OrganicButtonVariant.secondary,
+          size: OrganicButtonSize.large,
+          fullWidth: true,
+          loading: _submitting,
         ),
         const SizedBox(height: 10),
-        ElevatedButton.icon(
+        OrganicButton(
           onPressed: () => context.push('/login'),
-          icon: const Icon(Icons.arrow_back),
-          label: Text(tr('লগইনে ফিরে যান', 'Back to login')),
+          icon: Icons.arrow_back,
+          label: tr('লগইনে ফিরে যান', 'Back to login'),
+          size: OrganicButtonSize.large,
+          fullWidth: true,
         ),
         const SizedBox(height: 14),
         Center(
