@@ -4,6 +4,10 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/dot_grid_background.dart';
+import '../../../core/widgets/organic_button.dart';
+import '../../../core/widgets/tracked_badge.dart';
 
 /// Public marketing landing page shown at `/` on web for unauthenticated
 /// visitors. Hero + 3-feature grid + CTA. Mobile users skip this — the
@@ -86,40 +90,24 @@ class _Header extends StatelessWidget {
               onTap: () {},
             ),
             const SizedBox(width: 24),
-            TextButton(
+            OrganicButton(
+              label: tr('লগইন', 'Sign in'),
+              variant: OrganicButtonVariant.ghost,
+              size: OrganicButtonSize.small,
               onPressed: () => context.push('/login'),
-              child: Text(
-                tr('লগইন', 'Sign in'),
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
             ),
-            const SizedBox(width: 12),
-            ElevatedButton(
+            const SizedBox(width: 8),
+            OrganicButton(
+              label: tr('শুরু করুন', 'Get started'),
+              icon: Icons.arrow_forward,
+              size: OrganicButtonSize.small,
               onPressed: () => context.push('/role'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.accent,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 20, vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              child: Text(tr('শুরু করুন', 'Get started')),
             ),
           ] else ...[
-            ElevatedButton(
+            OrganicButton(
+              label: tr('শুরু', 'Start'),
+              size: OrganicButtonSize.small,
               onPressed: () => context.push('/role'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.accent,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 10),
-              ),
-              child: Text(tr('শুরু', 'Start')),
             ),
           ],
         ],
@@ -168,18 +156,25 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final headlineSize = isDesktop ? 56.0 : 36.0;
     final tagSize = isDesktop ? 18.0 : 16.0;
-    return Container(
-      width: double.infinity,
+    return Stack(
+      children: [
+        Container(
+          width: double.infinity,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [AppColors.accentBg, AppColors.background],
+            ),
+          ),
+        ),
+        // Subtle printed-paper texture so the gradient stops feeling
+        // synthetic — gives the cream a hand-made, agricultural feel.
+        const Positioned.fill(child: DotGridBackground()),
+        Padding(
       padding: EdgeInsets.symmetric(
         horizontal: isDesktop ? 64 : 24,
         vertical: isDesktop ? 96 : 48,
-      ),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.accentBg, AppColors.background],
-        ),
       ),
       child: Center(
         child: ConstrainedBox(
@@ -207,6 +202,8 @@ class _Hero extends StatelessWidget {
                 ),
         ),
       ),
+        ),
+      ],
     );
   }
 }
@@ -222,98 +219,45 @@ class _HeroCopy extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          padding:
-              const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.accentLight),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.verified,
-                  color: AppColors.accent, size: 14),
-              const SizedBox(width: 6),
-              Text(
-                tr('কৃষকদের ন্যায্য মূল্য নিশ্চিত করি',
-                    'Fair prices for every farmer'),
-                style: TextStyle(
-                  color: AppColors.accent,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
+        TrackedBadge(
+          icon: Icons.eco,
+          label: tr('কৃষকদের ন্যায্য মূল্য', 'Fair prices for farmers'),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         Text(
           tr(
-            'কৃষক ও ব্যবসায়ীর মাঝে স্বচ্ছ সংযোগ',
+            'কৃষক ও ব্যবসায়ীর মাঝে\nস্বচ্ছ সংযোগ',
             'Transparent crop trade,\ndirect from farm to buyer.',
           ),
-          style: TextStyle(
-            fontSize: headlineSize,
-            fontWeight: FontWeight.w900,
+          style: AppType.display(
+            size: headlineSize,
             color: AppColors.textPrimary,
-            height: 1.1,
-            letterSpacing: -0.5,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         Text(
           tr(
             'ShuddhoMullo কৃষকদের প্রকৃত খরচ ও বাজার দরের ভিত্তিতে ন্যায্য মূল্য নির্ধারণ করে — মধ্যস্বত্বভোগী ছাড়াই।',
             'ShuddhoMullo computes a fair price from real production costs and live market rates — no middlemen, no guesswork.',
           ),
-          style: TextStyle(
-            fontSize: tagSize,
-            color: AppColors.textSecondary,
-            height: 1.5,
-          ),
+          style: AppType.quote(size: tagSize, color: AppColors.textSecondary),
         ),
-        const SizedBox(height: 28),
-        Row(
+        const SizedBox(height: 32),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
           children: [
-            ElevatedButton.icon(
+            OrganicButton(
+              label: tr('বিনামূল্যে শুরু করুন', 'Get started — free'),
+              icon: Icons.arrow_forward,
+              size: OrganicButtonSize.large,
               onPressed: () => context.push('/role'),
-              icon: const Icon(Icons.arrow_forward),
-              label: Text(tr('বিনামূল্যে শুরু করুন', 'Get started — free')),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.accent,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 24, vertical: 18),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                textStyle: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
             ),
-            const SizedBox(width: 12),
-            OutlinedButton(
+            OrganicButton(
+              label: tr('লগইন', 'Sign in'),
+              variant: OrganicButtonVariant.secondary,
+              size: OrganicButtonSize.large,
               onPressed: () => context.push('/login'),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 24, vertical: 18),
-                side: const BorderSide(color: AppColors.border, width: 1.5),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: Text(
-                tr('লগইন', 'Sign in'),
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
-                ),
-              ),
             ),
           ],
         ),
@@ -477,11 +421,17 @@ class _Features extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 1100),
           child: Column(
             children: [
+              TrackedBadge(
+                label: tr('কেন ShuddhoMullo', 'Why ShuddhoMullo'),
+                icon: Icons.auto_awesome,
+              ),
+              const SizedBox(height: 16),
               Text(
-                tr('কেন ShuddhoMullo?', 'Why ShuddhoMullo?'),
-                style: TextStyle(
-                  fontSize: isDesktop ? 36 : 28,
-                  fontWeight: FontWeight.w900,
+                tr('তিনটি কারণ আপনার পক্ষে',
+                    'Three reasons it works for you'),
+                textAlign: TextAlign.center,
+                style: AppType.display(
+                  size: isDesktop ? 36 : 28,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -789,11 +739,9 @@ class _Cta extends StatelessWidget {
                     'Join the demo — free',
                   ),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: isDesktop ? 36 : 24,
-                    fontWeight: FontWeight.w900,
+                  style: AppType.display(
+                    size: isDesktop ? 38 : 26,
                     color: Colors.white,
-                    height: 1.2,
                   ),
                 ),
                 const SizedBox(height: 14),
