@@ -35,12 +35,12 @@ class ResponsiveBody extends StatelessWidget {
     // viewport — like a typical SaaS dashboard. Scales up with width
     // so the wider the monitor, the bigger the side gutter.
     final pad = width >= 1600
-        ? 200.0
+        ? 240.0
         : width >= 1200
-            ? 144.0
+            ? 160.0
             : width >= 900
-                ? 96.0
-                : 48.0;
+                ? 120.0
+                : 80.0;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: pad),
       child: Align(

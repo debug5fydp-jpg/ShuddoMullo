@@ -50,12 +50,12 @@ class WebHeader extends ConsumerWidget {
     // visually lines up with the start of every screen's content.
     final width = MediaQuery.sizeOf(context).width;
     final pad = width >= 1600
-        ? 200.0
+        ? 240.0
         : width >= 1200
-            ? 144.0
+            ? 160.0
             : width >= 900
-                ? 96.0
-                : 32.0;
+                ? 120.0
+                : 80.0;
 
     // Material wrapper is required because PopupMenuButton + InkWells
     // inside the profile dropdown look up a Material ancestor for their
