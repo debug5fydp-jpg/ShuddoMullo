@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -93,17 +95,36 @@ final authStateProvider = StreamProvider<User?>((ref) {
   return ref.watch(authRepositoryProvider).authStateChanges();
 });
 
-/// The current signed-in user's Firestore profile. Null while loading /
-/// signed out. Downstream screens branch on `role` to decide which shell
-/// to render (farmer vs buyer vs admin).
+/// The current signed-in user's Firestore profile. Stays in *loading*
+/// while we don't yet know — emitting `null` synchronously here would
+/// trick the router's `/complete-profile` gate into firing on every
+/// refresh and right after Continue-with-Google, because Riverpod
+/// would set `hasValue: true, value: null` long before Firestore has
+/// even subscribed to the user's doc. Downstream screens branch on
+/// `role` to decide which shell to render (farmer / buyer / admin).
 final currentUserProvider = StreamProvider<UserProfile?>((ref) {
   final auth = ref.watch(authStateProvider);
   return auth.when(
     data: (user) {
+      // Signed out → emit null; the redirect treats this as "show
+      // public landing / role select."
       if (user == null) return Stream<UserProfile?>.value(null);
       return ref.watch(authRepositoryProvider).watchProfile(user.uid);
     },
-    loading: () => Stream<UserProfile?>.value(null),
-    error: (_, __) => Stream<UserProfile?>.value(null),
+    // Auth still resolving — keep the provider in loading state.
+    loading: () => _pendingProfileStream(ref),
+    error: (_, __) => _pendingProfileStream(ref),
   );
 });
+
+/// Stream that never emits or closes, so a `StreamProvider` watching
+/// it stays in `AsyncValue.loading()` rather than collapsing to
+/// `data(null)`. The completer is finished on dispose so the
+/// underlying future doesn't leak.
+Stream<UserProfile?> _pendingProfileStream(Ref ref) {
+  final completer = Completer<UserProfile?>();
+  ref.onDispose(() {
+    if (!completer.isCompleted) completer.complete(null);
+  });
+  return Stream.fromFuture(completer.future);
+}

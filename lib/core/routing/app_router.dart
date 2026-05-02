@@ -84,14 +84,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             : (kIsWeb ? '/' : '/role');
       }
 
-      // Signed in via Google but no Firestore profile yet — send the user
-      // to the complete-profile flow. currentUserProvider returns null in
-      // two scenarios: (a) profile doc is still loading, (b) it genuinely
-      // doesn't exist. We disambiguate by peeking at the async value: if
-      // it has settled with null, route to /complete-profile.
+      // Signed in but Firestore profile not loaded yet — wait it out
+      // on /splash. Only bounce to /complete-profile when the profile
+      // stream has both settled AND confirmed-missing (hasValue true,
+      // value null, and not still loading). currentUserProvider stays
+      // in loading state until the very first emit so we don't fire
+      // on the brief gap between auth resolving and watchProfile
+      // subscribing — that gap was bouncing every refresh + every
+      // Continue-with-Google sign-in to /complete-profile.
       final profileAsync = ref.read(currentUserProvider);
       if (me == null) {
-        if (profileAsync.hasValue && profileAsync.value == null) {
+        final settled = !profileAsync.isLoading && profileAsync.hasValue;
+        if (settled && profileAsync.value == null) {
           return loc == '/complete-profile' ? null : '/complete-profile';
         }
         return '/splash';
