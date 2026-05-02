@@ -15,22 +15,24 @@ const _googleOauthClientId =
 /// keeps signup/role-creation atomic (user + profile doc created together).
 class AuthRepository {
   AuthRepository(this._auth, this._firestore, {GoogleSignIn? google})
+      // On web we authenticate via FirebaseAuth.signInWithPopup, which
+      // already routes through Firebase's own OAuth handler — touching
+      // the google_sign_in package on web initialises GSI on the page
+      // with our local-dev clientId and steals the popup's redirect URI
+      // (Error 400: redirect_uri_mismatch on any non-localhost origin).
+      // Skip the constructor entirely on web; `_google` stays null and
+      // is only used inside the kIsWeb=false branch of signInWithGoogle.
       : _google = google ??
-            GoogleSignIn(
-              // Web vs native need different params:
-              //   • web reads `clientId` (and only that — `serverClientId`
-              //     is silently ignored by google_sign_in_web)
-              //   • native (Android/iOS) reads `serverClientId` so the
-              //     id-token is minted for the Firebase web client and
-              //     not the Android client tied to the SHA1
-              clientId: kIsWeb ? _googleOauthClientId : null,
-              serverClientId: kIsWeb ? null : _googleOauthClientId,
-              scopes: const ['email', 'profile'],
-            );
+            (kIsWeb
+                ? null
+                : GoogleSignIn(
+                    serverClientId: _googleOauthClientId,
+                    scopes: const ['email', 'profile'],
+                  ));
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
-  final GoogleSignIn _google;
+  final GoogleSignIn? _google;
 
   Stream<User?> authStateChanges() => _auth.authStateChanges();
 
@@ -117,8 +119,10 @@ class AuthRepository {
   Future<void> signOut() async {
     // Also disconnect from Google — otherwise the next sign-in button tap
     // auto-returns the cached account instead of letting the user switch.
+    // _google is null on web because we don't initialise the GSI plugin
+    // there; FirebaseAuth.signOut alone handles the popup flow.
     try {
-      await _google.signOut();
+      await _google?.signOut();
     } catch (_) {/* ignore — Google session may not exist */}
     await _auth.signOut();
   }
@@ -162,7 +166,7 @@ class AuthRepository {
         rethrow;
       }
     } else {
-      final account = await _google.signIn();
+      final account = await _google!.signIn();
       if (account == null) {
         throw FirebaseAuthException(
           code: 'cancelled',
