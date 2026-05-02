@@ -31,14 +31,16 @@ class ResponsiveBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     if (width < breakpoint) return child;
-    // Scale horizontal padding with viewport width so the layout has
-    // breathing room on every browser size — 24 px on a tablet, 64 px
-    // on a 1200-px laptop, 96 px on a 1440-px monitor.
-    final pad = width >= 1200
-        ? 64.0
-        : width >= 900
-            ? 48.0
-            : 24.0;
+    // Generous horizontal padding so content sits well inside the
+    // viewport — like a typical SaaS dashboard. Scales up with width
+    // so the wider the monitor, the bigger the side gutter.
+    final pad = width >= 1600
+        ? 200.0
+        : width >= 1200
+            ? 144.0
+            : width >= 900
+                ? 96.0
+                : 48.0;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: pad),
       child: Align(
