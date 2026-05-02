@@ -89,24 +89,22 @@ class _Header extends StatelessWidget {
               onTap: () {},
             ),
             const SizedBox(width: 24),
+            // Top nav carries only "Sign in" — for returning users
+            // who just want to land in the login form. The "Get
+            // started" CTA lives in the hero below so we don't
+            // compete with two near-identical button pairs.
             OrganicButton(
               label: tr('সাইন ইন', 'Sign in'),
-              variant: OrganicButtonVariant.ghost,
+              variant: OrganicButtonVariant.secondary,
               size: OrganicButtonSize.small,
               onPressed: () => context.push('/login'),
             ),
-            const SizedBox(width: 8),
-            OrganicButton(
-              label: tr('শুরু করুন', 'Get started'),
-              icon: Icons.arrow_forward,
-              size: OrganicButtonSize.small,
-              onPressed: () => context.push('/role'),
-            ),
           ] else ...[
             OrganicButton(
-              label: tr('শুরু', 'Start'),
+              label: tr('সাইন ইন', 'Sign in'),
+              variant: OrganicButtonVariant.secondary,
               size: OrganicButtonSize.small,
-              onPressed: () => context.push('/role'),
+              onPressed: () => context.push('/login'),
             ),
           ],
         ],
@@ -300,7 +298,7 @@ class _HeroCopy extends StatelessWidget {
           runSpacing: 12,
           children: [
             OrganicButton(
-              label: tr('বিনামূল্যে শুরু করুন', 'Get started — free'),
+              label: tr('নতুন একাউন্ট খুলুন', 'Create an account'),
               icon: Icons.arrow_forward,
               size: OrganicButtonSize.large,
               onPressed: () => context.push('/role'),
