@@ -56,7 +56,15 @@ class WebHeader extends ConsumerWidget {
                 ? 96.0
                 : 32.0;
 
-    return Container(
+    // Material wrapper is required because PopupMenuButton + InkWells
+    // inside the profile dropdown look up a Material ancestor for their
+    // splash inks. The WebHeader sits at the top of the shell — outside
+    // any Scaffold's body — so no Material is implicitly above it
+    // otherwise.
+    return Material(
+      color: AppColors.surface,
+      elevation: 0,
+      child: Container(
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(
@@ -119,6 +127,7 @@ class WebHeader extends ConsumerWidget {
         ],
       ),
         ),
+      ),
       ),
     );
   }
