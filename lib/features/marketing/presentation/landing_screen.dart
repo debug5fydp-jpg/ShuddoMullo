@@ -153,8 +153,8 @@ class _Hero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final headlineSize = isDesktop ? 60.0 : 34.0;
-    final tagSize = isDesktop ? 18.0 : 15.0;
+    final headlineSize = isDesktop ? 52.0 : 34.0;
+    final tagSize = isDesktop ? 17.0 : 15.0;
 
     if (!isDesktop) {
       // Phone layout: photo stacked above the copy, both on the cream
@@ -188,7 +188,7 @@ class _Hero extends StatelessWidget {
     // (no sweeping foggy gradient). A subtle bottom fade dissolves
     // the photo into the page below.
     return SizedBox(
-      height: 640,
+      height: 720,
       child: Stack(
         fit: StackFit.expand,
         children: [
