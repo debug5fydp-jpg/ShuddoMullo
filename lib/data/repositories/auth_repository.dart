@@ -160,7 +160,7 @@ class AuthRepository {
             e.code == 'cancelled-popup-request') {
           throw FirebaseAuthException(
             code: 'cancelled',
-            message: 'Google লগইন বাতিল করা হয়েছে',
+            message: 'Google সাইন ইন বাতিল করা হয়েছে',
           );
         }
         rethrow;
@@ -170,7 +170,7 @@ class AuthRepository {
       if (account == null) {
         throw FirebaseAuthException(
           code: 'cancelled',
-          message: 'Google লগইন বাতিল করা হয়েছে',
+          message: 'Google সাইন ইন বাতিল করা হয়েছে',
         );
       }
       final auth = await account.authentication;

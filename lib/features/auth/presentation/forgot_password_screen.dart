@@ -166,7 +166,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           const SizedBox(height: 12),
           TextButton(
             onPressed: () => context.push('/login'),
-            child: Text(tr('লগইনে ফিরে যান', 'Back to login')),
+            child: Text(tr('সাইন ইনে ফিরে যান', 'Back to sign in')),
           ),
         ],
       ),
@@ -269,7 +269,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         OrganicButton(
           onPressed: () => context.push('/login'),
           icon: Icons.arrow_back,
-          label: tr('লগইনে ফিরে যান', 'Back to login'),
+          label: tr('সাইন ইনে ফিরে যান', 'Back to sign in'),
           size: OrganicButtonSize.large,
           fullWidth: true,
         ),

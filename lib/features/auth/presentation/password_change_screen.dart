@@ -82,8 +82,8 @@ class _PasswordChangeScreenState extends ConsumerState<PasswordChangeScreen> {
               tr('Google অ্যাকাউন্টের পাসওয়ার্ড পরিবর্তন করা যাবে না।',
                   "Cannot change password for a Google account.");
         case 'requires-recent-login':
-          return tr('নিরাপত্তার কারণে আবার লগইন করে চেষ্টা করুন।',
-              'For security, please log in again and try.');
+          return tr('নিরাপত্তার কারণে আবার সাইন ইন করে চেষ্টা করুন।',
+              'For security, please sign in again and try.');
         case 'too-many-requests':
           return tr('একাধিক চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
               'Too many attempts. Please try again in a moment.');

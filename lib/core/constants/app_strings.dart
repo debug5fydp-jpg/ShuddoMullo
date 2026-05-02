@@ -29,8 +29,8 @@ class S {
 
   // Common actions
   static String get signUp => _t('নিবন্ধন', 'Sign up');
-  static String get signIn => _t('লগইন', 'Sign in');
-  static String get signOut => _t('লগ আউট', 'Sign out');
+  static String get signIn => _t('সাইন ইন', 'Sign in');
+  static String get signOut => _t('সাইন আউট', 'Sign out');
   static String get save => _t('সংরক্ষণ', 'Save');
   static String get cancel => _t('বাতিল', 'Cancel');
   static String get edit => _t('সম্পাদনা', 'Edit');

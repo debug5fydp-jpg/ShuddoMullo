@@ -91,7 +91,7 @@ class _Header extends StatelessWidget {
             ),
             const SizedBox(width: 24),
             OrganicButton(
-              label: tr('লগইন', 'Sign in'),
+              label: tr('সাইন ইন', 'Sign in'),
               variant: OrganicButtonVariant.ghost,
               size: OrganicButtonSize.small,
               onPressed: () => context.push('/login'),
@@ -254,7 +254,7 @@ class _HeroCopy extends StatelessWidget {
               onPressed: () => context.push('/role'),
             ),
             OrganicButton(
-              label: tr('লগইন', 'Sign in'),
+              label: tr('সাইন ইন', 'Sign in'),
               variant: OrganicButtonVariant.secondary,
               size: OrganicButtonSize.large,
               onPressed: () => context.push('/login'),
@@ -770,7 +770,7 @@ class _Cta extends StatelessWidget {
                     ),
                     OrganicButton(
                       onPressed: () => context.push('/login'),
-                      label: tr('লগইন করুন', 'Sign in'),
+                      label: tr('সাইন ইন করুন', 'Sign in'),
                       variant: OrganicButtonVariant.secondary,
                       size: OrganicButtonSize.large,
                     ),

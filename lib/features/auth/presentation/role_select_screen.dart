@@ -136,8 +136,8 @@ class RoleSelectScreen extends StatelessWidget {
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => context.push('/login'),
-                child: Text(tr('ইতিমধ্যেই একাউন্ট আছে? লগইন করুন',
-                    'Already have an account? Log in')),
+                child: Text(tr('ইতিমধ্যেই একাউন্ট আছে? সাইন ইন করুন',
+                    'Already have an account? Sign in')),
               ),
             ],
           ),

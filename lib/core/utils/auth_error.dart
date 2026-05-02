@@ -49,8 +49,8 @@ String authErrorMessage(Object error) {
         );
       case 'email-already-in-use':
         return tr(
-          'এই ইমেইলে আগে থেকেই একাউন্ট আছে। সরাসরি লগইন করুন।',
-          'This email is already registered. Please log in instead.',
+          'এই ইমেইলে আগে থেকেই একাউন্ট আছে। সরাসরি সাইন ইন করুন।',
+          'This email is already registered. Please sign in instead.',
         );
       case 'weak-password':
         return tr(
@@ -59,17 +59,17 @@ String authErrorMessage(Object error) {
         );
       case 'operation-not-allowed':
         return tr(
-          'এই লগইন পদ্ধতি চালু নেই। অ্যাডমিনের সাথে যোগাযোগ করুন।',
+          'এই সাইন ইন পদ্ধতি চালু নেই। অ্যাডমিনের সাথে যোগাযোগ করুন।',
           'This sign-in method is not enabled. Please contact an admin.',
         );
       case 'requires-recent-login':
         return tr(
-          'নিরাপত্তার জন্য আবার লগইন করুন।',
-          'For security, please log in again.',
+          'নিরাপত্তার জন্য আবার সাইন ইন করুন।',
+          'For security, please sign in again.',
         );
       case 'cancelled':
         // Google sign-in cancelled — caller usually suppresses this.
-        return tr('লগইন বাতিল করা হয়েছে', 'Sign-in cancelled');
+        return tr('সাইন ইন বাতিল করা হয়েছে', 'Sign-in cancelled');
       default:
         return error.message ??
             tr(

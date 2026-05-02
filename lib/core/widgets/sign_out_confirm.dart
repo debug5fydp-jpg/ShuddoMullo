@@ -15,8 +15,8 @@ Future<bool> confirmSignOut(BuildContext context) async {
     builder: (ctx) => AlertDialog(
       title: Text(tr('সাইন আউট করবেন?', 'Sign out?')),
       content: Text(tr(
-        'আপনাকে আবার লগইন করতে হবে।',
-        'You will need to log in again.',
+        'আপনাকে আবার সাইন ইন করতে হবে।',
+        'You will need to sign in again.',
       )),
       actions: [
         TextButton(
