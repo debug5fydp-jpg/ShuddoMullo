@@ -72,7 +72,9 @@ class AdminDashboardScreen extends ConsumerWidget {
           LayoutBuilder(
             builder: (context, c) {
               final w = c.maxWidth;
-              final cols = w >= 900 ? 4 : (w >= 600 ? 2 : 1);
+              // Phones (≤600 px) keep their original 2x2 grid — only
+              // wide screens go to 4-across.
+              final cols = w >= 900 ? 4 : 2;
               const gap = 12.0;
               final tileW = (w - gap * (cols - 1)) / cols;
               return Wrap(
