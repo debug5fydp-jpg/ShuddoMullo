@@ -69,7 +69,17 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
       _quantity.text = numLocalised(crop.expectedYieldKg);
       final mid = (crop.fairPriceLow + crop.fairPriceHigh) / 2;
       _price.text = numLocalised(mid > 0 ? mid : crop.costPerKg * 1.2);
-      _marginPercent = crop.platformMarginPercent;
+      // Pull the LIVE global margin instead of trusting the
+      // crop's snapshot — admin may have just updated it, and
+      // batch propagation hasn't reached this draft yet. Falls
+      // back to the crop's own value if the global read fails.
+      try {
+        _marginPercent = await ref
+            .read(platformConfigRepositoryProvider)
+            .fetchPlatformMargin();
+      } on Object {
+        _marginPercent = crop.platformMarginPercent;
+      }
       setState(() {}); // repaint the estimate panel with the seeded values
     });
   }
@@ -99,9 +109,16 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
 
     setState(() => _saving = true);
     try {
+      // Snapshot the live global margin into the crop on publish so
+      // buyer + order math uses what admin has set today, not what
+      // the doc had when it was first drafted.
+      final liveMargin = await ref
+          .read(platformConfigRepositoryProvider)
+          .fetchPlatformMargin();
       final updated = crop.copyWith(
         quantityKg: Bn.parseDouble(_quantity.text)!,
         listedPricePerKg: Bn.parseDouble(_price.text)!,
+        platformMarginPercent: liveMargin,
         status: CropStatus.active,
       );
       await ref.read(cropRepositoryProvider).update(updated);
@@ -305,6 +322,18 @@ class _PriceBreakdownPanel extends StatelessWidget {
   }
 }
 
+/// Formats a per-kg taka value: drops the decimal when it's a whole
+/// number, keeps two digits otherwise. This way "19" stays "19" but
+/// a 3% slice on 19 reads as "0.57" instead of being rounded up to a
+/// misleading "1" (which would inflate the apparent margin to ~5%).
+String _formatPerKg(double v) {
+  final rounded = (v * 100).roundToDouble() / 100;
+  if (rounded == rounded.roundToDouble()) {
+    return rounded.toStringAsFixed(0);
+  }
+  return rounded.toStringAsFixed(2);
+}
+
 class _BreakdownRow extends StatelessWidget {
   const _BreakdownRow({
     required this.label,
@@ -340,7 +369,7 @@ class _BreakdownRow extends StatelessWidget {
         Expanded(
           flex: 4,
           child: Text(
-            '৳${Bn.d(perKg.round())}/${tr('কেজি', 'kg')}',
+            '৳${Bn.d(_formatPerKg(perKg))}/${tr('কেজি', 'kg')}',
             textAlign: TextAlign.right,
             style: TextStyle(
               color: accent,

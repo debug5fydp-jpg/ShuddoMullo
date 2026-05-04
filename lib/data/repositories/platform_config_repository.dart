@@ -51,12 +51,12 @@ class PlatformConfigRepository {
 
   /// Persist a new global margin. Clamps to the
   /// [PricingService.kMin/kMaxMarginPercent] range, writes the
-  /// config doc, then batch-updates every *active* crop so the
-  /// change reaches buyers on the next snapshot. Sold + draft
-  /// crops are left alone — sold ones because their orders already
-  /// captured a frozen `farmerPricePerKg`, drafts because they
-  /// haven't published yet and will pick up the new default at
-  /// publish-time.
+  /// config doc, then batch-updates every active *and* draft crop
+  /// so any in-progress listing reflects the new rate the moment
+  /// the farmer hits "Sell now". Sold crops are left alone — their
+  /// orders already captured a frozen `farmerPricePerKg`, so
+  /// retroactively shifting the margin would break already-agreed
+  /// settlements.
   Future<void> setPlatformMargin(double marginPercent) async {
     final clamped = marginPercent.clamp(
       PricingService.kMinMarginPercent,
@@ -67,18 +67,17 @@ class PlatformConfigRepository {
       SetOptions(merge: true),
     );
 
-    final activeCrops = await _firestore
+    final pendingCrops = await _firestore
         .collection('crops')
-        .where('status', isEqualTo: 'active')
-        .get();
-    if (activeCrops.docs.isEmpty) return;
+        .where('status', whereIn: ['active', 'draft']).get();
+    if (pendingCrops.docs.isEmpty) return;
 
     // Firestore batch caps at 500 writes — chunk if a future demo
-    // ever has more active listings than that.
+    // ever has more pending listings than that.
     const chunkSize = 400;
-    for (var i = 0; i < activeCrops.docs.length; i += chunkSize) {
+    for (var i = 0; i < pendingCrops.docs.length; i += chunkSize) {
       final batch = _firestore.batch();
-      final slice = activeCrops.docs.skip(i).take(chunkSize);
+      final slice = pendingCrops.docs.skip(i).take(chunkSize);
       for (final doc in slice) {
         batch.set(
           doc.reference,

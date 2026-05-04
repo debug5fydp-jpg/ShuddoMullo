@@ -27,17 +27,26 @@ class PricingService {
 
   /// Returns the buyer-facing per-kg price computed from the farmer's
   /// expected per-kg price and a margin (in percent — i.e. 10.0 for
-  /// 10%). Always rounded to a whole taka so the buyer never sees
-  /// stray fractions like ৳110.0001.
+  /// 10%). Returns the exact value (no rounding to whole taka):
+  /// rounding here distorts the effective margin badly at low prices
+  /// — e.g. 3% on ৳19 lands at ৳19.57 truthfully, but the previous
+  /// .roundToDouble() pushed it to ৳20, which made the platform fee
+  /// read as ~5.3% instead of the configured 3%.
+  ///
+  /// Display code rounds at the format layer (Bn.taka uses .round())
+  /// so end users still see whole taka where natural. The two-decimal
+  /// shave below just keeps stored / arithmetic values free of binary
+  /// FP noise (e.g. 19.5700000001).
   static double buyerPrice(double farmerPrice, double marginPercent) {
     if (farmerPrice <= 0) return 0;
     final clamped =
         marginPercent.clamp(kMinMarginPercent, kMaxMarginPercent);
-    return (farmerPrice * (1 + clamped / 100)).roundToDouble();
+    final raw = farmerPrice * (1 + clamped / 100);
+    return (raw * 100).roundToDouble() / 100;
   }
 
   /// The platform's per-kg cut for a given farmer price + margin.
-  /// Equivalent to `buyerPrice - farmerPrice` with the same rounding.
+  /// Equivalent to `buyerPrice - farmerPrice` (same rounding rules).
   static double marginPerKg(double farmerPrice, double marginPercent) {
     return buyerPrice(farmerPrice, marginPercent) - farmerPrice;
   }
