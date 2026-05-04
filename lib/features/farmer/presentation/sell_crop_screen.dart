@@ -12,6 +12,7 @@ import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/organic_button.dart';
 import '../../../core/widgets/verification_required_banner.dart';
 import '../../../data/models/crop.dart';
+import '../../../data/services/pricing_service.dart';
 import '../../../data/services/providers.dart';
 import '../providers/farmer_providers.dart';
 
@@ -31,6 +32,24 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
   final _quantity = TextEditingController();
   final _price = TextEditingController();
   bool _saving = false;
+  // Margin used for the live preview — seeded from the resolved
+  // crop in initState, may diverge if admin updates the listing
+  // mid-form.
+  double _marginPercent = PricingService.kDefaultPlatformMarginPercent;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Re-render the buyer-price panel whenever the user types.
+    _price.removeListener(_repaint);
+    _price.addListener(_repaint);
+    _quantity.removeListener(_repaint);
+    _quantity.addListener(_repaint);
+  }
+
+  void _repaint() {
+    if (mounted) setState(() {});
+  }
 
   @override
   void initState() {
@@ -50,6 +69,7 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
       _quantity.text = numLocalised(crop.expectedYieldKg);
       final mid = (crop.fairPriceLow + crop.fairPriceHigh) / 2;
       _price.text = numLocalised(mid > 0 ? mid : crop.costPerKg * 1.2);
+      _marginPercent = crop.platformMarginPercent;
       setState(() {}); // repaint the estimate panel with the seeded values
     });
   }
@@ -136,7 +156,12 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
             TextFormField(
               controller: _price,
               decoration: InputDecoration(
-                labelText: tr('বিক্রয় মূল্য (প্রতি কেজি)', 'Sale price (per kg)'),
+                labelText: tr('আপনার প্রত্যাশিত মূল্য (প্রতি কেজি)',
+                    'Your expected price (per kg)'),
+                helperText: tr(
+                  'এটিই আপনি প্রতি কেজিতে পাবেন। প্ল্যাটফর্ম ফি ক্রেতার ওপর যোগ করা হবে।',
+                  "This is what you'll receive per kg. The platform fee is added on top for the buyer.",
+                ),
                 suffixText: tr('টাকা', 'Tk'),
                 prefixIcon: const SizedBox(
                   width: 48,
@@ -159,28 +184,10 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
               validator: V.positiveNum,
             ),
             const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.accentBg,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.tips_and_updates_outlined,
-                      color: AppColors.accent),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      tr(
-                        'প্রত্যাশিত মোট মূল্য: ${Bn.taka(_estimate())}',
-                        'Expected total: ${Bn.taka(_estimate())}',
-                      ),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                ],
-              ),
+            _PriceBreakdownPanel(
+              farmerPricePerKg: Bn.parseDouble(_price.text) ?? 0,
+              quantityKg: Bn.parseDouble(_quantity.text) ?? 0,
+              marginPercent: _marginPercent,
             ),
             const SizedBox(height: 16),
             OrganicButton(
@@ -197,10 +204,166 @@ class _SellCropScreenState extends ConsumerState<SellCropScreen> {
     );
   }
 
-  double _estimate() {
-    final q = Bn.parseDouble(_quantity.text) ?? 0;
-    final p = Bn.parseDouble(_price.text) ?? 0;
-    return q * p;
+}
+
+/// Live preview of the three-line settlement: what the buyer pays,
+/// what the farmer earns, and the platform's cut. Updates on every
+/// keystroke in the price/quantity fields above. Shrinks to a
+/// "enter values to see your earnings" empty state when the inputs
+/// are blank or zero.
+class _PriceBreakdownPanel extends StatelessWidget {
+  const _PriceBreakdownPanel({
+    required this.farmerPricePerKg,
+    required this.quantityKg,
+    required this.marginPercent,
+  });
+
+  final double farmerPricePerKg;
+  final double quantityKg;
+  final double marginPercent;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasInput = farmerPricePerKg > 0 && quantityKg > 0;
+    final buyerPricePerKg =
+        PricingService.buyerPrice(farmerPricePerKg, marginPercent);
+    final platformPerKg =
+        PricingService.marginPerKg(farmerPricePerKg, marginPercent);
+    final farmerTotal = farmerPricePerKg * quantityKg;
+    final buyerTotal = buyerPricePerKg * quantityKg;
+    final platformTotal = platformPerKg * quantityKg;
+    final marginLabel = Bn.d(marginPercent.toStringAsFixed(0));
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.accentBg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.accentLight),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.receipt_long_outlined,
+                  color: AppColors.accent),
+              const SizedBox(width: 8),
+              Text(
+                tr('মূল্য বিভাজন', 'Price breakdown'),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          if (!hasInput) ...[
+            const SizedBox(height: 10),
+            Text(
+              tr(
+                'মূল্য ও পরিমাণ লিখুন — উপার্জন এখানে দেখানো হবে।',
+                "Enter price and quantity — your earnings will appear here.",
+              ),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+                height: 1.4,
+              ),
+            ),
+          ] else ...[
+            const SizedBox(height: 12),
+            _BreakdownRow(
+              label: tr('ক্রেতা প্রদান করবেন', 'Buyer pays'),
+              perKg: buyerPricePerKg,
+              total: buyerTotal,
+              accent: AppColors.textPrimary,
+            ),
+            const SizedBox(height: 6),
+            _BreakdownRow(
+              label: tr(
+                'প্ল্যাটফর্ম ফি ($marginLabel%)',
+                'Platform fee ($marginLabel%)',
+              ),
+              perKg: platformPerKg,
+              total: platformTotal,
+              accent: AppColors.textSecondary,
+            ),
+            const Divider(height: 18),
+            _BreakdownRow(
+              label: tr('আপনি পাবেন', 'You receive'),
+              perKg: farmerPricePerKg,
+              total: farmerTotal,
+              accent: AppColors.accent,
+              bold: true,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _BreakdownRow extends StatelessWidget {
+  const _BreakdownRow({
+    required this.label,
+    required this.perKg,
+    required this.total,
+    required this.accent,
+    this.bold = false,
+  });
+
+  final String label;
+  final double perKg;
+  final double total;
+  final Color accent;
+  final bool bold;
+
+  @override
+  Widget build(BuildContext context) {
+    final weight = bold ? FontWeight.w900 : FontWeight.w700;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 5,
+          child: Text(
+            label,
+            style: TextStyle(
+              color: bold ? AppColors.textPrimary : AppColors.textSecondary,
+              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+              fontSize: 13,
+            ),
+          ),
+        ),
+        Expanded(
+          flex: 4,
+          child: Text(
+            '৳${Bn.d(perKg.round())}/${tr('কেজি', 'kg')}',
+            textAlign: TextAlign.right,
+            style: TextStyle(
+              color: accent,
+              fontWeight: weight,
+              fontSize: 13,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          flex: 4,
+          child: Text(
+            Bn.taka(total),
+            textAlign: TextAlign.right,
+            style: TextStyle(
+              color: accent,
+              fontWeight: weight,
+              fontSize: bold ? 16 : 14,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 

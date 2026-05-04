@@ -48,9 +48,21 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
       final crop = await ref.read(cropRepositoryProvider).fetch(widget.cropId);
       if (crop == null) return;
 
-      final farmer =
-          await ref.read(userRepositoryProvider).fetch(crop.farmerId);
+      final farmer = await ref
+          .read(userRepositoryProvider)
+          .fetch(crop.farmerId);
 
+      // The buyer types the price they're willing to pay — that's
+      // already buyer-side (margin baked in). Back-out the farmer's
+      // earnings by reversing the listing's margin so the admin's
+      // settlement amount stays correct even if the buyer counter-
+      // offered below the listed price.
+      final offeredPrice =
+          Bn.parseDouble(_price.text) ?? crop.buyerPricePerKg;
+      final marginMul = 1 + crop.platformMarginPercent / 100;
+      final farmerPrice = marginMul <= 1
+          ? offeredPrice
+          : (offeredPrice / marginMul).roundToDouble();
       final order = PurchaseOrder(
         id: '',
         buyerId: me.uid,
@@ -60,8 +72,8 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
         cropId: crop.id,
         cropName: crop.cropName,
         quantityKg: Bn.parseDouble(_qty.text) ?? crop.quantityKg,
-        offeredPricePerKg:
-            Bn.parseDouble(_price.text) ?? crop.listedPricePerKg,
+        offeredPricePerKg: offeredPrice,
+        farmerPricePerKg: farmerPrice,
         status: OrderStatus.pending,
         createdAt: DateTime.now(),
         farmerLocation: crop.location,
@@ -99,15 +111,20 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
           final s = n.round().toString();
           return AppLocale.current == AppLocale.bn ? Bn.d(s) : s;
         }
+
         if (_qty.text.isEmpty) {
           _qty.text = numLocalised(crop.quantityKg);
         }
         if (_price.text.isEmpty) {
-          _price.text = numLocalised(crop.listedPricePerKg);
+          // Seed with the buyer-facing price — the farmer's expected
+          // price plus the platform margin. This is the single number
+          // the buyer should see + transact against.
+          _price.text = numLocalised(crop.buyerPricePerKg);
         }
 
-        final verified =
-            isFullyVerified(ref.watch(currentUserProvider).valueOrNull);
+        final verified = isFullyVerified(
+          ref.watch(currentUserProvider).valueOrNull,
+        );
         return AppScaffold(
           title: crop.cropName,
           child: Column(
@@ -117,17 +134,19 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
               if (crop.imageUrl != null) ...[
                 ClipRRect(
                   borderRadius: BorderRadius.circular(16),
-                  child: CachedNetworkImage(
-                    imageUrl: crop.imageUrl!,
+                  child: Container(
                     height: 200,
-                    fit: BoxFit.cover,
-                    placeholder: (_, __) => Container(
-                      height: 200,
-                      color: AppColors.border,
-                      alignment: Alignment.center,
-                      child: const CircularProgressIndicator(),
+                    color: AppColors.accentBg,
+                    child: CachedNetworkImage(
+                      imageUrl: crop.imageUrl!,
+                      fit: BoxFit.contain,
+                      placeholder: (_, __) => Container(
+                        color: AppColors.border,
+                        alignment: Alignment.center,
+                        child: const CircularProgressIndicator(),
+                      ),
+                      errorWidget: (_, __, ___) => const SizedBox.shrink(),
                     ),
-                    errorWidget: (_, __, ___) => const SizedBox.shrink(),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -146,14 +165,19 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(crop.cropName,
-                              style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                              )),
-                          Text(crop.variety,
-                              style: const TextStyle(
-                                  color: AppColors.textSecondary)),
+                          Text(
+                            crop.cropName,
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            crop.variety,
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
                           const SizedBox(height: 6),
                           Row(
                             children: [
@@ -182,23 +206,26 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
                     child: _Info(
                       label: tr('তালিকাভুক্ত দর', 'Listed price'),
                       value:
-                          '৳${Bn.d(crop.listedPricePerKg.round())}/${tr('কেজি', 'kg')}',
+                          '৳${Bn.d(crop.buyerPricePerKg.round())}/${tr('কেজি', 'kg')}',
                       accent: AppColors.accent,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
-              Text(tr('অফার পাঠান', 'Send offer'),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  )),
+              Text(
+                tr('অফার পাঠান', 'Send offer'),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               const SizedBox(height: 10),
               TextField(
                 controller: _qty,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 inputFormatters: LocaleDigitFormatter.list,
                 decoration: InputDecoration(
                   labelText: S.quantity,
@@ -208,12 +235,15 @@ class _CropDetailScreenState extends ConsumerState<CropDetailScreen> {
               const SizedBox(height: 10),
               TextField(
                 controller: _price,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 inputFormatters: LocaleDigitFormatter.list,
                 decoration: InputDecoration(
-                  labelText: tr('প্রস্তাবিত দর (প্রতি কেজি)',
-                      'Proposed price (per kg)'),
+                  labelText: tr(
+                    'প্রস্তাবিত দর (প্রতি কেজি)',
+                    'Proposed price (per kg)',
+                  ),
                   suffixText: tr('টাকা', 'BDT'),
                 ),
               ),
@@ -252,8 +282,7 @@ class _Info extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label,
-              style: const TextStyle(color: AppColors.textSecondary)),
+          Text(label, style: const TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 6),
           Text(
             value,

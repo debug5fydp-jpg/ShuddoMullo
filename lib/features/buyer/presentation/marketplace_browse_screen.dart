@@ -116,8 +116,8 @@ class _MarketplaceBrowseScreenState
       if (_locationFilter != null && c.location.trim() != _locationFilter) {
         return false;
       }
-      if (minP != null && c.listedPricePerKg < minP) return false;
-      if (maxP != null && c.listedPricePerKg > maxP) return false;
+      if (minP != null && c.buyerPricePerKg < minP) return false;
+      if (maxP != null && c.buyerPricePerKg > maxP) return false;
       return true;
     }).toList();
 
@@ -126,9 +126,9 @@ class _MarketplaceBrowseScreenState
         case _SortOption.newest:
           return b.createdAt.compareTo(a.createdAt);
         case _SortOption.priceAsc:
-          return a.listedPricePerKg.compareTo(b.listedPricePerKg);
+          return a.buyerPricePerKg.compareTo(b.buyerPricePerKg);
         case _SortOption.priceDesc:
-          return b.listedPricePerKg.compareTo(a.listedPricePerKg);
+          return b.buyerPricePerKg.compareTo(a.buyerPricePerKg);
         case _SortOption.quantityDesc:
           return b.quantityKg.compareTo(a.quantityKg);
       }
@@ -411,7 +411,7 @@ class _MarketplaceBrowseScreenState
                           cropName: c.cropName,
                           variety: c.variety,
                           quantityKg: c.quantityKg,
-                          price: c.listedPricePerKg,
+                          price: c.buyerPricePerKg,
                           location: c.location,
                           fairLow: c.fairPriceLow,
                           fairHigh: c.fairPriceHigh,

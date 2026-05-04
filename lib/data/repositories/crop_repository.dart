@@ -84,6 +84,17 @@ class CropRepository {
     );
   }
 
+  /// Admin-only: dial the platform margin for a single listing. Buyer
+  /// price + platform profit on every future order against this crop
+  /// will use the new value; orders already written keep their stamped
+  /// `farmerPricePerKg` unchanged so settlements stay locked.
+  Future<void> setPlatformMargin(String cropId, double marginPercent) async {
+    await _crops.doc(cropId).set(
+      {'platformMarginPercent': marginPercent},
+      SetOptions(merge: true),
+    );
+  }
+
   /// Save cost breakdown + recompute fair-price snapshot atomically. The
   /// derived fields (costPerKg, fairPriceLow/High) are written back to the
   /// crop doc so the dashboard doesn't need a second query.

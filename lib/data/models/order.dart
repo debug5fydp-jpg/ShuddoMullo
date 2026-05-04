@@ -52,6 +52,7 @@ class PurchaseOrder {
     this.deliverAt,
     this.paid = false,
     this.margin = 0, // buyer-side margin shown in the middleman list
+    this.farmerPricePerKg = 0,
   });
 
   final String id;
@@ -62,6 +63,8 @@ class PurchaseOrder {
   final String cropId;
   final String cropName;
   final double quantityKg;
+
+  /// What the buyer pays per kg — includes the platform margin.
   final double offeredPricePerKg;
   final OrderStatus status;
   final DateTime createdAt;
@@ -75,7 +78,22 @@ class PurchaseOrder {
   final bool paid;
   final double margin;
 
+  /// What the farmer earns per kg — captured at order time so the
+  /// admin's settlement amount is locked in even if the listing's
+  /// price or margin changes later. Older orders persisted before
+  /// this field was added fall back to [offeredPricePerKg] so they
+  /// still settle without a migration (admin profit reads as zero
+  /// for those legacy rows).
+  final double farmerPricePerKg;
+
   double get totalAmount => quantityKg * offeredPricePerKg;
+
+  /// Settlement: what the admin owes the farmer for this order.
+  double get farmerEarnings => quantityKg *
+      (farmerPricePerKg > 0 ? farmerPricePerKg : offeredPricePerKg);
+
+  /// Platform's cut on this order — `totalAmount - farmerEarnings`.
+  double get platformProfit => totalAmount - farmerEarnings;
 
   PurchaseOrder copyWith({
     OrderStatus? status,
@@ -83,6 +101,7 @@ class PurchaseOrder {
     DateTime? pickupAt,
     DateTime? deliverAt,
     bool? paid,
+    double? farmerPricePerKg,
   }) {
     return PurchaseOrder(
       id: id,
@@ -105,6 +124,7 @@ class PurchaseOrder {
       deliverAt: deliverAt ?? this.deliverAt,
       paid: paid ?? this.paid,
       margin: margin,
+      farmerPricePerKg: farmerPricePerKg ?? this.farmerPricePerKg,
     );
   }
 
@@ -132,6 +152,8 @@ class PurchaseOrder {
       deliverAt: (m['deliverAt'] as Timestamp?)?.toDate(),
       paid: m['paid'] as bool? ?? false,
       margin: (m['margin'] as num?)?.toDouble() ?? 0,
+      farmerPricePerKg:
+          (m['farmerPricePerKg'] as num?)?.toDouble() ?? 0,
     );
   }
 
@@ -155,5 +177,6 @@ class PurchaseOrder {
         if (deliverAt != null) 'deliverAt': Timestamp.fromDate(deliverAt!),
         'paid': paid,
         'margin': margin,
+        'farmerPricePerKg': farmerPricePerKg,
       };
 }

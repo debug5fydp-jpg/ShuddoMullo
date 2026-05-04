@@ -14,6 +14,7 @@ import '../../../core/widgets/status_chip.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/models/notification_item.dart';
 import '../../../data/models/order.dart';
+import '../../../data/models/user_profile.dart';
 import '../../../data/models/rating.dart';
 import '../../../data/services/providers.dart';
 import '../../payment/presentation/payment_sheet.dart';
@@ -118,17 +119,19 @@ class _OrderDetailBody extends ConsumerWidget {
             if (crop?.imageUrl != null) ...[
               ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: CachedNetworkImage(
-                  imageUrl: crop!.imageUrl!,
+                child: Container(
                   height: 200,
-                  fit: BoxFit.cover,
-                  placeholder: (_, __) => Container(
-                    height: 200,
-                    color: AppColors.border,
-                    alignment: Alignment.center,
-                    child: const CircularProgressIndicator(),
+                  color: AppColors.accentBg,
+                  child: CachedNetworkImage(
+                    imageUrl: crop!.imageUrl!,
+                    fit: BoxFit.contain,
+                    placeholder: (_, __) => Container(
+                      color: AppColors.border,
+                      alignment: Alignment.center,
+                      child: const CircularProgressIndicator(),
+                    ),
+                    errorWidget: (_, __, ___) => const SizedBox.shrink(),
                   ),
-                  errorWidget: (_, __, ___) => const SizedBox.shrink(),
                 ),
               ),
               const SizedBox(height: 12),
@@ -157,9 +160,7 @@ class _OrderDetailBody extends ConsumerWidget {
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(
                         crop!.variety,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                        ),
+                        style: const TextStyle(color: AppColors.textSecondary),
                       ),
                     ),
                   const SizedBox(height: 8),
@@ -266,46 +267,47 @@ class _PayNowCta extends ConsumerWidget {
       size: OrganicButtonSize.large,
       fullWidth: true,
       onPressed: () async {
-          final tx = await showPaymentSheet(
-            context,
-            orderId: order.id,
-            payerId: order.buyerId,
-            payeeId: order.farmerId,
-            amount: order.totalAmount,
-          );
-          if (tx == null) return;
+        final tx = await showPaymentSheet(
+          context,
+          orderId: order.id,
+          payerId: order.buyerId,
+          payeeId: order.farmerId,
+          amount: order.totalAmount,
+        );
+        if (tx == null) return;
 
-          // Ping the farmer so they see the payment landed without
-          // refreshing. Wrapped so a transient FCM blip doesn't hide
-          // the payment success snackbar.
-          try {
-            await ref.read(notificationServiceProvider).push(
-                  userId: order.farmerId,
-                  title: tr('পেমেন্ট পেয়েছেন',
-                      'Payment received'),
-                  body: tr(
-                    '${order.buyerName} ${Bn.taka(order.totalAmount)} পরিশোধ করেছেন।',
-                    '${order.buyerName} paid ${Bn.taka(order.totalAmount)}.',
-                  ),
-                  type: AppNotificationType.paymentReceived,
-                  route: '/farmer/order/${order.id}',
-                );
-          } on Object catch (e) {
-            debugPrint('[pay_now] farmer notify failed: $e');
-          }
-
-          if (!context.mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                tr(
-                  'পেমেন্ট সফল — এবার "পণ্য পেয়েছি" বোতাম চাপুন',
-                  'Payment successful — tap "Received" to close the order',
+        // Ping the farmer so they see the payment landed without
+        // refreshing. Wrapped so a transient FCM blip doesn't hide
+        // the payment success snackbar.
+        try {
+          await ref
+              .read(notificationServiceProvider)
+              .push(
+                userId: order.farmerId,
+                title: tr('পেমেন্ট পেয়েছেন', 'Payment received'),
+                body: tr(
+                  '${order.buyerName} ${Bn.taka(order.totalAmount)} পরিশোধ করেছেন।',
+                  '${order.buyerName} paid ${Bn.taka(order.totalAmount)}.',
                 ),
+                type: AppNotificationType.paymentReceived,
+                route: '/farmer/order/${order.id}',
+              );
+        } on Object catch (e) {
+          debugPrint('[pay_now] farmer notify failed: $e');
+        }
+
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              tr(
+                'পেমেন্ট সফল — এবার "পণ্য পেয়েছি" বোতাম চাপুন',
+                'Payment successful — tap "Received" to close the order',
               ),
             ),
-          );
-        },
+          ),
+        );
+      },
     );
   }
 }
@@ -335,9 +337,7 @@ class _RatingCta extends ConsumerWidget {
       data: (hasRated) {
         if (hasRated) {
           return FutureBuilder<List<Rating>>(
-            future: ref
-                .read(ratingRepositoryProvider)
-                .getByOrder(order.id),
+            future: ref.read(ratingRepositoryProvider).getByOrder(order.id),
             builder: (context, snap) {
               final ratings = snap.data ?? const <Rating>[];
               int stars = 0;
@@ -361,8 +361,11 @@ class _RatingCta extends ConsumerWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.check_circle,
-                        size: 18, color: AppColors.success),
+                    const Icon(
+                      Icons.check_circle,
+                      size: 18,
+                      color: AppColors.success,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -508,12 +511,27 @@ class _CallButton extends StatelessWidget {
 
 // ── Price summary ─────────────────────────────────────────────────────────
 
-class _PriceSummary extends StatelessWidget {
+/// Role-aware price summary:
+///   • buyer    → "you pay" total only
+///   • farmer   → "you receive" + platform fee + buyer-paid total
+///   • admin    → full split (buyer paid / farmer earns / platform keeps)
+///
+/// Legacy orders persisted before `farmerPricePerKg` was introduced
+/// fall back to the simple total — there's nothing meaningful to
+/// split for those rows.
+class _PriceSummary extends ConsumerWidget {
   const _PriceSummary({required this.order});
   final PurchaseOrder order;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final me = ref.watch(currentUserProvider).valueOrNull;
+    final hasSplit = order.farmerPricePerKg > 0 &&
+        order.farmerPricePerKg != order.offeredPricePerKg;
+
+    final isFarmer = me?.uid == order.farmerId;
+    final isBuyer = me?.uid == order.buyerId;
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -522,40 +540,105 @@ class _PriceSummary extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _Row(
-            label: tr('পরিমাণ', 'Quantity'),
-            value: Bn.kg(order.quantityKg),
-          ),
+          _Row(label: tr('পরিমাণ', 'Quantity'), value: Bn.kg(order.quantityKg)),
           const SizedBox(height: 4),
           _Row(
-            label: tr('প্রস্তাবিত মূল্য', 'Offered Price'),
-            value: tr(
-              '${Bn.d(order.offeredPricePerKg.round())} টাকা/কেজি',
-              '${Bn.d(order.offeredPricePerKg.round())} Taka/kg',
-            ),
+            label: tr('প্রতি কেজি', 'Per kg'),
+            value:
+                '৳${Bn.d(order.offeredPricePerKg.round())}/${tr('কেজি', 'kg')}',
           ),
           const Divider(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  tr('মোট মূল্য', 'Total Price'),
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w800, fontSize: 15),
-                ),
-              ),
-              Text(
-                Bn.taka(order.totalAmount),
-                style: const TextStyle(
-                  color: AppColors.accentLight,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
+          if (hasSplit && isFarmer) ...[
+            _SplitRow(
+              label: tr('আপনি পাবেন', 'You receive'),
+              amount: order.farmerEarnings,
+              accent: AppColors.accent,
+              big: true,
+            ),
+            const SizedBox(height: 8),
+            _SplitRow(
+              label: tr('প্ল্যাটফর্ম ফি', 'Platform fee'),
+              amount: order.platformProfit,
+              accent: AppColors.textSecondary,
+            ),
+            const SizedBox(height: 8),
+            _SplitRow(
+              label: tr('ক্রেতা মোট প্রদান করবেন', 'Buyer pays in total'),
+              amount: order.totalAmount,
+              accent: AppColors.textPrimary,
+            ),
+          ] else if (hasSplit && me?.role == UserRole.admin) ...[
+            _SplitRow(
+              label: tr('ক্রেতা প্রদান করেন', 'Buyer pays'),
+              amount: order.totalAmount,
+              accent: AppColors.textPrimary,
+              big: true,
+            ),
+            const SizedBox(height: 8),
+            _SplitRow(
+              label: tr('কৃষককে দিতে হবে', 'Pay farmer'),
+              amount: order.farmerEarnings,
+              accent: AppColors.accent,
+            ),
+            const SizedBox(height: 8),
+            _SplitRow(
+              label: tr('প্ল্যাটফর্ম মুনাফা', 'Platform profit'),
+              amount: order.platformProfit,
+              accent: AppColors.statPurple,
+            ),
+          ] else ...[
+            // Buyer view + legacy orders — just the bottom line.
+            _SplitRow(
+              label: isBuyer
+                  ? tr('আপনি প্রদান করবেন', 'You pay')
+                  : tr('মোট মূল্য', 'Total Price'),
+              amount: order.totalAmount,
+              accent: AppColors.accentLight,
+              big: true,
+            ),
+          ],
         ],
       ),
+    );
+  }
+}
+
+class _SplitRow extends StatelessWidget {
+  const _SplitRow({
+    required this.label,
+    required this.amount,
+    required this.accent,
+    this.big = false,
+  });
+
+  final String label;
+  final double amount;
+  final Color accent;
+  final bool big;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontWeight: big ? FontWeight.w800 : FontWeight.w700,
+              fontSize: big ? 15 : 13,
+              color: big ? AppColors.textPrimary : AppColors.textSecondary,
+            ),
+          ),
+        ),
+        Text(
+          Bn.taka(amount),
+          style: TextStyle(
+            color: accent,
+            fontSize: big ? 20 : 15,
+            fontWeight: big ? FontWeight.w900 : FontWeight.w800,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -575,10 +658,7 @@ class _Row extends StatelessWidget {
             style: const TextStyle(color: AppColors.textSecondary),
           ),
         ),
-        Text(
-          value,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
       ],
     );
   }
@@ -593,10 +673,14 @@ class _DeliveryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final modeLabel = switch (order.deliveryMode) {
-      DeliveryMode.buyerPickup =>
-        tr('ব্যবসায়ী পিকআপ করবে', 'Buyer will pick up'),
-      DeliveryMode.farmerDeliver =>
-        tr('কৃষক পৌঁছে দেবে', 'Farmer will deliver'),
+      DeliveryMode.buyerPickup => tr(
+        'ব্যবসায়ী পিকআপ করবে',
+        'Buyer will pick up',
+      ),
+      DeliveryMode.farmerDeliver => tr(
+        'কৃষক পৌঁছে দেবে',
+        'Farmer will deliver',
+      ),
     };
     return Container(
       padding: const EdgeInsets.all(14),
@@ -718,13 +802,13 @@ class _StatusTimeline extends StatelessWidget {
   ];
 
   static Map<OrderStatus, String> get _labels => <OrderStatus, String>{
-        OrderStatus.pending: tr('অপেক্ষমাণ', 'Pending'),
-        OrderStatus.discussion: tr('আলোচনা', 'Discussion'),
-        OrderStatus.accepted: tr('নিশ্চিত', 'Accepted'),
-        OrderStatus.pickup: tr('পিক-আপ', 'Pickup'),
-        OrderStatus.transport: tr('পরিবহনে', 'In Transit'),
-        OrderStatus.completed: tr('সম্পন্ন', 'Completed'),
-      };
+    OrderStatus.pending: tr('অপেক্ষমাণ', 'Pending'),
+    OrderStatus.discussion: tr('আলোচনা', 'Discussion'),
+    OrderStatus.accepted: tr('নিশ্চিত', 'Accepted'),
+    OrderStatus.pickup: tr('পিক-আপ', 'Pickup'),
+    OrderStatus.transport: tr('পরিবহনে', 'In Transit'),
+    OrderStatus.completed: tr('সম্পন্ন', 'Completed'),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -909,18 +993,9 @@ class _TimelineRow extends StatelessWidget {
               Container(
                 width: 14,
                 height: 14,
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               ),
-              if (!isLast)
-                Expanded(
-                  child: Container(
-                    width: 2,
-                    color: color,
-                  ),
-                ),
+              if (!isLast) Expanded(child: Container(width: 2, color: color)),
             ],
           ),
           const SizedBox(width: 12),

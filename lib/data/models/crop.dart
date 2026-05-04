@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../services/pricing_service.dart';
+
 /// A crop record owned by a single farmer. Lifecycle:
 ///   draft  → farmer is still adding costs
 ///   active → visible on marketplace, buyers can send requests
@@ -29,6 +31,8 @@ class Crop {
     this.fairPriceLow = 0,
     this.fairPriceHigh = 0,
     this.marketPrice = 0,
+    this.platformMarginPercent =
+        PricingService.kDefaultPlatformMarginPercent,
     this.qualityLabel, // "ভালো" | "মাঝারি" | "নিম্ন"
     this.imageUrl,
   });
@@ -48,8 +52,25 @@ class Crop {
   final double fairPriceLow;
   final double fairPriceHigh;
   final double marketPrice;
+
+  /// Platform markup applied on top of [listedPricePerKg] when shown
+  /// to buyers. Defaults to [PricingService.kDefaultPlatformMarginPercent].
+  /// Admin can override per-listing from the admin listing detail.
+  final double platformMarginPercent;
   final String? qualityLabel;
   final String? imageUrl;
+
+  /// Alias for [listedPricePerKg] — what the farmer earns per kg.
+  /// Use this in farmer-facing UI to make the contract explicit.
+  double get farmerPricePerKg => listedPricePerKg;
+
+  /// What a buyer sees + pays per kg, with the platform margin baked in.
+  double get buyerPricePerKg =>
+      PricingService.buyerPrice(listedPricePerKg, platformMarginPercent);
+
+  /// Platform's per-kg cut on this listing.
+  double get platformMarginPerKg =>
+      PricingService.marginPerKg(listedPricePerKg, platformMarginPercent);
 
   Crop copyWith({
     CropStatus? status,
@@ -59,6 +80,7 @@ class Crop {
     double? fairPriceHigh,
     double? marketPrice,
     double? quantityKg,
+    double? platformMarginPercent,
     String? qualityLabel,
     String? imageUrl,
   }) {
@@ -78,6 +100,8 @@ class Crop {
       fairPriceLow: fairPriceLow ?? this.fairPriceLow,
       fairPriceHigh: fairPriceHigh ?? this.fairPriceHigh,
       marketPrice: marketPrice ?? this.marketPrice,
+      platformMarginPercent:
+          platformMarginPercent ?? this.platformMarginPercent,
       qualityLabel: qualityLabel ?? this.qualityLabel,
       imageUrl: imageUrl ?? this.imageUrl,
     );
@@ -102,6 +126,12 @@ class Crop {
       fairPriceLow: (m['fairPriceLow'] as num?)?.toDouble() ?? 0,
       fairPriceHigh: (m['fairPriceHigh'] as num?)?.toDouble() ?? 0,
       marketPrice: (m['marketPrice'] as num?)?.toDouble() ?? 0,
+      // Older listings predate the margin field — fall back to the
+      // current default so historical crops still surface a buyer
+      // price without a backfill migration.
+      platformMarginPercent: (m['platformMarginPercent'] as num?)
+              ?.toDouble() ??
+          PricingService.kDefaultPlatformMarginPercent,
       qualityLabel: m['qualityLabel'] as String?,
       imageUrl: m['imageUrl'] as String?,
     );
@@ -122,6 +152,7 @@ class Crop {
         'fairPriceLow': fairPriceLow,
         'fairPriceHigh': fairPriceHigh,
         'marketPrice': marketPrice,
+        'platformMarginPercent': platformMarginPercent,
         if (qualityLabel != null) 'qualityLabel': qualityLabel,
         if (imageUrl != null) 'imageUrl': imageUrl,
       };

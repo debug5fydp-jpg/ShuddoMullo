@@ -13,6 +13,7 @@ import '../../../core/widgets/crop_icon.dart';
 import '../../../core/widgets/organic_button.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/models/notification_item.dart';
+import '../../../data/services/pricing_service.dart';
 import '../../../data/services/providers.dart';
 import '../providers/admin_providers.dart';
 
@@ -72,7 +73,9 @@ class AdminListingDetailScreen extends ConsumerWidget {
           return Scaffold(
             backgroundColor: AppColors.background,
             appBar: AppBar(title: Text(tr('লিস্টিং', 'Listing'))),
-            body: Center(child: Text(tr('লিস্টিং পাওয়া যায়নি', 'Listing not found'))),
+            body: Center(
+              child: Text(tr('লিস্টিং পাওয়া যায়নি', 'Listing not found')),
+            ),
           );
         }
 
@@ -89,17 +92,19 @@ class AdminListingDetailScreen extends ConsumerWidget {
               if (crop.imageUrl != null) ...[
                 ClipRRect(
                   borderRadius: BorderRadius.circular(16),
-                  child: CachedNetworkImage(
-                    imageUrl: crop.imageUrl!,
+                  child: Container(
                     height: 200,
-                    fit: BoxFit.cover,
-                    placeholder: (_, __) => Container(
-                      height: 200,
-                      color: AppColors.border,
-                      alignment: Alignment.center,
-                      child: const CircularProgressIndicator(),
+                    color: AppColors.accentBg,
+                    child: CachedNetworkImage(
+                      imageUrl: crop.imageUrl!,
+                      fit: BoxFit.contain,
+                      placeholder: (_, __) => Container(
+                        color: AppColors.border,
+                        alignment: Alignment.center,
+                        child: const CircularProgressIndicator(),
+                      ),
+                      errorWidget: (_, __, ___) => const SizedBox.shrink(),
                     ),
-                    errorWidget: (_, __, ___) => const SizedBox.shrink(),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -158,10 +163,7 @@ class AdminListingDetailScreen extends ConsumerWidget {
                     label: tr('নাম', 'Name'),
                     value: farmer?.name ?? tr('— লোড হচ্ছে —', '— loading —'),
                   ),
-                  _KV(
-                    label: tr('ফোন', 'Phone'),
-                    value: farmer?.phone ?? '—',
-                  ),
+                  _KV(label: tr('ফোন', 'Phone'), value: farmer?.phone ?? '—'),
                   _KV(
                     label: tr('গ্রাম / ইউনিয়ন', 'Village / Union'),
                     value: farmer == null
@@ -181,14 +183,31 @@ class AdminListingDetailScreen extends ConsumerWidget {
                     value: Bn.kg(crop.quantityKg),
                   ),
                   _KV(
-                    label: tr('তালিকাভুক্ত দর', 'Listed price'),
-                    value: '৳${Bn.d(crop.listedPricePerKg.round())}/${tr('কেজি', 'kg')}',
+                    label: tr('কৃষকের প্রত্যাশিত দর', "Farmer's price"),
+                    value:
+                        '৳${Bn.d(crop.listedPricePerKg.round())}/${tr('কেজি', 'kg')}',
+                  ),
+                  _KV(
+                    label: tr(
+                      'প্ল্যাটফর্ম মার্জিন',
+                      'Platform margin',
+                    ),
+                    value:
+                        '${Bn.d(crop.platformMarginPercent.toStringAsFixed(0))}% '
+                        '(৳${Bn.d(crop.platformMarginPerKg.round())}/${tr('কেজি', 'kg')})',
+                  ),
+                  _KV(
+                    label: tr('ক্রেতার দর', 'Buyer price'),
+                    value:
+                        '৳${Bn.d(crop.buyerPricePerKg.round())}/${tr('কেজি', 'kg')}',
                     accent: AppColors.accent,
                   ),
                   _KV(
-                    label: tr('ShuddhoMullo ন্যায্য দর', 'ShuddhoMullo fair price'),
-                    value: Bn.priceRange(
-                        crop.fairPriceLow, crop.fairPriceHigh),
+                    label: tr(
+                      'ShuddhoMullo ন্যায্য দর',
+                      'ShuddhoMullo fair price',
+                    ),
+                    value: Bn.priceRange(crop.fairPriceLow, crop.fairPriceHigh),
                   ),
                   _KV(
                     label: tr('খরচ/কেজি', 'Cost/kg'),
@@ -201,6 +220,15 @@ class AdminListingDetailScreen extends ConsumerWidget {
                     value: formatDateBn(crop.createdAt),
                   ),
                 ],
+              ),
+              const SizedBox(height: 12),
+
+              // Per-listing margin override — admin can dial the
+              // platform's cut up or down for this specific crop.
+              _MarginEditorCard(
+                key: ValueKey(
+                    'margin-${crop.id}-${crop.platformMarginPercent}'),
+                crop: crop,
               ),
               const SizedBox(height: 12),
 
@@ -227,19 +255,23 @@ class AdminListingDetailScreen extends ConsumerWidget {
                       context,
                       title: tr('নিশ্চিত?', 'Are you sure?'),
                       message: tr(
-                          'এই লিস্টিংটি "বিক্রি হয়েছে" হিসেবে চিহ্নিত করা হবে।',
-                          'This listing will be marked as "sold".'),
+                        'এই লিস্টিংটি "বিক্রি হয়েছে" হিসেবে চিহ্নিত করা হবে।',
+                        'This listing will be marked as "sold".',
+                      ),
                       confirmLabel: tr('চিহ্নিত করুন', 'Mark'),
                     );
                     if (!ok) return;
-                    await ref
-                        .read(cropRepositoryProvider)
-                        .markSold(crop.id);
+                    await ref.read(cropRepositoryProvider).markSold(crop.id);
                     ref.invalidate(adminCropProvider(cropId));
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(tr('লিস্টিং বিক্রি হিসেবে চিহ্নিত হয়েছে', 'Listing marked as sold')),
+                        content: Text(
+                          tr(
+                            'লিস্টিং বিক্রি হিসেবে চিহ্নিত হয়েছে',
+                            'Listing marked as sold',
+                          ),
+                        ),
                       ),
                     );
                   },
@@ -256,8 +288,9 @@ class AdminListingDetailScreen extends ConsumerWidget {
                     context,
                     title: tr('লিস্টিং মুছবেন?', 'Delete listing?'),
                     message: tr(
-                        'এই ক্রিয়াটি আর ফিরিয়ে আনা যাবে না। নিশ্চিত?',
-                        'This action cannot be undone. Are you sure?'),
+                      'এই ক্রিয়াটি আর ফিরিয়ে আনা যাবে না। নিশ্চিত?',
+                      'This action cannot be undone. Are you sure?',
+                    ),
                     confirmLabel: tr('মুছে ফেলুন', 'Delete'),
                     confirmColor: AppColors.error,
                   );
@@ -266,7 +299,9 @@ class AdminListingDetailScreen extends ConsumerWidget {
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(tr('লিস্টিং মুছে ফেলা হয়েছে', 'Listing deleted')),
+                      content: Text(
+                        tr('লিস্টিং মুছে ফেলা হয়েছে', 'Listing deleted'),
+                      ),
                     ),
                   );
                   if (context.canPop()) {
@@ -364,20 +399,20 @@ class _StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (label, fg, bg) = switch (status) {
       CropStatus.active => (
-          tr('সক্রিয়', 'Active'),
-          AppColors.statusCompleted,
-          AppColors.statusCompletedBg,
-        ),
+        tr('সক্রিয়', 'Active'),
+        AppColors.statusCompleted,
+        AppColors.statusCompletedBg,
+      ),
       CropStatus.draft => (
-          tr('ড্রাফট', 'Draft'),
-          AppColors.statusPending,
-          AppColors.statusPendingBg,
-        ),
+        tr('ড্রাফট', 'Draft'),
+        AppColors.statusPending,
+        AppColors.statusPendingBg,
+      ),
       CropStatus.sold => (
-          tr('বিক্রীত', 'Sold'),
-          AppColors.textSecondary,
-          AppColors.border,
-        ),
+        tr('বিক্রীত', 'Sold'),
+        AppColors.textSecondary,
+        AppColors.border,
+      ),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -387,11 +422,7 @@ class _StatusBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          color: fg,
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
-        ),
+        style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w800),
       ),
     );
   }
@@ -435,10 +466,9 @@ class _MarketPriceCardState extends ConsumerState<_MarketPriceCard> {
     if (value == null || value <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(tr(
-            'বৈধ বাজার মূল্য দিন',
-            'Enter a valid market price',
-          )),
+          content: Text(
+            tr('বৈধ বাজার মূল্য দিন', 'Enter a valid market price'),
+          ),
         ),
       );
       return;
@@ -451,7 +481,9 @@ class _MarketPriceCardState extends ConsumerState<_MarketPriceCard> {
 
       // Ping the farmer so they can proceed to cost entry.
       try {
-        await ref.read(notificationServiceProvider).push(
+        await ref
+            .read(notificationServiceProvider)
+            .push(
               userId: widget.crop.farmerId,
               title: tr('বাজার মূল্য সেট হয়েছে', 'Market price set'),
               body: tr(
@@ -468,17 +500,16 @@ class _MarketPriceCardState extends ConsumerState<_MarketPriceCard> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(tr(
-            'বাজার মূল্য সংরক্ষিত হয়েছে',
-            'Market price saved',
-          )),
+          content: Text(
+            tr('বাজার মূল্য সংরক্ষিত হয়েছে', 'Market price saved'),
+          ),
         ),
       );
     } on Object catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -538,8 +569,10 @@ class _MarketPriceCardState extends ConsumerState<_MarketPriceCard> {
             decoration: InputDecoration(
               filled: true,
               fillColor: Colors.white,
-              labelText: tr('বাজার মূল্য (প্রতি কেজি)',
-                  'Market price (per kg)'),
+              labelText: tr(
+                'বাজার মূল্য (প্রতি কেজি)',
+                'Market price (per kg)',
+              ),
               suffixText: tr('টাকা', 'Tk'),
               prefixIcon: const Icon(Icons.attach_money),
             ),
@@ -554,6 +587,184 @@ class _MarketPriceCardState extends ConsumerState<_MarketPriceCard> {
             fullWidth: true,
             loading: _saving,
             onPressed: _save,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Per-listing margin slider. Reads / writes `crop.platformMarginPercent`
+/// via CropRepository.setPlatformMargin. Range is bounded by
+/// [PricingService.kMinMarginPercent] / [kMaxMarginPercent]. Live
+/// preview shows the buyer-facing price as the slider moves.
+class _MarginEditorCard extends ConsumerStatefulWidget {
+  const _MarginEditorCard({super.key, required this.crop});
+  final Crop crop;
+
+  @override
+  ConsumerState<_MarginEditorCard> createState() => _MarginEditorCardState();
+}
+
+class _MarginEditorCardState extends ConsumerState<_MarginEditorCard> {
+  late double _margin;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _margin = widget.crop.platformMarginPercent
+        .clamp(PricingService.kMinMarginPercent,
+            PricingService.kMaxMarginPercent);
+  }
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    try {
+      await ref
+          .read(cropRepositoryProvider)
+          .setPlatformMargin(widget.crop.id, _margin);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('মার্জিন আপডেট হয়েছে', 'Margin updated'))),
+      );
+    } on Object catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final farmerPrice = widget.crop.listedPricePerKg;
+    final buyerPrice = PricingService.buyerPrice(farmerPrice, _margin);
+    final perKgFee = PricingService.marginPerKg(farmerPrice, _margin);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.tune, color: AppColors.accent),
+              const SizedBox(width: 8),
+              Text(
+                tr('প্ল্যাটফর্ম মার্জিন', 'Platform margin'),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '${Bn.d(_margin.toStringAsFixed(0))}%',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.accent,
+                ),
+              ),
+            ],
+          ),
+          Slider(
+            value: _margin,
+            min: PricingService.kMinMarginPercent,
+            max: PricingService.kMaxMarginPercent,
+            divisions:
+                (PricingService.kMaxMarginPercent).round(),
+            activeColor: AppColors.accent,
+            onChanged: _saving ? null : (v) => setState(() => _margin = v),
+          ),
+          if (farmerPrice > 0) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    tr('কৃষক পাবেন', 'Farmer earns'),
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+                Text(
+                  '৳${Bn.d(farmerPrice.round())}/${tr('কেজি', 'kg')}',
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    tr('প্ল্যাটফর্ম ফি', 'Platform fee'),
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+                Text(
+                  '৳${Bn.d(perKgFee.round())}/${tr('কেজি', 'kg')}',
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ],
+            ),
+            const Divider(height: 18),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    tr('ক্রেতা প্রদান করবেন', 'Buyer pays'),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+                Text(
+                  '৳${Bn.d(buyerPrice.round())}/${tr('কেজি', 'kg')}',
+                  style: const TextStyle(
+                    color: AppColors.accent,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+          ] else
+            Text(
+              tr(
+                'কৃষক এখনো প্রত্যাশিত দর সেট করেননি — তিনি সেট করার পর প্রিভিউ দেখাবে।',
+                "Farmer hasn't set their expected price yet — preview will appear once they do.",
+              ),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
+            ),
+          const SizedBox(height: 14),
+          OrganicButton(
+            label: tr('মার্জিন আপডেট করুন', 'Update margin'),
+            icon: Icons.save_outlined,
+            size: OrganicButtonSize.medium,
+            fullWidth: true,
+            loading: _saving,
+            onPressed: _margin == widget.crop.platformMarginPercent
+                ? null
+                : _save,
           ),
         ],
       ),
