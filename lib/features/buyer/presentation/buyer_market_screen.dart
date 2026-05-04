@@ -319,46 +319,21 @@ class _MarketCard extends ConsumerWidget {
     return sum / crops.length;
   }
 
-  double get avgFairLow {
-    if (crops.isEmpty) return 0;
-    return crops.fold<double>(0, (s, c) => s + (c.fairPriceLow as double)) /
-        crops.length;
-  }
-
-  double get avgFairHigh {
+  /// Average buyer-facing price across the listings on this card —
+  /// what a buyer would actually pay (farmer expected price + the
+  /// platform margin). Replaces the previous fair-price exposure;
+  /// the fair-price calculation is the farmer's pricing tool, never
+  /// shown to buyers.
+  double get avgListed {
     if (crops.isEmpty) return 0;
     return crops.fold<double>(
-            0, (s, c) => s + (c.fairPriceHigh as double)) /
+            0, (s, c) => s + (c.buyerPricePerKg as double)) /
         crops.length;
   }
 
-  double get margin => avgLocal - avgFairLow;
-
-  /// Route label showing the farmer's origin on the left and the
-  /// signed-in buyer's own village/union on the right. Used to read
-  /// `origin → Dhaka` for everyone — the destination is now pulled
-  /// from the buyer's profile so it reflects where *they* are
-  /// actually taking the crop.
-  String _routeFor(String? destination) {
-    final origin = crops.first.location as String;
-    final dest = (destination ?? '').trim();
-    if (origin.isEmpty && dest.isEmpty) {
-      return tr('বাজার রুট', 'Market route');
-    }
-    if (dest.isEmpty) return origin;
-    if (origin.isEmpty) return dest;
-    return '$origin→$dest';
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final me = ref.watch(currentUserProvider).valueOrNull;
-    // Prefer the buyer's village, fall back to union if the village is
-    // empty (some older accounts only filled the union field).
-    final destination = (me?.village.isNotEmpty ?? false)
-        ? me!.village
-        : (me?.union ?? '');
-    final route = _routeFor(destination);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -407,40 +382,13 @@ class _MarketCard extends ConsumerWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _RateBox(
-                  label: S.fairRate,
-                  value:
-                      '৳${Bn.d(avgFairLow.round())}-${Bn.d(avgFairHigh.round())}/${tr('কেজি', 'kg')}',
+                  label: tr('তালিকাভুক্ত দর', 'Listed price'),
+                  value: '৳${Bn.d(avgListed.round())}/${tr('কেজি', 'kg')}',
                   bg: AppColors.accentBg,
                   fg: AppColors.accentLight,
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.statPurpleBg,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${S.averageMargin} ($route)',
-                    style: const TextStyle(color: AppColors.statPurple),
-                  ),
-                ),
-                Text(
-                  '৳${Bn.d(margin.abs().round())}/${tr('কেজি', 'kg')}',
-                  style: const TextStyle(
-                    color: AppColors.statPurple,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
-                  ),
-                ),
-              ],
-            ),
           ),
           const SizedBox(height: 12),
           OrganicButton(

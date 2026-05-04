@@ -413,8 +413,7 @@ class _MarketplaceBrowseScreenState
                           quantityKg: c.quantityKg,
                           price: c.buyerPricePerKg,
                           location: c.location,
-                          fairLow: c.fairPriceLow,
-                          fairHigh: c.fairPriceHigh,
+                          marketPrice: c.marketPrice,
                           imageUrl: c.imageUrl,
                         ),
                       ),
@@ -591,8 +590,7 @@ class _MarketTile extends StatelessWidget {
     required this.quantityKg,
     required this.price,
     required this.location,
-    required this.fairLow,
-    required this.fairHigh,
+    required this.marketPrice,
     this.imageUrl,
   });
 
@@ -602,8 +600,11 @@ class _MarketTile extends StatelessWidget {
   final double quantityKg;
   final double price;
   final String location;
-  final double fairLow;
-  final double fairHigh;
+  // Today's bazar mulyo (admin-stamped) — shown alongside the
+  // farmer's listed price so the buyer can sanity-check the rate.
+  // The internal "fair-price" calculation is intentionally NOT
+  // surfaced here; that's the farmer's pricing tool.
+  final double marketPrice;
   final String? imageUrl;
 
   @override
@@ -714,7 +715,7 @@ class _MarketTile extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (fairHigh > 0) ...[
+                if (marketPrice > 0) ...[
                   const SizedBox(height: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -724,7 +725,7 @@ class _MarketTile extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      '${tr('ন্যায্য দর', 'Fair')}: ৳${Bn.d(fairLow.round())}–${Bn.d(fairHigh.round())}',
+                      '${tr('বাজার দর', 'Market')}: ৳${Bn.d(marketPrice.round())}/${tr('কেজি', 'kg')}',
                       style: const TextStyle(
                         color: AppColors.accent,
                         fontSize: 12,
