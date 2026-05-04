@@ -9,6 +9,8 @@ import '../models/user_profile.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/crop_repository.dart';
 import '../repositories/order_repository.dart';
+import '../repositories/platform_config_repository.dart';
+import '../repositories/support_chat_repository.dart';
 import '../repositories/transaction_repository.dart';
 import '../repositories/user_repository.dart';
 import 'cloudinary_service.dart';
@@ -86,6 +88,26 @@ final orderRepositoryProvider = Provider<OrderRepository>(
 
 final transactionRepositoryProvider = Provider<TransactionRepository>(
   (ref) => TransactionRepository(ref.watch(firestoreProvider)),
+);
+
+final supportChatRepositoryProvider = Provider<SupportChatRepository>(
+  (ref) => SupportChatRepository(
+    ref.watch(firestoreProvider),
+    ref.watch(notificationServiceProvider),
+    ref.watch(userRepositoryProvider),
+  ),
+);
+
+final platformConfigRepositoryProvider =
+    Provider<PlatformConfigRepository>(
+  (ref) => PlatformConfigRepository(ref.watch(firestoreProvider)),
+);
+
+/// Streams the global platform margin (percent). Falls back to the
+/// hardcoded default when the admin hasn't configured anything yet.
+final platformMarginProvider = StreamProvider<double>(
+  (ref) =>
+      ref.watch(platformConfigRepositoryProvider).watchPlatformMargin(),
 );
 
 // ── Auth state ─────────────────────────────────────────────────────────────

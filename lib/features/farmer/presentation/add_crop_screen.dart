@@ -11,6 +11,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
+import '../../../core/utils/land_units.dart';
 import '../../../core/utils/locale_digit_formatter.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
@@ -39,6 +40,7 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
   final _land = TextEditingController();
   final _yield = TextEditingController();
   final _location = TextEditingController();
+  LandUnit _landUnit = LandUnit.shotok;
   bool _saving = false;
   XFile? _pickedImage;
 
@@ -88,6 +90,10 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
         _name.text = (map['name'] as String?) ?? '';
         _variety.text = (map['variety'] as String?) ?? '';
         _land.text = (map['land'] as String?) ?? '';
+        _landUnit = LandUnit.values.firstWhere(
+          (u) => u.name == map['landUnit'],
+          orElse: () => LandUnit.shotok,
+        );
         _yield.text = (map['yield'] as String?) ?? '';
         _location.text = (map['location'] as String?) ?? '';
         _draftRestored = true;
@@ -100,8 +106,7 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
   void _scheduleDraftSave() {
     // Debounce so we don't thrash SharedPreferences on every keystroke.
     _draftDebounce?.cancel();
-    _draftDebounce =
-        Timer(const Duration(milliseconds: 400), _persistDraft);
+    _draftDebounce = Timer(const Duration(milliseconds: 400), _persistDraft);
   }
 
   Future<void> _persistDraft() async {
@@ -111,14 +116,15 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
       'name': _name.text,
       'variety': _variety.text,
       'land': _land.text,
+      'landUnit': _landUnit.name,
       'yield': _yield.text,
       'location': _location.text,
     };
     // Skip writes when the whole form is empty — avoids keeping a stale
     // empty blob on disk after _clearDraft.
-    final anyFilled = payload.values
-        .whereType<String>()
-        .any((v) => v.trim().isNotEmpty);
+    final anyFilled = payload.values.whereType<String>().any(
+      (v) => v.trim().isNotEmpty,
+    );
     final prefs = await SharedPreferences.getInstance();
     if (!anyFilled) {
       await prefs.remove(key);
@@ -146,10 +152,19 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
     if (!_formKey.currentState!.validate()) return;
     final me = ref.read(currentUserProvider).valueOrNull;
     if (me == null) return;
-    // Defence-in-depth — the banner also disables the submit button, but
-    // guard the handler too in case someone bypasses via a stale
-    // currentUserProvider snapshot.
-    if (!isFullyVerified(me)) return;
+    if (!isFullyVerified(me)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            tr(
+              'ফসল সংরক্ষণ করতে আগে NID তথ্য পূরণ ও যাচাই করুন',
+              'Please fill and verify your NID before saving a crop',
+            ),
+          ),
+        ),
+      );
+      return;
+    }
     setState(() => _saving = true);
     try {
       // Upload the picked photo first so the crop doc gets written with
@@ -163,22 +178,31 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
       }
 
       final expectedYield = Bn.parseDouble(_yield.text)!;
+      final landValue = Bn.parseDouble(_land.text)!;
+      // Snapshot the active global platform margin so this listing
+      // launches with whatever rate the admin has set today. Future
+      // global changes will fan out via the dashboard's batch write;
+      // this initial read just makes sure brand-new listings don't
+      // miss it on launch.
+      final globalMargin = await ref
+          .read(platformConfigRepositoryProvider)
+          .fetchPlatformMargin();
       final crop = Crop(
         id: '',
         farmerId: me.uid,
         cropName: _name.text.trim(),
         variety: _variety.text.trim(),
-        landAcres: Bn.parseDouble(_land.text)!,
+        landAcres: _landUnit.toAcres(landValue),
         expectedYieldKg: expectedYield,
         quantityKg: expectedYield,
         location: _location.text.trim().isEmpty
             ? me.village
             : _location.text.trim(),
         createdAt: DateTime.now(),
+        platformMarginPercent: globalMargin,
         imageUrl: imageUrl,
       );
-      final newCropId =
-          await ref.read(cropRepositoryProvider).create(crop);
+      final newCropId = await ref.read(cropRepositoryProvider).create(crop);
 
       // Crop is committed — drop the local draft so re-entering the form
       // starts blank next time.
@@ -216,10 +240,12 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(tr(
-            'ফসল যোগ হয়েছে — অ্যাডমিন বাজার মূল্য সেট করলে খরচ লিখুন',
-            "Crop added — add your costs once an admin sets the market price",
-          )),
+          content: Text(
+            tr(
+              'ফসল যোগ হয়েছে — অ্যাডমিন বাজার মূল্য সেট করলে খরচ লিখুন',
+              "Crop added — add your costs once an admin sets the market price",
+            ),
+          ),
         ),
       );
       if (context.canPop()) {
@@ -229,9 +255,9 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
       }
     } on Object catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -239,8 +265,6 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final verified =
-        isFullyVerified(ref.watch(currentUserProvider).valueOrNull);
     return AppScaffold(
       title: S.addCrop,
       child: Form(
@@ -249,14 +273,18 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const VerificationRequiredBanner(),
-            if (_draftRestored) _DraftRestoredBanner(onClear: () async {
-              _name.clear();
-              _variety.clear();
-              _land.clear();
-              _yield.clear();
-              _location.clear();
-              await _clearDraft();
-            }),
+            if (_draftRestored)
+              _DraftRestoredBanner(
+                onClear: () async {
+                  _name.clear();
+                  _variety.clear();
+                  _land.clear();
+                  _yield.clear();
+                  _location.clear();
+                  setState(() => _landUnit = LandUnit.shotok);
+                  await _clearDraft();
+                },
+              ),
             _ImagePickerTile(
               image: _pickedImage,
               onPick: _pickImage,
@@ -265,13 +293,27 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
             const SizedBox(height: 14),
             _field(_name, S.cropName, Icons.grass, V.required),
             _field(_variety, S.variety, Icons.category_outlined, V.required),
-            _field(_land, S.landSize, Icons.square_foot, V.positiveNum,
-                keyboard:
-                    const TextInputType.numberWithOptions(decimal: true)),
+            _LandField(
+              controller: _land,
+              unit: _landUnit,
+              onUnitChanged: (unit) {
+                if (unit == null) return;
+                final current = Bn.parseDouble(_land.text);
+                if (current != null) {
+                  final acres = _landUnit.toAcres(current);
+                  _land.text = _formatLandValue(unit.fromAcres(acres));
+                }
+                setState(() => _landUnit = unit);
+                _scheduleDraftSave();
+              },
+            ),
             _field(
-                _yield, S.expectedYieldKg, Icons.scale, V.positiveNum,
-                keyboard:
-                    const TextInputType.numberWithOptions(decimal: true)),
+              _yield,
+              S.expectedYieldKg,
+              Icons.scale,
+              V.positiveNum,
+              keyboard: const TextInputType.numberWithOptions(decimal: true),
+            ),
             _field(_location, S.location, Icons.location_on_outlined, null),
             const SizedBox(height: 12),
             OrganicButton(
@@ -280,7 +322,7 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
               size: OrganicButtonSize.large,
               fullWidth: true,
               loading: _saving,
-              onPressed: verified ? _save : null,
+              onPressed: _save,
             ),
           ],
         ),
@@ -300,13 +342,66 @@ class _AddCropScreenState extends ConsumerState<AddCropScreen> {
       child: TextFormField(
         controller: controller,
         keyboardType: keyboard,
-        inputFormatters:
-            keyboard == null ? null : LocaleDigitFormatter.list,
-        decoration: InputDecoration(
-          labelText: label,
-          prefixIcon: Icon(icon),
-        ),
+        inputFormatters: keyboard == null ? null : LocaleDigitFormatter.list,
+        decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon)),
         validator: validator,
+      ),
+    );
+  }
+}
+
+String _formatLandValue(double value) {
+  final rounded = value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+  return AppLocale.current == AppLocale.bn ? Bn.d(rounded) : rounded;
+}
+
+class _LandField extends StatelessWidget {
+  const _LandField({
+    required this.controller,
+    required this.unit,
+    required this.onUnitChanged,
+  });
+
+  final TextEditingController controller;
+  final LandUnit unit;
+  final ValueChanged<LandUnit?> onUnitChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 3,
+            child: TextFormField(
+              controller: controller,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: LocaleDigitFormatter.list,
+              decoration: InputDecoration(
+                labelText: S.landSize,
+                prefixIcon: const Icon(Icons.square_foot),
+              ),
+              validator: V.positiveNum,
+            ),
+          ),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 128,
+            child: DropdownButtonFormField<LandUnit>(
+              initialValue: unit,
+              decoration: InputDecoration(labelText: tr('একক', 'Unit')),
+              items: [
+                for (final u in LandUnit.values)
+                  DropdownMenuItem(value: u, child: Text(u.label)),
+              ],
+              onChanged: onUnitChanged,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -346,8 +441,11 @@ class _ImagePickerTile extends StatelessWidget {
             ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.add_a_photo_outlined,
-                      size: 36, color: AppColors.accent),
+                  const Icon(
+                    Icons.add_a_photo_outlined,
+                    size: 36,
+                    color: AppColors.accent,
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     tr('ফসলের ছবি যোগ করুন', 'Add crop photo'),

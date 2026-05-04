@@ -12,9 +12,12 @@ import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/notification_bell.dart';
 import '../../../core/widgets/responsive_body.dart';
 import '../../../core/widgets/web_header.dart';
+import '../../../core/widgets/organic_button.dart';
 import '../../../data/models/crop.dart';
 import '../../../data/models/transaction.dart';
 import '../../../data/models/user_profile.dart';
+import '../../../data/services/pricing_service.dart';
+import '../../../data/services/providers.dart';
 import '../../updates/presentation/update_check_bootstrap.dart';
 import '../providers/admin_providers.dart';
 
@@ -196,6 +199,8 @@ class AdminDashboardScreen extends ConsumerWidget {
             },
           ),
 
+          const SizedBox(height: 24),
+          const _GlobalMarginCard(),
           const SizedBox(height: 24),
           Text(
             tr('পরিচালনা', 'Management'),
@@ -668,6 +673,172 @@ class _Link extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Global platform-margin control. Streams the current value out
+/// of `/config/platform.marginPercent`, lets admin slide 0–5%, and
+/// on save fans the new value out to every active crop in a batch
+/// write so buyers see the new price on the next snapshot.
+class _GlobalMarginCard extends ConsumerStatefulWidget {
+  const _GlobalMarginCard();
+
+  @override
+  ConsumerState<_GlobalMarginCard> createState() =>
+      _GlobalMarginCardState();
+}
+
+class _GlobalMarginCardState extends ConsumerState<_GlobalMarginCard> {
+  /// User-controlled slider value. Null until the first snapshot of
+  /// the global setting arrives, after which we lock onto whatever
+  /// admin most recently saved (or pulled-down via another tab).
+  double? _draft;
+  bool _saving = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final marginAsync = ref.watch(platformMarginProvider);
+    return marginAsync.when(
+      loading: () => const _CardShell(
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      ),
+      error: (e, _) => _CardShell(
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Text(
+            tr('সেটিংস লোড করা যায়নি: $e', 'Could not load settings: $e'),
+            style: const TextStyle(color: AppColors.error),
+          ),
+        ),
+      ),
+      data: (saved) {
+        // Seed once + after each successful save (which republishes
+        // the stream value).
+        _draft ??= saved.clamp(
+          PricingService.kMinMarginPercent,
+          PricingService.kMaxMarginPercent,
+        );
+        final draft = _draft!;
+        final dirty = (draft - saved).abs() > 0.001;
+
+        return _CardShell(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.percent, color: AppColors.accent),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      tr('গ্লোবাল প্ল্যাটফর্ম মার্জিন',
+                          'Global platform margin'),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${Bn.d(draft.toStringAsFixed(0))}%',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.accent,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                tr(
+                  'নতুন ফসলের ডিফল্ট মার্জিন। সংরক্ষণ করলে চলমান সব লিস্টিং নতুন মার্জিনে আপডেট হবে।',
+                  'Default margin for new listings. Saving applies the new value to every active listing immediately.',
+                ),
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                  height: 1.4,
+                ),
+              ),
+              Slider(
+                value: draft,
+                min: PricingService.kMinMarginPercent,
+                max: PricingService.kMaxMarginPercent,
+                divisions:
+                    (PricingService.kMaxMarginPercent).round(),
+                activeColor: AppColors.accent,
+                onChanged: _saving
+                    ? null
+                    : (v) => setState(() => _draft = v),
+              ),
+              const SizedBox(height: 8),
+              OrganicButton(
+                label: tr('মার্জিন সংরক্ষণ করুন', 'Save margin'),
+                icon: Icons.save_outlined,
+                size: OrganicButtonSize.medium,
+                fullWidth: true,
+                loading: _saving,
+                onPressed: dirty
+                    ? () async {
+                        setState(() => _saving = true);
+                        try {
+                          await ref
+                              .read(platformConfigRepositoryProvider)
+                              .setPlatformMargin(draft);
+                          if (!mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(tr(
+                                'গ্লোবাল মার্জিন আপডেট হয়েছে',
+                                'Global margin updated',
+                              )),
+                            ),
+                          );
+                        } on Object catch (e) {
+                          if (!mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(tr('ত্রুটি: $e',
+                                  'Error: $e')),
+                            ),
+                          );
+                        } finally {
+                          if (mounted) {
+                            setState(() => _saving = false);
+                          }
+                        }
+                      }
+                    : null,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _CardShell extends StatelessWidget {
+  const _CardShell({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: child,
     );
   }
 }

@@ -169,6 +169,16 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ── /config/{configId} ──────────────────────────────────────────
+    // Admin-only platform settings (e.g. global platform margin).
+    // Everyone signed in can read so non-admin code that snapshots
+    // the active margin (crop creation, buyer-facing displays) keeps
+    // working; only admins can write.
+    match /config/{configId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
     // ── /supportChats/{uid}/messages/{messageId} ──────────────────────
     // Help-service chat between farmers/buyers and admins. The chat doc id
     // is the non-admin user's uid. That user and all admins can read/write
