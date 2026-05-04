@@ -17,11 +17,13 @@ class PricingService {
 
   /// Default markup a brand-new listing carries when no per-crop
   /// override has been set. Tweakable from the admin listing screen.
-  static const double kDefaultPlatformMarginPercent = 10.0;
+  static const double kDefaultPlatformMarginPercent = 3.0;
 
-  /// Allowed range when admin or seed code sets a margin.
+  /// Allowed range when admin or seed code sets a margin. Capped at
+  /// 5% so a listing can never quietly tilt the trade against the
+  /// farmer or the buyer beyond a small, expected service fee.
   static const double kMinMarginPercent = 0.0;
-  static const double kMaxMarginPercent = 25.0;
+  static const double kMaxMarginPercent = 5.0;
 
   /// Returns the buyer-facing per-kg price computed from the farmer's
   /// expected per-kg price and a margin (in percent — i.e. 10.0 for
