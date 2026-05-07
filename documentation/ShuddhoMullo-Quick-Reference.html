@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ShuddhoMullo — Quick Reference</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  html, body {
+    background: #FAF8F2;
+    color: #1B2A22;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 10.5pt;
+    line-height: 1.45;
+    margin: 0; padding: 0;
+  }
+  .page { max-width: 720px; margin: 0 auto; padding: 16mm 0; }
+  h1 {
+    font-size: 22pt;
+    margin: 0 0 0.4em 0;
+    border-bottom: 2px solid #2F9E44;
+    padding-bottom: 0.2em;
+    page-break-before: always;
+  }
+  h1:first-of-type { page-break-before: avoid; }
+  h1.cover-title {
+    font-size: 32pt;
+    border-bottom: none;
+    text-align: center;
+    margin-top: 4em;
+  }
+  h2 { font-size: 14pt; margin-top: 1.2em; margin-bottom: 0.3em; }
+  h3 { font-size: 11.5pt; margin-top: 0.9em; margin-bottom: 0.2em; color: #2F9E44; }
+  p { margin: 0 0 0.6em; text-align: justify; }
+  ul, ol { margin: 0.3em 0 0.7em 1.3em; padding: 0; }
+  li { margin-bottom: 0.15em; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5pt;
+    background: #F0EBDB;
+    padding: 0.05em 0.3em;
+    border-radius: 3px;
+  }
+  pre {
+    background: #1B2A22;
+    color: #E9F2EE;
+    padding: 0.7em 0.9em;
+    font-family: Menlo, Consolas, monospace;
+    font-size: 8.5pt;
+    line-height: 1.4;
+    border-radius: 4px;
+    page-break-inside: avoid;
+  }
+  pre code { background: transparent; color: inherit; padding: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.5em 0 1em;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+  }
+  th, td { border: 1px solid #C9C2AE; padding: 4px 7px; text-align: left; vertical-align: top; }
+  th { background: #2F9E44; color: #FAF8F2; font-weight: 700; }
+  tr:nth-child(even) td { background: #F0EBDB; }
+  .qa h3 {
+    color: #1B2A22;
+    border-left: 3px solid #2F9E44;
+    padding-left: 0.5em;
+    margin-top: 1em;
+    font-size: 11pt;
+  }
+  .cover {
+    text-align: center;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .cover .subtitle { font-size: 14pt; color: #4A5C52; margin-top: 0.5em; }
+  .cover .label { font-size: 12pt; margin-top: 2.5em; font-weight: 700; color: #2F9E44; }
+  .cover .meta { font-size: 10pt; margin-top: 2em; line-height: 1.9; }
+  @media print {
+    body { background: white; }
+    .page { padding: 0; }
+    pre, table { page-break-inside: avoid; }
+    h2, h3 { page-break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<section class="cover">
+  <h1 class="cover-title">ShuddhoMullo</h1>
+  <div class="subtitle">Quick Reference Guide</div>
+  <div class="label">Final Project — Thesis Defense Pocket Card</div>
+  <div class="meta">
+    Fair-price agricultural marketplace<br>
+    Flutter · Firebase · Cloudinary<br>
+    Live: shuddhomullo-demo.web.app
+  </div>
+</section>
+
+<h1>1. Project at a glance</h1>
+
+<p><strong>What it is.</strong> A three-sided marketplace that connects Bangladeshi farmers, traders, and an admin moderator. Farmers list crops with their expected price, traders see a buyer-facing price (farmer price + a small platform margin) and place offers, and the admin moderates the system end-to-end.</p>
+
+<p><strong>Problem solved.</strong> Traditional middlemen (paikar) take 30–50% of crop value. ShuddhoMullo replaces that with a transparent, admin-controlled, hard-capped 5% platform fee while giving farmers a fair-price calculator based on their own production costs.</p>
+
+<p><strong>Stack.</strong> Single Flutter codebase running on Android + web. Backend is Firebase (Auth + Firestore + Cloud Messaging) plus Cloudinary for images. State management is Riverpod; routing is <code>go_router</code>.</p>
+
+<h2>Roles</h2>
+<ul>
+  <li><strong>Farmer</strong> — adds crops, logs costs, sees a fair-price band, lists for sale, accepts offers.</li>
+  <li><strong>Buyer / trader</strong> — browses marketplace, sends offers, pays after acceptance, confirms receipt.</li>
+  <li><strong>Admin</strong> — verifies NIDs, sets daily market prices, sets the platform-wide margin (0–5%), moderates listings, settles payments to farmers.</li>
+</ul>
+
+<h2>Key facts</h2>
+<table>
+<tr><th>Lines of Dart</th><td>~25,000 across <code>lib/</code></td></tr>
+<tr><th>Firestore collections</th><td>10 (users, crops, costs, priceCalculations, orders, ratings, transactions, notifications, supportChats, config)</td></tr>
+<tr><th>Order states</th><td>6 + rejection (pending → discussion → accepted → pickup → transport → completed)</td></tr>
+<tr><th>Languages</th><td>Bangla + English with locale-aware numerals (০–৯ ↔ 0–9)</td></tr>
+<tr><th>Platform margin cap</th><td>5% (default 3%)</td></tr>
+<tr><th>Live URL</th><td>shuddhomullo-demo.web.app</td></tr>
+</table>
+
+<h1>2. Technology stack</h1>
+
+<table>
+<tr><th>Concern</th><th>Choice</th><th>One-line reason</th></tr>
+<tr><td>UI</td><td>Flutter ^3.11.0</td><td>Single codebase for Android + web.</td></tr>
+<tr><td>State</td><td>flutter_riverpod ^2.5.1</td><td>Type-safe, async-stream native, no BuildContext required.</td></tr>
+<tr><td>Routing</td><td>go_router ^14.6.2</td><td>Declarative, URL-driven, redirect-aware for auth gating.</td></tr>
+<tr><td>Auth</td><td>firebase_auth + google_sign_in</td><td>Email/password + Google OAuth out of the box.</td></tr>
+<tr><td>Database</td><td>cloud_firestore ^5.5.0</td><td>Real-time listeners + document-level security rules.</td></tr>
+<tr><td>Images</td><td>cloudinary_public ^0.23.1</td><td>Free tier 25 GB; off-loads from Firestore quota.</td></tr>
+<tr><td>Push</td><td>firebase_messaging ^15.1.5</td><td>FCM topic subscription on Android (web no-ops).</td></tr>
+<tr><td>Charts</td><td>fl_chart ^0.70.0</td><td>Pure-Dart admin analytics charts.</td></tr>
+</table>
+
+<h2>Four-layer architecture</h2>
+
+<pre><code>Presentation  →  lib/features/**/presentation/, core/widgets/
+       ↓
+Providers     →  Riverpod providers in lib/data/services/providers.dart
+       ↓
+Repositories  →  Plain Dart classes in lib/data/repositories/
+       ↓
+Backend       →  FirebaseAuth · Firestore · FCM · Cloudinary</code></pre>
+
+<p>Screens never touch Firebase directly; repositories are the only layer that calls Firebase APIs. This makes the codebase work the same on web and Android, mocking is trivial, and replacing Firebase later would be a contained migration.</p>
+
+<h1>3. Pricing system</h1>
+
+<h2>Fair-price algorithm (farmer-facing only)</h2>
+<p>In <code>lib/data/services/fair_price_service.dart</code>:</p>
+<pre><code>totalCost = seed + fertilizer + labor + transport + other
+costPerKg = totalCost / yieldKg
+fairPrice = costPerKg × (1 + 0.20)        // default 20% margin
+band      = round(fairPrice × 0.95) … round(fairPrice × 1.05)</code></pre>
+<p>The band is shown as a range (e.g. ২৭–৩০ টাকা/কেজি) because that's how prices are quoted in the bazaar. <strong>This number is hidden from buyers</strong> — it's the farmer's negotiation floor, not public information.</p>
+
+<h2>Platform margin (admin-controlled, max 5%)</h2>
+<p>In <code>lib/data/services/pricing_service.dart</code>:</p>
+<pre><code>buyerPrice  = farmerPrice × (1 + marginPercent / 100)
+marginPerKg = buyerPrice − farmerPrice</code></pre>
+<p>The margin lives in two places: a global default at <code>/config/platform.marginPercent</code> (set by admin from the dashboard slider, fans out to every active and draft crop in a Firestore batch write), and a per-listing override on each <code>crops</code> document for fine-tuning. Both are clamped to 0–5%.</p>
+
+<h2>Order-time price freezing</h2>
+<p>Every <code>PurchaseOrder</code> stores both <code>offeredPricePerKg</code> (what buyer pays) and <code>farmerPricePerKg</code> (what farmer earns) at creation time. Once written, neither moves — so changing the global margin later cannot retroactively shift any already-agreed settlement.</p>
+
+<h2>The flow in one example</h2>
+<table>
+<tr><th></th><th>Per kg</th><th>For 5,000 kg</th></tr>
+<tr><td>Farmer expected price</td><td>৳100</td><td>৳500,000</td></tr>
+<tr><td>+ Platform margin (3%)</td><td>৳3</td><td>৳15,000</td></tr>
+<tr><td>= Buyer price</td><td>৳103</td><td>৳515,000</td></tr>
+</table>
+<p>Buyer pays ৳515,000 → Admin pays farmer ৳500,000 → Admin keeps ৳15,000.</p>
+
+<h1>4. Order lifecycle</h1>
+
+<pre><code>           ┌──────────────── rejected ◀──── (farmer rejects)
+           │
+  pending ──(farmer)──▶ discussion ──▶ accepted
+                                          │
+                                    (farmer marks loaded)
+                                          ▼
+                                       pickup
+                                          │
+                                    (farmer starts trip)
+                                          ▼
+                                      transport
+                                          │
+                                    (buyer confirms receipt)
+                                          ▼
+                                      completed</code></pre>
+
+<p>The order detail screen shows only the action buttons that apply to the current viewer at the current state — farmer never sees "Pay now", buyer never sees "Start trip". Each transition fires an in-app notification to the relevant counterparty.</p>
+
+<h1>5. Top 10 examiner Q&amp;A</h1>
+
+<div class="qa">
+
+<h3>Q1. Why Flutter and not React Native?</h3>
+<p>Flutter compiles a single codebase to Android and web with one rendering engine; we need both deliverables. React Native renders through native UI and would have required extra plumbing for the web target.</p>
+
+<h3>Q2. Why Firebase and not a custom backend?</h3>
+<p>Firebase rolls hosting, auth, database, push, and CDN into one free-tier offering with document-level security rules. The repository layer is structured so a future migration to a custom backend is contained to one folder.</p>
+
+<h3>Q3. Why Riverpod over Provider / Bloc / GetX?</h3>
+<p>Compile-time safe, no BuildContext required for reads, native StreamProvider matches Firebase listeners exactly, and the API is small enough that new contributors learn it in an afternoon.</p>
+
+<h3>Q4. Why is the fair price hidden from buyers?</h3>
+<p>The fair price is the farmer's negotiation <em>floor</em> — it's derived from their actual costs. If a buyer can read it, they'll never pay anything above the floor. Buyers see the listed price and the bazar dor (market reference); the fair-price calculation is a private tool for the farmer.</p>
+
+<h3>Q5. Why a 5% cap on platform margin?</h3>
+<p>The whole problem ShuddhoMullo solves is the 30–50% opaque middleman markup. If the platform's own margin grew unconstrained the system would become the same problem under a different name. The cap is enforced both at the slider and inside <code>PricingService.buyerPrice</code> as a clamp, so even a manually-edited Firestore value above 5% is rejected at read time.</p>
+
+<h3>Q6. How are farmer earnings locked at order time?</h3>
+<p>The order document carries two prices: <code>offeredPricePerKg</code> (buyer pays) and <code>farmerPricePerKg</code> (farmer earns). Both are written by <code>OrderRepository.create</code> and never change after that, so admin moving the global margin from 3% to 5% only affects new orders — settlements already in flight stay correct.</p>
+
+<h3>Q7. How does Google sign-in work on the deployed origin?</h3>
+<p>The original <code>google_sign_in_web</code> plugin was registering a GSI client with a localhost-only OAuth client id, breaking on the deployed origin (<code>Error 400: redirect_uri_mismatch</code>). The fix: skip the plugin on web entirely and call <code>FirebaseAuth.signInWithPopup(GoogleAuthProvider())</code>, which routes through Firebase's own auth handler whose redirect URI is automatically registered.</p>
+
+<h3>Q8. How is locale-aware digit input implemented?</h3>
+<p>A custom <code>TextInputFormatter</code> (<code>locale_digit_formatter.dart</code>) flips digits to match the active locale on every keystroke — <code>5</code> becomes <code>৫</code> in Bangla mode and vice versa. Server-side fields (phone, NID, bank account) are normalised back to Latin via <code>Bn.toLatin</code> at write time so admin search stays locale-agnostic.</p>
+
+<h3>Q9. How does the security model prevent a farmer from reading admin-only data?</h3>
+<p>Two layers. Client-side, the router redirects a non-admin away from <code>/admin/*</code>. Server-side, <code>firestore.rules</code> uses an <code>isAdmin()</code> helper that reads the requester's <code>/users/{uid}.role</code> and refuses any read or write to admin-only collections (<code>/transactions</code>, <code>/config/{configId}</code>) or admin-only fields (<code>users.{nidVerified, blocked}</code>) for non-admin requesters. Even a tampered URL or a raw Firestore REST call fails with <code>permission-denied</code>.</p>
+
+<h3>Q10. What's the next thing you'd ship?</h3>
+<p>A real payment gateway. The current <code>FakePaymentService</code> is a 3-second simulator that writes a transaction document and flips <code>order.paid: true</code> — the buyer never actually pays. Integration with bKash, Nagad, and SSLCommerz with real callback URLs and a Cloud Function reconciliation step is the next milestone, followed by Cloud Function-based push fan-out and end-to-end widget tests.</p>
+
+</div>
+
+<h1>6. Where to find the details</h1>
+
+<p>This Quick Reference covers the essentials for a 10-minute defense. For the full 36-page report — including data-model schemas, the complete Q&amp;A (25 questions), security rules walkthrough, web-build specifics, deployment pipeline, package-by-package rationale, the full <code>lib/</code> file tree, and a glossary — see <code>ShuddhoMullo-Project-Report.pdf</code> in the same folder.</p>
+
+<h2>Critical source files (when an examiner asks "where's that in the code?")</h2>
+<ul>
+  <li><code>lib/data/services/fair_price_service.dart</code> — fair-price formula</li>
+  <li><code>lib/data/services/pricing_service.dart</code> — platform margin math + 5% cap</li>
+  <li><code>lib/data/repositories/auth_repository.dart</code> — auth flow + web/mobile divergence</li>
+  <li><code>lib/data/repositories/platform_config_repository.dart</code> — global margin doc + batch fan-out</li>
+  <li><code>lib/core/routing/app_router.dart</code> — redirect logic + role isolation</li>
+  <li><code>firestore.rules</code> — security model</li>
+  <li><code>lib/data/services/notification_service.dart</code> — FCM + inbox</li>
+  <li><code>lib/core/utils/locale_digit_formatter.dart</code> — bilingual numerals</li>
+  <li><code>web/sw_kill_template.js</code> — service worker kill switch</li>
+  <li><code>release.sh</code> + <code>firebase.json</code> — deployment pipeline</li>
+</ul>
+
+</div>
+</body>
+</html>
