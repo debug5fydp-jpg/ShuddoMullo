@@ -132,7 +132,7 @@ class FarmerDashboardScreen extends ConsumerWidget {
               const SizedBox(height: 20),
               SectionHeader(
                 title: S.myActiveCrops,
-                onViewAll: () => context.push('/farmer/crops'),
+                onViewAll: () => context.go('/farmer/crops'),
               ),
               const SizedBox(height: 12),
               if (crops.isEmpty)
@@ -143,7 +143,7 @@ class FarmerDashboardScreen extends ConsumerWidget {
                       child: FarmerCropCard(
                         crop: c,
                         onTap: () =>
-                            context.push('/farmer/price?cropId=${c.id}'),
+                            context.go('/farmer/price?cropId=${c.id}'),
                         onAddCost: () =>
                             context.push('/farmer/add-cost?cropId=${c.id}'),
                         onSell: () => context.push(
@@ -167,7 +167,7 @@ class FarmerDashboardScreen extends ConsumerWidget {
                     child: _QuickAction(
                       icon: Icons.shopping_cart_outlined,
                       label: S.newOffer,
-                      onTap: () => context.push('/farmer/orders'),
+                      onTap: () => context.go('/farmer/orders'),
                     ),
                   ),
                 ],

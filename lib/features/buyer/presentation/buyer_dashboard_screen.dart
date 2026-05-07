@@ -141,7 +141,7 @@ class BuyerDashboardScreen extends ConsumerWidget {
             const SizedBox(height: 20),
             SectionHeader(
               title: S.activeOrders,
-              onViewAll: () => context.push('/buyer/orders'),
+              onViewAll: () => context.go('/buyer/orders'),
             ),
             const SizedBox(height: 12),
             if (orders.isEmpty)
@@ -176,7 +176,7 @@ class BuyerDashboardScreen extends ConsumerWidget {
                   )),
             const SizedBox(height: 16),
             OrganicButton(
-              onPressed: () => context.push('/buyer/marketplace'),
+              onPressed: () => context.go('/buyer/marketplace'),
               icon: Icons.storefront,
               label: tr('মার্কেটপ্লেস ব্রাউজ করুন', 'Browse marketplace'),
               size: OrganicButtonSize.large,

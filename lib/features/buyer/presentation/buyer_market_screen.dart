@@ -392,7 +392,7 @@ class _MarketCard extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           OrganicButton(
-            onPressed: () => context.push(
+            onPressed: () => context.go(
               '/buyer/marketplace?crop=${Uri.encodeComponent(cropName)}',
             ),
             icon: Icons.shopping_cart_outlined,
