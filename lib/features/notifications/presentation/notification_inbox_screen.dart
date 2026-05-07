@@ -32,10 +32,7 @@ class NotificationInboxScreen extends ConsumerWidget {
           tooltip: tr('সব পড়া হিসেবে চিহ্নিত করুন', 'Mark all as read'),
           // Greyed out while there's nothing unread — still tappable so
           // screen-readers can announce the label.
-          icon: Icon(
-            Icons.done_all,
-            color: hasUnread ? null : Colors.white54,
-          ),
+          icon: Icon(Icons.done_all, color: hasUnread ? null : Colors.white54),
           onPressed: hasUnread
               ? () async {
                   // No batch helper on the service — just iterate the
@@ -49,10 +46,9 @@ class NotificationInboxScreen extends ConsumerWidget {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(tr(
-                          'সব পড়া হিসেবে চিহ্নিত',
-                          'All marked as read',
-                        )),
+                        content: Text(
+                          tr('সব পড়া হিসেবে চিহ্নিত', 'All marked as read'),
+                        ),
                       ),
                     );
                   }
@@ -98,9 +94,7 @@ class _NotificationTile extends ConsumerWidget {
         borderRadius: BorderRadius.circular(16),
         onTap: () async {
           if (!item.read) {
-            await ref
-                .read(notificationServiceProvider)
-                .markRead(item.id);
+            await ref.read(notificationServiceProvider).markRead(item.id);
           }
           // Deep-link to the notification's target when it has one.
           // Old notifications (written before the `route` field existed)
@@ -141,71 +135,75 @@ class _NotificationTile extends ConsumerWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Round icon chip coloured by notification type.
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: typeStyle.bg,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                alignment: Alignment.center,
-                child: Icon(typeStyle.icon, color: typeStyle.fg, size: 22),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text(
-                            item.title,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: isUnread
-                                  ? FontWeight.w800
-                                  : FontWeight.w600,
-                              color: AppColors.textPrimary,
-                            ),
+                        // Round icon chip coloured by notification type.
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: typeStyle.bg,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          alignment: Alignment.center,
+                          child: Icon(
+                            typeStyle.icon,
+                            color: typeStyle.fg,
+                            size: 22,
                           ),
                         ),
-                        if (isUnread) ...[
-                          const SizedBox(width: 8),
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: const BoxDecoration(
-                              color: AppColors.accent,
-                              shape: BoxShape.circle,
-                            ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      item.title,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: isUnread
+                                            ? FontWeight.w800
+                                            : FontWeight.w600,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                  if (isUnread) ...[
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      width: 8,
+                                      height: 8,
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.accent,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                item.body,
+                                style: const TextStyle(
+                                  color: AppColors.textSecondary,
+                                  height: 1.35,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                timeAgoBn(item.createdAt),
+                                style: const TextStyle(
+                                  color: AppColors.textMuted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      item.body,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        height: 1.35,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      timeAgoBn(item.createdAt),
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
                     ),
                   ),
                 ),
@@ -264,6 +262,18 @@ _TypeStyle _styleFor(AppNotificationType type) {
         Icons.trending_up,
         AppColors.statOrange,
         AppColors.statOrangeBg,
+      );
+    case AppNotificationType.nidReview:
+      return const _TypeStyle(
+        Icons.badge_outlined,
+        AppColors.statBlue,
+        AppColors.statBlueBg,
+      );
+    case AppNotificationType.supportMessage:
+      return const _TypeStyle(
+        Icons.support_agent,
+        AppColors.accent,
+        AppColors.accentBg,
       );
   }
 }

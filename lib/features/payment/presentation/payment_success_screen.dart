@@ -37,8 +37,11 @@ class PaymentSuccessScreen extends StatelessWidget {
                   color: AppColors.accentBg,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.check_circle,
-                    color: AppColors.accent, size: 72),
+                child: const Icon(
+                  Icons.check_circle,
+                  color: AppColors.accent,
+                  size: 72,
+                ),
               ),
               const SizedBox(height: 16),
               Text(
@@ -69,8 +72,10 @@ class PaymentSuccessScreen extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('${S.transactionId}:  ',
-                        style: TextStyle(color: AppColors.textSecondary)),
+                    Text(
+                      '${S.transactionId}:  ',
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
                     Text(
                       transactionId,
                       style: const TextStyle(fontWeight: FontWeight.w800),
@@ -81,7 +86,6 @@ class PaymentSuccessScreen extends StatelessWidget {
               const Spacer(),
               OrganicButton(
                 onPressed: () => context.go('/'),
-                icon: Icons.arrow_forward,
                 label: tr('ড্যাশবোর্ডে ফিরে যান', 'Back to Dashboard'),
                 size: OrganicButtonSize.large,
                 fullWidth: true,

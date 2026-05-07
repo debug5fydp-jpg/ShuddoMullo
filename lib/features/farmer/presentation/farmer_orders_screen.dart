@@ -49,10 +49,12 @@ class FarmerOrdersScreen extends ConsumerWidget {
               ),
             )
           else
-            ...orders.map((o) => Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: _OrderCard(order: o),
-                )),
+            ...orders.map(
+              (o) => Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: _OrderCard(order: o),
+              ),
+            ),
         ],
       ),
     );
@@ -64,14 +66,14 @@ class _OrderCard extends ConsumerWidget {
   final PurchaseOrder order;
 
   Color get _borderAccent => switch (order.status) {
-        OrderStatus.pending => AppColors.statusPending,
-        OrderStatus.discussion => AppColors.statusDiscussion,
-        OrderStatus.accepted => AppColors.accentLight,
-        OrderStatus.pickup => AppColors.statusPickup,
-        OrderStatus.transport => AppColors.statusTransport,
-        OrderStatus.completed => AppColors.statusCompleted,
-        OrderStatus.rejected => AppColors.error,
-      };
+    OrderStatus.pending => AppColors.statusPending,
+    OrderStatus.discussion => AppColors.statusDiscussion,
+    OrderStatus.accepted => AppColors.accentLight,
+    OrderStatus.pickup => AppColors.statusPickup,
+    OrderStatus.transport => AppColors.statusTransport,
+    OrderStatus.completed => AppColors.statusCompleted,
+    OrderStatus.rejected => AppColors.error,
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -108,7 +110,9 @@ class _OrderCard extends ConsumerWidget {
                         Text(
                           timeAgoBn(order.createdAt),
                           style: const TextStyle(
-                              color: AppColors.textMuted, fontSize: 12),
+                            color: AppColors.textMuted,
+                            fontSize: 12,
+                          ),
                         ),
                       ],
                     ),
@@ -132,7 +136,8 @@ class _OrderCard extends ConsumerWidget {
                               Text(
                                 '${Bn.kg(order.quantityKg)}  •  ${Bn.d(order.offeredPricePerKg.round())} ${tr('টাকা/কেজি', 'Tk/kg')}',
                                 style: const TextStyle(
-                                    color: AppColors.textSecondary),
+                                  color: AppColors.textSecondary,
+                                ),
                               ),
                             ],
                           ),
@@ -155,8 +160,11 @@ class _OrderCard extends ConsumerWidget {
                               const CircleAvatar(
                                 radius: 16,
                                 backgroundColor: AppColors.accentBg,
-                                child: Icon(Icons.person,
-                                    color: AppColors.accent, size: 18),
+                                child: Icon(
+                                  Icons.person,
+                                  color: AppColors.accent,
+                                  size: 18,
+                                ),
                               ),
                               const SizedBox(width: 8),
                               Expanded(
@@ -179,8 +187,9 @@ class _OrderCard extends ConsumerWidget {
                                           'Mobile: ${order.buyerPhone}',
                                         ),
                                         style: const TextStyle(
-                                            color: AppColors.textSecondary,
-                                            fontSize: 13),
+                                          color: AppColors.textSecondary,
+                                          fontSize: 13,
+                                        ),
                                       ),
                                     Text(
                                       tr(
@@ -188,8 +197,9 @@ class _OrderCard extends ConsumerWidget {
                                         'Offered price: ${Bn.d(order.offeredPricePerKg.round())} Tk/kg',
                                       ),
                                       style: const TextStyle(
-                                          color: AppColors.textSecondary,
-                                          fontSize: 13),
+                                        color: AppColors.textSecondary,
+                                        fontSize: 13,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -205,7 +215,8 @@ class _OrderCard extends ConsumerWidget {
                                 Text(
                                   tr('পেমেন্ট স্ট্যাটাস: ', 'Payment status: '),
                                   style: const TextStyle(
-                                      color: AppColors.textSecondary),
+                                    color: AppColors.textSecondary,
+                                  ),
                                 ),
                                 Text(
                                   tr('প্রাপ্ত ✓', 'Received ✓'),
@@ -231,9 +242,13 @@ class _OrderCard extends ConsumerWidget {
                       child: Row(
                         children: [
                           Expanded(
-                              child: Text(tr('মোট মূল্য:', 'Total price:'),
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w700))),
+                            child: Text(
+                              tr('মোট মূল্য:', 'Total price:'),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
                           Text(
                             Bn.taka(order.totalAmount),
                             style: const TextStyle(
@@ -316,8 +331,11 @@ class _OrderCard extends ConsumerWidget {
           ),
           child: Row(
             children: [
-              const Icon(Icons.hourglass_bottom,
-                  color: AppColors.statusTransport, size: 18),
+              const Icon(
+                Icons.hourglass_bottom,
+                color: AppColors.statusTransport,
+                size: 18,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -337,7 +355,6 @@ class _OrderCard extends ConsumerWidget {
       case OrderStatus.completed:
         return OrganicButton(
           label: S.viewDetails,
-          icon: Icons.arrow_forward,
           variant: OrganicButtonVariant.ghost,
           fullWidth: true,
           onPressed: () => context.push('/farmer/order/${order.id}'),

@@ -10,21 +10,91 @@ import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/crop_icon.dart';
 import '../../../core/widgets/organic_button.dart';
 import '../../../data/services/providers.dart';
+import '../../../data/services/settings_service.dart';
 import '../providers/farmer_providers.dart';
 
 /// The "মূল্য তথ্য" screen from the mockups. Shows the selected crop,
 /// my cost/kg (red), SM fair price (green), today's market price (blue),
 /// and a gradient profit-calc card with two CTAs.
-class FarmerPriceScreen extends ConsumerWidget {
+class FarmerPriceScreen extends ConsumerStatefulWidget {
   const FarmerPriceScreen({super.key, this.cropId});
 
   final String? cropId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FarmerPriceScreen> createState() => _FarmerPriceScreenState();
+}
+
+class _FarmerPriceScreenState extends ConsumerState<FarmerPriceScreen> {
+  Set<String> _alertCropIds = const <String>{};
+  String? _alertsUid;
+
+  @override
+  void initState() {
+    super.initState();
+    _maybeLoadAlerts();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _maybeLoadAlerts();
+  }
+
+  Future<void> _maybeLoadAlerts() async {
+    final me = ref.read(currentUserProvider).valueOrNull;
+    if (me == null) return;
+    if (_alertsUid == me.uid) return;
+    _alertsUid = me.uid;
+    final service = await ref.read(settingsServiceProvider.future);
+    final list = service.getStringList(kPriceAlertsFor(me.uid));
+    if (!mounted) return;
+    setState(() => _alertCropIds = list.toSet());
+  }
+
+  Future<void> _togglePriceAlert({
+    required BuildContext context,
+    required String cropId,
+    required String cropName,
+  }) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final me = ref.read(currentUserProvider).valueOrNull;
+    if (me == null) return;
+    final service = await ref.read(settingsServiceProvider.future);
+    final key = kPriceAlertsFor(me.uid);
+    final next = _alertCropIds.toSet();
+    final nowEnabled = !next.contains(cropId);
+    if (nowEnabled) {
+      next.add(cropId);
+    } else {
+      next.remove(cropId);
+    }
+    await service.setStringList(key, next.toList());
+    if (!mounted) return;
+    setState(() => _alertCropIds = next);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          nowEnabled
+              ? tr(
+                  '$cropName-এর মূল্য সতর্কতা সেট করা হয়েছে।',
+                  'Price alert set for $cropName.',
+                )
+              : tr(
+                  '$cropName-এর মূল্য সতর্কতা বাতিল করা হয়েছে।',
+                  'Price alert cancelled for $cropName.',
+                ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final crops = ref.watch(farmerCropsProvider).valueOrNull ?? const [];
     // Fall back to the first active crop when no id is passed in (useful
     // for the bottom-nav shortcut to Price tab).
+    final cropId = widget.cropId;
     final crop = cropId == null
         ? (crops.isNotEmpty ? crops.first : null)
         : crops.where((c) => c.id == cropId).cast<dynamic>().firstOrNull;
@@ -92,9 +162,7 @@ class FarmerPriceScreen extends ConsumerWidget {
                       ),
                       Text(
                         crop.variety,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                        ),
+                        style: const TextStyle(color: AppColors.textSecondary),
                       ),
                     ],
                   ),
@@ -118,7 +186,8 @@ class FarmerPriceScreen extends ConsumerWidget {
             accentBg: AppColors.accentBg,
             title: S.fairPrice,
             icon: Icons.verified_outlined,
-            main: '${Bn.d(crop.fairPriceLow.round())}-${Bn.d(crop.fairPriceHigh.round())}',
+            main:
+                '${Bn.d(crop.fairPriceLow.round())}-${Bn.d(crop.fairPriceHigh.round())}',
             trailing: tr('টাকা/কেজি', 'Tk/kg'),
             mainColor: AppColors.accentLight,
           ),
@@ -231,8 +300,14 @@ class FarmerPriceScreen extends ConsumerWidget {
             children: [
               Expanded(
                 child: OrganicButton(
-                  onPressed: () => _showAlertSnack(context, crop.cropName),
-                  label: S.setPriceAlert,
+                  onPressed: () => _togglePriceAlert(
+                    context: context,
+                    cropId: crop.id,
+                    cropName: crop.cropName,
+                  ),
+                  label: _alertCropIds.contains(crop.id)
+                      ? S.cancelPriceAlert
+                      : S.setPriceAlert,
                   icon: Icons.notifications_outlined,
                   variant: OrganicButtonVariant.secondary,
                   size: OrganicButtonSize.small,
@@ -253,17 +328,6 @@ class FarmerPriceScreen extends ConsumerWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-
-  void _showAlertSnack(BuildContext context, String cropName) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(tr(
-          '$cropName-এর মূল্য সতর্কতা সেট করা হয়েছে।',
-          'Price alert set for $cropName.',
-        )),
       ),
     );
   }

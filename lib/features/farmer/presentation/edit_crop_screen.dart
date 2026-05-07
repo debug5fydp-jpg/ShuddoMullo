@@ -8,6 +8,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bn_numerals.dart';
+import '../../../core/utils/land_units.dart';
 import '../../../core/utils/locale_digit_formatter.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_scaffold.dart';
@@ -41,6 +42,7 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
   final _land = TextEditingController();
   final _yield = TextEditingController();
   final _location = TextEditingController();
+  LandUnit _landUnit = LandUnit.shotok;
 
   Crop? _crop;
   bool _loading = true;
@@ -74,9 +76,12 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
         final s = n.toString();
         return AppLocale.current == AppLocale.bn ? Bn.d(s) : s;
       }
+
       _name.text = crop.cropName;
       _variety.text = crop.variety;
-      _land.text = crop.landAcres == 0 ? '' : numLocalised(crop.landAcres);
+      _land.text = crop.landAcres == 0
+          ? ''
+          : numLocalised(LandUnit.shotok.fromAcres(crop.landAcres));
       _yield.text = crop.expectedYieldKg == 0
           ? ''
           : numLocalised(crop.expectedYieldKg);
@@ -135,12 +140,13 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
       }
 
       final expectedYield = Bn.parseDouble(_yield.text)!;
+      final landValue = Bn.parseDouble(_land.text)!;
       final updated = Crop(
         id: crop.id,
         farmerId: crop.farmerId,
         cropName: _name.text.trim(),
         variety: _variety.text.trim(),
-        landAcres: Bn.parseDouble(_land.text)!,
+        landAcres: _landUnit.toAcres(landValue),
         expectedYieldKg: expectedYield,
         // Preserve the current quantity on edit — editing expected yield
         // shouldn't silently change how much is on the marketplace.
@@ -170,9 +176,9 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
       }
     } on Object catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -218,12 +224,26 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
           const SizedBox(height: 14),
           _field(_name, S.cropName, Icons.grass, V.required),
           _field(_variety, S.variety, Icons.category_outlined, V.required),
-          _field(_land, S.landSize, Icons.square_foot, V.positiveNum,
-              keyboard:
-                  const TextInputType.numberWithOptions(decimal: true)),
-          _field(_yield, S.expectedYieldKg, Icons.scale, V.positiveNum,
-              keyboard:
-                  const TextInputType.numberWithOptions(decimal: true)),
+          _LandField(
+            controller: _land,
+            unit: _landUnit,
+            onUnitChanged: (unit) {
+              if (unit == null) return;
+              final current = Bn.parseDouble(_land.text);
+              if (current != null) {
+                final acres = _landUnit.toAcres(current);
+                _land.text = _formatLandValue(unit.fromAcres(acres));
+              }
+              setState(() => _landUnit = unit);
+            },
+          ),
+          _field(
+            _yield,
+            S.expectedYieldKg,
+            Icons.scale,
+            V.positiveNum,
+            keyboard: const TextInputType.numberWithOptions(decimal: true),
+          ),
           _field(_location, S.location, Icons.location_on_outlined, null),
           const SizedBox(height: 12),
           OrganicButton(
@@ -241,9 +261,7 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
           OrganicButton(
             onPressed: _saving
                 ? null
-                : () => context.push(
-                      '/farmer/crop/${widget.cropId}/history',
-                    ),
+                : () => context.push('/farmer/crop/${widget.cropId}/history'),
             icon: Icons.history,
             label: tr('ইতিহাস দেখুন', 'View history'),
             variant: OrganicButtonVariant.secondary,
@@ -266,13 +284,66 @@ class _EditCropScreenState extends ConsumerState<EditCropScreen> {
       child: TextFormField(
         controller: controller,
         keyboardType: keyboard,
-        inputFormatters:
-            keyboard == null ? null : LocaleDigitFormatter.list,
-        decoration: InputDecoration(
-          labelText: label,
-          prefixIcon: Icon(icon),
-        ),
+        inputFormatters: keyboard == null ? null : LocaleDigitFormatter.list,
+        decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon)),
         validator: validator,
+      ),
+    );
+  }
+}
+
+String _formatLandValue(double value) {
+  final rounded = value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+  return AppLocale.current == AppLocale.bn ? Bn.d(rounded) : rounded;
+}
+
+class _LandField extends StatelessWidget {
+  const _LandField({
+    required this.controller,
+    required this.unit,
+    required this.onUnitChanged,
+  });
+
+  final TextEditingController controller;
+  final LandUnit unit;
+  final ValueChanged<LandUnit?> onUnitChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 3,
+            child: TextFormField(
+              controller: controller,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: LocaleDigitFormatter.list,
+              decoration: InputDecoration(
+                labelText: S.landSize,
+                prefixIcon: const Icon(Icons.square_foot),
+              ),
+              validator: V.positiveNum,
+            ),
+          ),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 128,
+            child: DropdownButtonFormField<LandUnit>(
+              initialValue: unit,
+              decoration: InputDecoration(labelText: tr('একক', 'Unit')),
+              items: [
+                for (final u in LandUnit.values)
+                  DropdownMenuItem(value: u, child: Text(u.label)),
+              ],
+              onChanged: onUnitChanged,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -364,9 +435,8 @@ class _EditImageTile extends StatelessWidget {
         fit: BoxFit.cover,
         width: double.infinity,
         height: double.infinity,
-        placeholder: (_, __) => const Center(
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
+        placeholder: (_, __) =>
+            const Center(child: CircularProgressIndicator(strokeWidth: 2)),
         errorWidget: (_, __, ___) => const Icon(
           Icons.broken_image_outlined,
           size: 36,
@@ -377,7 +447,11 @@ class _EditImageTile extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Icon(Icons.add_a_photo_outlined, size: 36, color: AppColors.accent),
+        const Icon(
+          Icons.add_a_photo_outlined,
+          size: 36,
+          color: AppColors.accent,
+        ),
         const SizedBox(height: 8),
         Text(
           tr('ফসলের ছবি যোগ করুন', 'Add crop photo'),

@@ -76,7 +76,9 @@ class AdminUserDetailScreen extends ConsumerWidget {
           return Scaffold(
             backgroundColor: AppColors.background,
             appBar: AppBar(title: Text(tr('ব্যবহারকারী', 'User'))),
-            body: Center(child: Text(tr('ব্যবহারকারী পাওয়া যায়নি', 'User not found'))),
+            body: Center(
+              child: Text(tr('ব্যবহারকারী পাওয়া যায়নি', 'User not found')),
+            ),
           );
         }
 
@@ -91,9 +93,18 @@ class AdminUserDetailScreen extends ConsumerWidget {
               _SectionCard(
                 title: tr('মূল তথ্য', 'Basic info'),
                 children: [
-                  _KV(label: tr('গ্রাম', 'Village'), value: user.village.isEmpty ? '—' : user.village),
-                  _KV(label: tr('ইউনিয়ন', 'Union'), value: user.union.isEmpty ? '—' : user.union),
-                  _KV(label: tr('তৈরি হয়েছে', 'Created'), value: formatDateBn(user.createdAt)),
+                  _KV(
+                    label: tr('গ্রাম', 'Village'),
+                    value: user.village.isEmpty ? '—' : user.village,
+                  ),
+                  _KV(
+                    label: tr('ইউনিয়ন', 'Union'),
+                    value: user.union.isEmpty ? '—' : user.union,
+                  ),
+                  _KV(
+                    label: tr('তৈরি হয়েছে', 'Created'),
+                    value: formatDateBn(user.createdAt),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -118,7 +129,8 @@ class AdminUserDetailScreen extends ConsumerWidget {
                             child: Text(
                               tr('এনআইডি ছবি', 'NID image'),
                               style: const TextStyle(
-                                  color: AppColors.textSecondary),
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                           ),
                           Expanded(
@@ -135,26 +147,31 @@ class AdminUserDetailScreen extends ConsumerWidget {
                     ),
                   _KV(
                     label: tr('এনআইডি যাচাই', 'NID verification'),
-                    value: user.nidVerified ? tr('যাচাইকৃত', 'Verified') : tr('অযাচাইকৃত', 'Unverified'),
+                    value: user.nidVerified
+                        ? tr('যাচাইকৃত', 'Verified')
+                        : tr('অযাচাইকৃত', 'Unverified'),
                     accent: user.nidVerified
                         ? AppColors.statusCompleted
                         : AppColors.statusDiscussion,
                   ),
                   _KV(
                     label: 'bKash',
-                    value: (user.bkashNumber == null || user.bkashNumber!.isEmpty)
+                    value:
+                        (user.bkashNumber == null || user.bkashNumber!.isEmpty)
                         ? '—'
                         : Bn.d(user.bkashNumber),
                   ),
                   _KV(
                     label: 'Nagad',
-                    value: (user.nagadNumber == null || user.nagadNumber!.isEmpty)
+                    value:
+                        (user.nagadNumber == null || user.nagadNumber!.isEmpty)
                         ? '—'
                         : Bn.d(user.nagadNumber),
                   ),
                   _KV(
                     label: tr('ব্যাংক অ্যাকাউন্ট', 'Bank account'),
-                    value: (user.bankAccount == null || user.bankAccount!.isEmpty)
+                    value:
+                        (user.bankAccount == null || user.bankAccount!.isEmpty)
                         ? '—'
                         : Bn.d(user.bankAccount),
                   ),
@@ -173,7 +190,10 @@ class AdminUserDetailScreen extends ConsumerWidget {
                 _SectionCard(
                   title: tr('ক্রেতা পরিসংখ্যান', 'Buyer stats'),
                   children: [
-                    _KV(label: tr('মোট অর্ডার', 'Total orders'), value: Bn.d(user.totalOrders)),
+                    _KV(
+                      label: tr('মোট অর্ডার', 'Total orders'),
+                      value: Bn.d(user.totalOrders),
+                    ),
                     _KV(
                       label: tr('রেটিং', 'Rating'),
                       value: user.rating > 0
@@ -225,10 +245,12 @@ class AdminUserDetailScreen extends ConsumerWidget {
                       if (verifying && !hasImage) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(tr(
-                              'এই ব্যবহারকারী এখনো NID ছবি আপলোড করেননি',
-                              'This user has not uploaded a NID image yet',
-                            )),
+                            content: Text(
+                              tr(
+                                'এই ব্যবহারকারী এখনো NID ছবি আপলোড করেননি',
+                                'This user has not uploaded a NID image yet',
+                              ),
+                            ),
                           ),
                         );
                         return;
@@ -264,13 +286,16 @@ class AdminUserDetailScreen extends ConsumerWidget {
                       // so a transient FCM blip doesn't undo the flag
                       // change we just persisted.
                       try {
-                        await ref.read(notificationServiceProvider).push(
+                        await ref
+                            .read(notificationServiceProvider)
+                            .push(
                               userId: user.uid,
                               title: verifying
-                                  ? tr('NID যাচাইকৃত ✓',
-                                      'NID verified ✓')
-                                  : tr('NID যাচাই বাতিল',
-                                      'NID verification revoked'),
+                                  ? tr('NID যাচাইকৃত ✓', 'NID verified ✓')
+                                  : tr(
+                                      'NID যাচাই বাতিল',
+                                      'NID verification revoked',
+                                    ),
                               body: verifying
                                   ? tr(
                                       'আপনি এখন লিস্টিং, অর্ডার ও ট্রিপ করতে পারবেন।',
@@ -285,7 +310,8 @@ class AdminUserDetailScreen extends ConsumerWidget {
                             );
                       } on Object catch (e) {
                         debugPrint(
-                            '[admin_user_detail] user notify failed: $e');
+                          '[admin_user_detail] user notify failed: $e',
+                        );
                       }
 
                       ref.invalidate(adminUserProvider(uid));
@@ -295,7 +321,10 @@ class AdminUserDetailScreen extends ConsumerWidget {
                           content: Text(
                             verifying
                                 ? tr('NID যাচাইকৃত হয়েছে', 'NID verified')
-                                : tr('যাচাই বাতিল হয়েছে', 'Verification revoked'),
+                                : tr(
+                                    'যাচাই বাতিল হয়েছে',
+                                    'Verification revoked',
+                                  ),
                           ),
                         ),
                       );
@@ -319,26 +348,73 @@ class AdminUserDetailScreen extends ConsumerWidget {
                     context,
                     title: blocking
                         ? tr('ব্যবহারকারীকে ব্লক করবেন?', 'Block this user?')
-                        : tr('ব্যবহারকারীকে আনব্লক করবেন?', 'Unblock this user?'),
+                        : tr(
+                            'ব্যবহারকারীকে আনব্লক করবেন?',
+                            'Unblock this user?',
+                          ),
                     message: blocking
-                        ? tr('ব্লক করলে এই ব্যবহারকারী অ্যাপ ব্যবহার করতে পারবেন না।', 'Once blocked this user cannot use the app.')
-                        : tr('আনব্লক করলে এই ব্যবহারকারী আবার অ্যাপ ব্যবহার করতে পারবেন।', 'Once unblocked this user can use the app again.'),
-                    confirmLabel: blocking ? tr('ব্লক করুন', 'Block') : tr('আনব্লক করুন', 'Unblock'),
-                    confirmColor:
-                        blocking ? AppColors.error : AppColors.accent,
+                        ? tr(
+                            'ব্লক করলে এই ব্যবহারকারী অ্যাপ ব্যবহার করতে পারবেন না।',
+                            'Once blocked this user cannot use the app.',
+                          )
+                        : tr(
+                            'আনব্লক করলে এই ব্যবহারকারী আবার অ্যাপ ব্যবহার করতে পারবেন।',
+                            'Once unblocked this user can use the app again.',
+                          ),
+                    confirmLabel: blocking
+                        ? tr('ব্লক করুন', 'Block')
+                        : tr('আনব্লক করুন', 'Unblock'),
+                    confirmColor: blocking ? AppColors.error : AppColors.accent,
                   );
                   if (!ok) return;
                   await ref
                       .read(authRepositoryProvider)
                       .setBlocked(user.uid, blocking);
+
+                  try {
+                    await ref
+                        .read(notificationServiceProvider)
+                        .push(
+                          userId: user.uid,
+                          title: blocking
+                              ? tr(
+                                  'অ্যাকাউন্ট গ্রহণ করা হয়নি',
+                                  'Account was not accepted',
+                                )
+                              : tr(
+                                  'অ্যাকাউন্ট গ্রহণ করা হয়েছে',
+                                  'Account accepted',
+                                ),
+                          body: blocking
+                              ? tr(
+                                  'আপনার দেওয়া তথ্য বা NID-তে ভুল ছিল। তথ্য ঠিক করে আবার জমা দিন।',
+                                  'There was an issue with your submitted information or NID. Please correct it and submit again.',
+                                )
+                              : tr(
+                                  'আপনার তথ্য যাচাই করা হয়েছে। এখন আপনি অ্যাপ ব্যবহার করতে পারবেন।',
+                                  'Your information has been reviewed. You can now use the app.',
+                                ),
+                          type: AppNotificationType.nidReview,
+                          route: blocking ? '/nid-verification' : null,
+                        );
+                  } on Object catch (e) {
+                    debugPrint('[admin_user_detail] block notify failed: $e');
+                  }
+
                   ref.invalidate(adminUserProvider(uid));
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
                         blocking
-                            ? tr('ব্যবহারকারী ব্লক করা হয়েছে', 'User has been blocked')
-                            : tr('ব্যবহারকারী আনব্লক করা হয়েছে', 'User has been unblocked'),
+                            ? tr(
+                                'ব্যবহারকারী ব্লক করা হয়েছে',
+                                'User has been blocked',
+                              )
+                            : tr(
+                                'ব্যবহারকারী আনব্লক করা হয়েছে',
+                                'User has been unblocked',
+                              ),
                       ),
                     ),
                   );
@@ -426,7 +502,9 @@ class _HeroPanel extends StatelessWidget {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.accent,
                         borderRadius: BorderRadius.circular(12),
@@ -444,7 +522,9 @@ class _HeroPanel extends StatelessWidget {
                       const SizedBox(width: 6),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.statusRejectedBg,
                           borderRadius: BorderRadius.circular(12),
@@ -465,14 +545,19 @@ class _HeroPanel extends StatelessWidget {
                 if (user.email != null && user.email!.isNotEmpty)
                   Row(
                     children: [
-                      const Icon(Icons.email_outlined,
-                          size: 14, color: AppColors.textSecondary),
+                      const Icon(
+                        Icons.email_outlined,
+                        size: 14,
+                        color: AppColors.textSecondary,
+                      ),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
                           user.email!,
                           style: const TextStyle(
-                              color: AppColors.textSecondary, fontSize: 13),
+                            color: AppColors.textSecondary,
+                            fontSize: 13,
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -483,13 +568,18 @@ class _HeroPanel extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Row(
                       children: [
-                        const Icon(Icons.phone,
-                            size: 14, color: AppColors.textSecondary),
+                        const Icon(
+                          Icons.phone,
+                          size: 14,
+                          color: AppColors.textSecondary,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           Bn.d(user.phone),
                           style: const TextStyle(
-                              color: AppColors.textSecondary, fontSize: 13),
+                            color: AppColors.textSecondary,
+                            fontSize: 13,
+                          ),
                         ),
                       ],
                     ),
@@ -512,10 +602,11 @@ class _RecentCropsCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cropsAsync = ref.watch(adminCropsStreamProvider);
-    final mine = (cropsAsync.valueOrNull ?? const <Crop>[])
-        .where((c) => c.farmerId == farmerId)
-        .toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final mine =
+        (cropsAsync.valueOrNull ?? const <Crop>[])
+            .where((c) => c.farmerId == farmerId)
+            .toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final recent = mine.take(5).toList();
     return _SectionCard(
       title: tr('সাম্প্রতিক লিস্টিং', 'Recent listings'),
@@ -545,20 +636,24 @@ class _RecentCropsCard extends ConsumerWidget {
                               Text(
                                 '${c.cropName} • ${c.variety}',
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.w700),
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                               Text(
                                 '${Bn.kg(c.quantityKg)} • '
                                 '${timeAgoBn(c.createdAt)}',
                                 style: const TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 12),
+                                  color: AppColors.textSecondary,
+                                  fontSize: 12,
+                                ),
                               ),
                             ],
                           ),
                         ),
-                        const Icon(Icons.chevron_right,
-                            color: AppColors.textSecondary),
+                        const Icon(
+                          Icons.chevron_right,
+                          color: AppColors.textSecondary,
+                        ),
                       ],
                     ),
                   ),
@@ -575,10 +670,11 @@ class _RecentOrdersCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ordersAsync = ref.watch(adminOrdersStreamProvider);
-    final mine = (ordersAsync.valueOrNull ?? const <PurchaseOrder>[])
-        .where((o) => o.buyerId == buyerId)
-        .toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final mine =
+        (ordersAsync.valueOrNull ?? const <PurchaseOrder>[])
+            .where((o) => o.buyerId == buyerId)
+            .toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final recent = mine.take(5).toList();
     return _SectionCard(
       title: tr('সাম্প্রতিক অর্ডার', 'Recent orders'),
@@ -605,14 +701,16 @@ class _RecentOrdersCard extends ConsumerWidget {
                             Text(
                               '${o.cropName} • ${Bn.kg(o.quantityKg)}',
                               style: const TextStyle(
-                                  fontWeight: FontWeight.w700),
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                             Text(
                               '${Bn.taka(o.totalAmount)} • '
                               '${timeAgoBn(o.createdAt)}',
                               style: const TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 12),
+                                color: AppColors.textSecondary,
+                                fontSize: 12,
+                              ),
                             ),
                           ],
                         ),
@@ -634,40 +732,40 @@ class _OrderStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (label, fg, bg) = switch (status) {
       OrderStatus.pending => (
-          tr('অপেক্ষমাণ', 'Pending'),
-          AppColors.statusPending,
-          AppColors.statusPendingBg,
-        ),
+        tr('অপেক্ষমাণ', 'Pending'),
+        AppColors.statusPending,
+        AppColors.statusPendingBg,
+      ),
       OrderStatus.discussion => (
-          tr('আলোচনা', 'Discussion'),
-          AppColors.statusDiscussion,
-          AppColors.statusDiscussionBg,
-        ),
+        tr('আলোচনা', 'Discussion'),
+        AppColors.statusDiscussion,
+        AppColors.statusDiscussionBg,
+      ),
       OrderStatus.accepted => (
-          tr('গৃহীত', 'Accepted'),
-          AppColors.statusCompleted,
-          AppColors.statusCompletedBg,
-        ),
+        tr('গৃহীত', 'Accepted'),
+        AppColors.statusCompleted,
+        AppColors.statusCompletedBg,
+      ),
       OrderStatus.rejected => (
-          tr('প্রত্যাখ্যাত', 'Rejected'),
-          AppColors.error,
-          AppColors.statusRejectedBg,
-        ),
+        tr('প্রত্যাখ্যাত', 'Rejected'),
+        AppColors.error,
+        AppColors.statusRejectedBg,
+      ),
       OrderStatus.pickup => (
-          tr('পিক-আপ', 'Pickup'),
-          AppColors.statusPickup,
-          AppColors.statusPickupBg,
-        ),
+        tr('পিক-আপ', 'Pickup'),
+        AppColors.statusPickup,
+        AppColors.statusPickupBg,
+      ),
       OrderStatus.transport => (
-          tr('পরিবহনে', 'In transit'),
-          AppColors.statusTransport,
-          AppColors.statusTransportBg,
-        ),
+        tr('পরিবহনে', 'In transit'),
+        AppColors.statusTransport,
+        AppColors.statusTransportBg,
+      ),
       OrderStatus.completed => (
-          tr('সম্পন্ন', 'Completed'),
-          AppColors.statusCompleted,
-          AppColors.statusCompletedBg,
-        ),
+        tr('সম্পন্ন', 'Completed'),
+        AppColors.statusCompleted,
+        AppColors.statusCompletedBg,
+      ),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -677,11 +775,7 @@ class _OrderStatusBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          color: fg,
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-        ),
+        style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w800),
       ),
     );
   }

@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ShuddhoMullo — Project Report</title>
+<style>
+  @page {
+    size: A4;
+    margin: 22mm 18mm 22mm 18mm;
+  }
+
+  html, body {
+    background: #FAF8F2;
+    color: #1B2A22;
+    font-family: Georgia, "Charter", "Times New Roman", serif;
+    font-size: 11pt;
+    line-height: 1.55;
+    margin: 0;
+    padding: 0;
+  }
+
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 18mm 0;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: Georgia, "Charter", "Times New Roman", serif;
+    color: #1B2A22;
+    line-height: 1.2;
+  }
+
+  h1 {
+    font-size: 26pt;
+    font-weight: 800;
+    page-break-before: always;
+    margin-top: 0;
+    margin-bottom: 0.4em;
+    border-bottom: 2px solid #2F9E44;
+    padding-bottom: 0.2em;
+  }
+
+  h1.cover-title {
+    font-size: 38pt;
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-top: 4em;
+    text-align: center;
+    page-break-before: avoid;
+  }
+
+  h1:first-of-type {
+    page-break-before: avoid;
+  }
+
+  h2 {
+    font-size: 16pt;
+    font-weight: 700;
+    margin-top: 1.6em;
+    margin-bottom: 0.4em;
+  }
+
+  h3 {
+    font-size: 13pt;
+    font-weight: 700;
+    margin-top: 1.4em;
+    margin-bottom: 0.3em;
+    color: #2F9E44;
+  }
+
+  h4 {
+    font-size: 11.5pt;
+    font-weight: 700;
+    margin-top: 1.0em;
+    margin-bottom: 0.2em;
+  }
+
+  p {
+    margin: 0 0 0.8em 0;
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  ul, ol {
+    margin: 0.4em 0 0.8em 1.4em;
+    padding: 0;
+  }
+
+  li {
+    margin-bottom: 0.25em;
+  }
+
+  code {
+    font-family: "SF Mono", "Menlo", "Consolas", monospace;
+    font-size: 9.5pt;
+    background: #F0EBDB;
+    padding: 0.06em 0.35em;
+    border-radius: 3px;
+  }
+
+  pre {
+    background: #1B2A22;
+    color: #E9F2EE;
+    padding: 0.9em 1em;
+    font-family: "SF Mono", "Menlo", "Consolas", monospace;
+    font-size: 9pt;
+    line-height: 1.45;
+    overflow-x: auto;
+    border-radius: 4px;
+    page-break-inside: avoid;
+  }
+
+  pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    font-size: inherit;
+  }
+
+  blockquote {
+    margin: 0.6em 0;
+    padding: 0.4em 1em;
+    border-left: 3px solid #2F9E44;
+    background: #F0EBDB;
+    color: #4A5C52;
+    font-style: italic;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.6em 0 1.2em;
+    font-size: 10pt;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    border: 1px solid #C9C2AE;
+    padding: 5px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #2F9E44;
+    color: #FAF8F2;
+    font-weight: 700;
+  }
+
+  tr:nth-child(even) td {
+    background: #F0EBDB;
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid #C9C2AE;
+    margin: 1.5em 0;
+  }
+
+  /* Cover page */
+  .cover {
+    text-align: center;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .cover .subtitle {
+    font-size: 16pt;
+    color: #4A5C52;
+    margin-top: 0.5em;
+  }
+  .cover .label {
+    font-size: 14pt;
+    margin-top: 3em;
+    font-weight: 700;
+    color: #2F9E44;
+  }
+  .cover .meta {
+    font-size: 11pt;
+    margin-top: 3em;
+    line-height: 2;
+  }
+  .cover .meta strong {
+    display: inline-block;
+    min-width: 150px;
+    text-align: right;
+    margin-right: 1em;
+  }
+
+  /* Table of contents */
+  .toc {
+    page-break-before: always;
+    page-break-after: always;
+  }
+  .toc h1 {
+    page-break-before: avoid;
+  }
+  .toc ol {
+    list-style: none;
+    margin-left: 0;
+    padding-left: 0;
+    counter-reset: toc;
+  }
+  .toc ol li {
+    counter-increment: toc;
+    padding: 0.3em 0;
+    border-bottom: 1px dotted #C9C2AE;
+  }
+  .toc ol li::before {
+    content: counter(toc) ". ";
+    font-weight: 700;
+    margin-right: 0.5em;
+    color: #2F9E44;
+  }
+
+  /* Q&A styling */
+  .qa h3 {
+    color: #1B2A22;
+    border-left: 4px solid #2F9E44;
+    padding-left: 0.6em;
+    margin-top: 1.4em;
+    font-size: 12pt;
+  }
+
+  /* Print niceties */
+  @media print {
+    body { background: white; }
+    .page { padding: 0; }
+    pre, table, blockquote { page-break-inside: avoid; }
+    h2, h3, h4 { page-break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ============================================================ -->
+<!-- Cover                                                         -->
+<!-- ============================================================ -->
+
+<section class="cover">
+  <h1 class="cover-title">ShuddhoMullo</h1>
+  <div class="subtitle">Fair-price agricultural marketplace for Bangladesh</div>
+  <div class="label">Final Project Report</div>
+  <div class="meta">
+    <div><strong>Project name</strong> ShuddhoMullo</div>
+    <div><strong>Course</strong> Final Year Thesis Project</div>
+    <div><strong>Platform</strong> Cross-platform (Android, Web)</div>
+    <div><strong>Live URL</strong> shuddhomullo-demo.web.app</div>
+    <div><strong>Date of report</strong> 2026</div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- Table of contents                                             -->
+<!-- ============================================================ -->
+
+<section class="toc">
+<h1>Table of Contents</h1>
+<ol>
+  <li>Executive summary</li>
+  <li>Problem statement &amp; motivation</li>
+  <li>Project objectives &amp; scope</li>
+  <li>Technology stack</li>
+  <li>System architecture</li>
+  <li>User roles and primary flows</li>
+  <li>Feature catalogue</li>
+  <li>Firestore data model</li>
+  <li>Authentication flow</li>
+  <li>Fair-price algorithm</li>
+  <li>Platform-margin pricing</li>
+  <li>Notification system</li>
+  <li>Order lifecycle</li>
+  <li>Security model</li>
+  <li>Web build specifics</li>
+  <li>Deployment pipeline</li>
+  <li>Limitations &amp; future improvements</li>
+  <li>Anticipated examiner questions and answers</li>
+  <li>Appendix A — package-by-package rationale</li>
+  <li>Appendix B — <code>lib/</code> file tree</li>
+  <li>Appendix C — glossary</li>
+</ol>
+</section>
+
+<!-- ============================================================ -->
+<!-- 1. Executive summary                                          -->
+<!-- ============================================================ -->
+
+<h1>1. Executive summary</h1>
+
+<p>ShuddhoMullo (literally "fair price") is a three-sided marketplace that connects rural Bangladeshi farmers with traders who buy their crops, while inserting an honest, capped intermediary fee in place of the unregulated middleman markup that currently absorbs much of the farmer's earnings. The application is built as a single Flutter codebase running on Android and the web, backed by Firebase services (Authentication, Firestore, Cloud Messaging) and Cloudinary for image hosting.</p>
+
+<p>The system has three roles: <strong>farmer</strong> (lists crops, records production costs, sees a computed fair-price band), <strong>buyer / trader</strong> (browses the marketplace, places offers, pays at completion), and <strong>admin</strong> (moderates listings and users, sets the platform margin, settles payments to farmers). The fair-price calculation is rule-based — <code>(seed + fertilizer + labor + transport + other) ÷ yield × (1 + margin)</code> with a default 20% farmer profit margin — and is shown only to the farmer. The platform margin is a separate, admin-controlled value capped at 5% that is added on top of the farmer's expected price before it reaches the buyer; orders capture both prices at the moment of creation so settlements stay locked even if the global margin is later changed.</p>
+
+<!-- ============================================================ -->
+<!-- 2. Problem statement                                          -->
+<!-- ============================================================ -->
+
+<h1>2. Problem statement &amp; motivation</h1>
+
+<p>In Bangladesh's traditional agricultural supply chain, a farmer typically sells their crop to a local middleman (paikar) at a price the middleman dictates, often 30–50% below the eventual retail price. The middleman has access to market-rate information that the farmer does not, and the farmer is rarely in a position to negotiate because the produce is perishable and time-sensitive. The result is that the farmer absorbs most of the agricultural risk while capturing a small fraction of the value, and the end consumer pays a price inflated by an opaque chain of intermediaries.</p>
+
+<p>ShuddhoMullo addresses three concrete problems:</p>
+
+<ol>
+  <li><strong>Information asymmetry.</strong> Farmers do not have a structured way to know what their crop is worth. The fair-price engine computes a defensible number from their own input costs, giving them a baseline to negotiate from.</li>
+  <li><strong>Unregulated markup.</strong> The platform's margin is fixed by the admin, capped at 5%, and disclosed to the farmer at listing time. There is no opaque middleman layer.</li>
+  <li><strong>Lack of access to buyers.</strong> The marketplace lets any verified trader anywhere in the country see the listings and place offers without needing to physically visit the farmer's village.</li>
+</ol>
+
+<!-- ============================================================ -->
+<!-- 3. Objectives                                                 -->
+<!-- ============================================================ -->
+
+<h1>3. Project objectives &amp; scope</h1>
+
+<h3>Functional objectives</h3>
+<ul>
+  <li>Onboard farmers, traders, and an admin role with NID-based identity verification.</li>
+  <li>Let farmers list crops, log production costs, and view a computed fair-price band.</li>
+  <li>Let traders browse listings, send purchase offers, and complete orders end-to-end (negotiation → acceptance → loading → transport → delivery → payment).</li>
+  <li>Let admins moderate users and listings, control the platform-wide margin, and view transaction history.</li>
+  <li>Push role-aware notifications for status changes; provide an in-app inbox.</li>
+  <li>Run on Android and on a public web URL with the same backend.</li>
+  <li>Support Bangla and English with locale-aware numerals.</li>
+</ul>
+
+<h3>Out of scope</h3>
+<ul>
+  <li>A real payment gateway. The current build simulates bKash / Nagad / SSLCommerz transactions.</li>
+  <li>Server-side push delivery via Cloud Functions. Notifications are written directly from clients into a per-user inbox, with FCM topic subscription on Android only.</li>
+  <li>Logistics tracking with maps. The order has location text fields but no GPS integration.</li>
+</ul>
+
+<!-- ============================================================ -->
+<!-- 4. Technology stack                                           -->
+<!-- ============================================================ -->
+
+<h1>4. Technology stack</h1>
+
+<table>
+<tr><th>Layer</th><th>Choice</th><th>Why</th></tr>
+<tr><td>UI framework</td><td>Flutter ^3.11.0</td><td>Single codebase for Android + web; fast iteration; mature widgets.</td></tr>
+<tr><td>State management</td><td><code>flutter_riverpod</code> ^2.5.1</td><td>Compile-time safe, scope-aware, no <code>BuildContext</code> requirement for reads.</td></tr>
+<tr><td>Routing</td><td><code>go_router</code> ^14.6.2</td><td>Declarative URL-driven navigation; supports <code>redirect</code> for auth gating; works with browser back/forward on web.</td></tr>
+<tr><td>Authentication</td><td><code>firebase_auth</code> ^5.3.3 + <code>google_sign_in</code> ^6.2.2</td><td>Battle-tested email/password + Google OAuth.</td></tr>
+<tr><td>Database</td><td><code>cloud_firestore</code> ^5.5.0</td><td>Real-time listeners; security rules at the document level; schema-less so the model can evolve quickly.</td></tr>
+<tr><td>File storage</td><td><code>cloudinary_public</code> ^0.23.1</td><td>Free tier with image transformations; off-loads photo storage from Firestore quota.</td></tr>
+<tr><td>Push messaging</td><td><code>firebase_messaging</code> ^15.1.5</td><td>FCM topic subscriptions for per-user delivery on Android.</td></tr>
+<tr><td>Image picking</td><td><code>image_picker</code> ^1.1.2</td><td>Cross-platform; returns an <code>XFile</code> that can be read as bytes (web) or as a path (mobile).</td></tr>
+<tr><td>Charts</td><td><code>fl_chart</code> ^0.70.0</td><td>Pure Dart; renders the admin analytics charts.</td></tr>
+<tr><td>Localisation</td><td><code>flutter_localizations</code> + <code>intl</code> ^0.20.2</td><td>Standard Flutter i18n baseline (the app uses its own <code>tr(bn, en)</code> helper on top, see §17).</td></tr>
+<tr><td>OTA updates (mobile)</td><td><code>dio</code> + <code>path_provider</code> + <code>open_filex</code> + <code>package_info_plus</code></td><td>In-app APK download from GitHub Releases.</td></tr>
+<tr><td>Image preview cache</td><td><code>cached_network_image</code> ^3.4.1</td><td>Memory + disk cache for marketplace tiles.</td></tr>
+</table>
+
+<p>The version pins above are mirrored exactly in <code>pubspec.yaml</code>. The Flutter SDK is constrained to <code>^3.11.0</code>, which gives Dart 3 features (records, patterns, sealed classes) used in routing, models, and notification types.</p>
+
+<!-- ============================================================ -->
+<!-- 5. Architecture                                               -->
+<!-- ============================================================ -->
+
+<h1>5. System architecture</h1>
+
+<p>The application follows a four-layer design that mirrors what Riverpod + Firebase encourage out of the box. From top to bottom:</p>
+
+<pre><code>┌──────────────────────────────────────────────────────────────┐
+│                     Presentation layer                       │
+│  Screens, widgets (lib/features/**/presentation/, core/widgets) │
+└────────────────────────────┬─────────────────────────────────┘
+                             │  ref.watch / ref.read
+                             ▼
+┌──────────────────────────────────────────────────────────────┐
+│                       Provider layer                         │
+│  Riverpod providers (lib/data/services/providers.dart,       │
+│  lib/features/**/providers/*.dart)                           │
+└────────────────────────────┬─────────────────────────────────┘
+                             │  Calls repository methods
+                             ▼
+┌──────────────────────────────────────────────────────────────┐
+│                      Repository layer                        │
+│  AuthRepository, CropRepository, OrderRepository,            │
+│  PlatformConfigRepository, etc. (lib/data/repositories/)     │
+└────────────────────────────┬─────────────────────────────────┘
+                             │  Talks to Firebase + Cloudinary
+                             ▼
+┌──────────────────────────────────────────────────────────────┐
+│            Firebase + Cloudinary backends                    │
+│  FirebaseAuth · Firestore · FirebaseMessaging · Cloudinary   │
+└──────────────────────────────────────────────────────────────┘</code></pre>
+
+<p>Every repository is a plain Dart class that takes Firebase singletons through its constructor — there is no <code>FirebaseAuth.instance</code> call buried anywhere in repository code. That makes them trivial to mock for tests and for the hot-restart flow during development.</p>
+
+<p>Riverpod providers wrap each repository in a <code>Provider</code>, and a few <code>StreamProvider</code>s expose live data (<code>authStateProvider</code>, <code>currentUserProvider</code>, <code>farmerCropsProvider</code>, <code>myNotificationsProvider</code>). The presentation layer reads from these providers and never speaks to Firebase directly. This isolation is what makes the codebase work the same way on web as on Android — <code>kIsWeb</code> branching lives in repositories and one or two services, not in screens.</p>
+
+<p>The router is built once as <code>appRouterProvider</code> (<code>lib/core/routing/app_router.dart</code>) and watches <code>authStateProvider</code> and <code>currentUserProvider</code>; whenever auth state changes the router re-evaluates its <code>redirect</code>, which keeps unauthenticated users on the auth flow and authenticated users on their role's shell.</p>
+
+<!-- ============================================================ -->
+<!-- 6. User roles                                                 -->
+<!-- ============================================================ -->
+
+<h1>6. User roles and primary flows</h1>
+
+<p>ShuddhoMullo distinguishes three roles. They are stored as a <code>role</code> enum on each user's profile document (<code>/users/{uid}.role</code>) and are checked by <code>firestore.rules</code> on every read and write that has any privacy or authorization implication.</p>
+
+<h2>6.1 Farmer</h2>
+<p>A farmer's typical happy path:</p>
+<ol>
+  <li>Sign up with email/password or Google. Pick the farmer role on the role-select screen if creating a new account, or complete the profile if signing in via Google for the first time.</li>
+  <li>Upload an NID image and submit it for verification. Until an admin approves it, listing and ordering are blocked at the UI level by a <code>VerificationRequiredBanner</code>.</li>
+  <li>From the farmer dashboard tap <strong>Add crop</strong>. Fill in name, variety, land area, expected yield, location, and optionally a photo.</li>
+  <li>From the cost form, log the production costs (seed, fertilizer, labor, transport, other). On save the fair-price engine runs and the result is persisted both as a separate <code>priceCalculations</code> document and as <code>costPerKg</code>, <code>fairPriceLow</code>, <code>fairPriceHigh</code> on the parent <code>crops</code> document so the dashboard does not need a second query.</li>
+  <li>Tap <strong>Sell on marketplace</strong>. Confirm quantity and the expected per-kg price (the price the farmer will earn). The sell screen shows a live breakdown — buyer pays X, platform takes Y, you receive Z — using the global platform margin pulled in real time from <code>/config/platform</code>.</li>
+  <li>Receive offers in the orders tab. Accept or reject. After acceptance: mark loaded, start the trip, the buyer confirms receipt, the order is settled, and the farmer rates the buyer.</li>
+</ol>
+
+<h2>6.2 Buyer / trader</h2>
+<ol>
+  <li>Same sign-up flow; choose the buyer/trader role.</li>
+  <li>NID verification.</li>
+  <li>Browse the marketplace at <code>/buyer/marketplace</code>. Each tile shows the crop, photo, quantity, the buyer-facing price (farmer expected price + the platform margin), and a market-rate chip.</li>
+  <li>Tap a tile, review the listing, and send an offer. The order is created with the offered per-kg price (final, margin baked in) and a back-calculated farmer-side price stamped onto it so settlements stay correct even if the listing's margin later changes.</li>
+  <li>After the farmer accepts, the buyer pays through the simulated payment sheet (bKash / Nagad / SSLCommerz). Once the trip lands, the buyer marks the order as received, completing it.</li>
+  <li>Both parties rate each other; ratings are written to <code>/ratings</code> and rolled up into <code>users.{rating, totalRatings}</code> atomically.</li>
+</ol>
+
+<h2>6.3 Admin</h2>
+<ol>
+  <li>Sign in. The role is hardcoded for seed accounts; the admin shell at <code>/admin</code> is unreachable from the buyer / farmer routes because of the role-isolation redirect.</li>
+  <li>From the admin dashboard, see live counts (users, crops, orders, transactions), three analytics charts, and a global platform-margin slider.</li>
+  <li>Approve incoming NID verifications by visiting the user's detail screen.</li>
+  <li>Stamp today's market price onto each crop so the farmer's fair-price calculation has an authoritative rate to compare against.</li>
+  <li>Set the platform-wide margin (0–5%); saving fans the new value out to every active and draft crop in a Firestore batch write so all buyers see the new pricing immediately.</li>
+  <li>Mark listings as sold or delete them; block users; review every transaction.</li>
+  <li>Reply to incoming support chat messages from the support inbox.</li>
+</ol>
+
+<!-- ============================================================ -->
+<!-- 7. Feature catalogue                                          -->
+<!-- ============================================================ -->
+
+<h1>7. Feature catalogue</h1>
+
+<table>
+<tr><th>Group</th><th>Feature</th><th>Notes</th></tr>
+<tr><td>Auth</td><td>Email + password sign-up / sign-in</td><td><code>AuthRepository.signUp</code>, <code>.signInWithEmail</code></td></tr>
+<tr><td>Auth</td><td>Google sign-in (web + mobile, two paths)</td><td>Web: <code>signInWithPopup</code>. Mobile: <code>google_sign_in</code> package + <code>signInWithCredential</code>.</td></tr>
+<tr><td>Auth</td><td>Forgot password / reset email</td><td>Routed at <code>/forgot</code>.</td></tr>
+<tr><td>Auth</td><td>Change password</td><td><code>/change-password</code> for email/password users only.</td></tr>
+<tr><td>Auth</td><td>NID image upload + admin verification</td><td>Two-stage; until verified the user cannot list, order, or rate.</td></tr>
+<tr><td>Onboarding</td><td>Bangla / English language picker</td><td>Persisted in <code>SharedPreferences</code>; locale-aware numerals.</td></tr>
+<tr><td>Farmer</td><td>Add / edit crop with photo</td><td>Cloudinary upload, kIsWeb-aware.</td></tr>
+<tr><td>Farmer</td><td>Cost entry → fair-price calculation</td><td>One-shot, persists snapshot + denormalised fields on the crop.</td></tr>
+<tr><td>Farmer</td><td>Sell-crop screen with live buyer-price preview</td><td>Reads global platform margin live; shows farmer / platform / buyer split.</td></tr>
+<tr><td>Farmer</td><td>Crop history (per-cost, per-snapshot timeline)</td><td><code>/farmer/crop/&lt;id&gt;/history</code></td></tr>
+<tr><td>Farmer</td><td>Income history (sum of completed orders)</td><td>Shared with buyer.</td></tr>
+<tr><td>Buyer</td><td>Marketplace browse with filters</td><td>Crop, area, sort by newest / price asc / price desc / quantity.</td></tr>
+<tr><td>Buyer</td><td>Crop detail with offer form</td><td>Quantity + per-kg price; defaults to listed buyer price.</td></tr>
+<tr><td>Buyer</td><td>Market-rate summary card per crop name</td><td>Local market price + average listed price.</td></tr>
+<tr><td>Buyer</td><td>Send offer creates a pending order</td><td><code>OrderStatus.pending</code></td></tr>
+<tr><td>Order</td><td>Six-state status machine</td><td>See §13.</td></tr>
+<tr><td>Order</td><td>Order detail with role-aware payout breakdown</td><td>Farmer sees "you receive"; admin sees full split; buyer sees a single total.</td></tr>
+<tr><td>Payment</td><td>Simulated bKash / Nagad / SSLCommerz</td><td><code>FakePaymentService.simulatePayment</code> with 3 second delay.</td></tr>
+<tr><td>Rating</td><td>Post-completion peer rating</td><td>One-shot per (orderId, raterId); rolls up into <code>users</code> atomically.</td></tr>
+<tr><td>Notifications</td><td>In-app inbox with red-pill badge</td><td><code>notifications</code> collection; bell badge in WebHeader.</td></tr>
+<tr><td>Notifications</td><td>FCM topic subscription on Android</td><td><code>user_&lt;uid&gt;</code> topic; web is a no-op.</td></tr>
+<tr><td>Admin</td><td>NID approval</td><td><code>/admin/users/&lt;uid&gt;</code> with verify / revoke buttons.</td></tr>
+<tr><td>Admin</td><td>Daily market-price stamping</td><td>Per crop, gates the farmer's cost form.</td></tr>
+<tr><td>Admin</td><td>Global platform-margin slider</td><td>0–5% with batch fan-out.</td></tr>
+<tr><td>Admin</td><td>Listing moderation (mark sold / delete)</td><td>With confirmation dialogs.</td></tr>
+<tr><td>Admin</td><td>Block / unblock user</td><td><code>users.blocked</code> flag enforced in rules.</td></tr>
+<tr><td>Admin</td><td>Charts</td><td>Crops per week, payment-method pie, daily volume.</td></tr>
+<tr><td>Admin</td><td>Support chat inbox + reply</td><td><code>/admin/support</code>, per-user subcollections.</td></tr>
+<tr><td>Updates (mobile only)</td><td>OTA APK update via GitHub Releases</td><td><code>dio</code> download + <code>open_filex</code> install.</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<!-- 8. Data model                                                 -->
+<!-- ============================================================ -->
+
+<h1>8. Firestore data model</h1>
+
+<p>All collections are at the root unless noted. Documents are keyed by Firebase-generated IDs except where the path indicates a stable identifier. Sensitive fields are stored as plain strings with Latin digits regardless of input language so admin search works locale-agnostically.</p>
+
+<h3>/users/{uid}</h3>
+<table>
+<tr><th>Field</th><th>Type</th><th>Purpose</th></tr>
+<tr><td><code>name</code>, <code>email</code>, <code>phone</code></td><td>string</td><td>Profile basics.</td></tr>
+<tr><td><code>role</code></td><td>string <code>'farmer' | 'buyer' | 'admin'</code></td><td>Drives routing, role-collection mirror, security rules.</td></tr>
+<tr><td><code>village</code>, <code>union</code>, <code>district</code></td><td>string</td><td>Geographic context.</td></tr>
+<tr><td><code>nidNumber</code>, <code>nidImageUrl</code>, <code>nidVerified</code></td><td>string?, string?, bool</td><td>NID verification state.</td></tr>
+<tr><td><code>nidStatus</code></td><td>enum string</td><td><code>notSubmitted</code>, <code>pending</code>, <code>verified</code>, <code>revoked</code></td></tr>
+<tr><td><code>bkashNumber</code>, <code>nagadNumber</code>, <code>bankAccount</code></td><td>string?</td><td>Payment destinations (Latin digits).</td></tr>
+<tr><td><code>totalLandAcres</code></td><td>number?</td><td>Farmers only.</td></tr>
+<tr><td><code>rating</code>, <code>totalRatings</code>, <code>totalOrders</code>, <code>successRate</code></td><td>number</td><td>Rolled-up stats.</td></tr>
+<tr><td><code>blocked</code></td><td>bool</td><td>Admin block flag.</td></tr>
+<tr><td><code>createdAt</code></td><td>timestamp</td><td></td></tr>
+<tr><td><code>profilePhotoUrl</code></td><td>string?</td><td>Cloudinary URL.</td></tr>
+</table>
+<p>There are also role-mirror collections <code>/farmers/{uid}</code>, <code>/buyers/{uid}</code>, <code>/admins/{uid}</code> written atomically in <code>AuthRepository.signUp</code> so admin queries by role can hit a small collection.</p>
+
+<h3>/crops/{cropId}</h3>
+<table>
+<tr><th>Field</th><th>Type</th><th>Purpose</th></tr>
+<tr><td><code>farmerId</code></td><td>string</td><td>Owner.</td></tr>
+<tr><td><code>cropName</code>, <code>variety</code>, <code>location</code></td><td>string</td><td></td></tr>
+<tr><td><code>landAcres</code>, <code>expectedYieldKg</code>, <code>quantityKg</code></td><td>number</td><td></td></tr>
+<tr><td><code>status</code></td><td>string <code>'draft' | 'active' | 'sold'</code></td><td>Lifecycle.</td></tr>
+<tr><td><code>costPerKg</code></td><td>number</td><td>Denormalised from <code>priceCalculations</code>.</td></tr>
+<tr><td><code>listedPricePerKg</code></td><td>number</td><td>Farmer's expected per-kg price.</td></tr>
+<tr><td><code>fairPriceLow</code>, <code>fairPriceHigh</code></td><td>number</td><td>±5% band from the engine.</td></tr>
+<tr><td><code>marketPrice</code></td><td>number</td><td>Admin-stamped reference.</td></tr>
+<tr><td><code>platformMarginPercent</code></td><td>number</td><td>Per-listing margin (capped 0–5%).</td></tr>
+<tr><td><code>qualityLabel</code></td><td>string?</td><td>"ভালো / মাঝারি / নিম্ন".</td></tr>
+<tr><td><code>imageUrl</code></td><td>string?</td><td>Cloudinary URL.</td></tr>
+<tr><td><code>createdAt</code></td><td>timestamp</td><td></td></tr>
+</table>
+
+<h3>/costs/{costId}</h3>
+<p>Per-cost record, append-only. <code>seed</code>, <code>fertilizer</code>, <code>labor</code>, <code>transport</code>, <code>other</code>, <code>cropId</code>, <code>farmerId</code>, <code>createdAt</code>.</p>
+
+<h3>/priceCalculations/{pcId}</h3>
+<p>Snapshot of every fair-price computation: <code>costPerKg</code>, <code>fairPriceLow</code>, <code>fairPriceHigh</code>, <code>profitMargin</code>, <code>cropId</code>, <code>farmerId</code>, <code>createdAt</code>. Powers the farmer's crop history.</p>
+
+<h3>/orders/{orderId}</h3>
+<table>
+<tr><th>Field</th><th>Type</th><th>Purpose</th></tr>
+<tr><td><code>buyerId</code>, <code>buyerName</code>, <code>buyerPhone</code>, <code>buyerLocation</code></td><td>string</td><td></td></tr>
+<tr><td><code>farmerId</code>, <code>farmerName</code>, <code>farmerPhone</code>, <code>farmerLocation</code></td><td>string</td><td></td></tr>
+<tr><td><code>cropId</code>, <code>cropName</code></td><td>string</td><td>Denormalised for list display.</td></tr>
+<tr><td><code>quantityKg</code>, <code>offeredPricePerKg</code></td><td>number</td><td>What the buyer pays.</td></tr>
+<tr><td><code>farmerPricePerKg</code></td><td>number</td><td>What the farmer earns — <strong>frozen at order time</strong>.</td></tr>
+<tr><td><code>status</code></td><td>enum string</td><td>See §13.</td></tr>
+<tr><td><code>deliveryMode</code></td><td>string <code>'buyerPickup' | 'farmerDeliver'</code></td><td></td></tr>
+<tr><td><code>pickupAt</code>, <code>deliverAt</code></td><td>timestamp?</td><td></td></tr>
+<tr><td><code>paid</code></td><td>bool</td><td>Set by <code>FakePaymentService</code> after successful simulation.</td></tr>
+<tr><td><code>margin</code></td><td>number</td><td>Legacy field, retained for older orders.</td></tr>
+<tr><td><code>createdAt</code></td><td>timestamp</td><td></td></tr>
+</table>
+
+<h3>/ratings/{ratingId}</h3>
+<p><code>orderId</code>, <code>raterId</code>, <code>rateeId</code>, <code>stars</code> (1–5), <code>comment</code>, <code>createdAt</code>. Atomic rollup to <code>users.{rating, totalRatings}</code> on write.</p>
+
+<h3>/transactions/{transactionId}</h3>
+<p><code>orderId</code>, <code>payerId</code>, <code>payeeId</code>, <code>amount</code>, <code>method</code> (<code>'bkash' | 'nagad' | 'sslcommerz'</code>), <code>status</code>, <code>createdAt</code>. Powers the income-history screen and admin transactions tab.</p>
+
+<h3>/notifications/{notifId}</h3>
+<p><code>userId</code>, <code>title</code>, <code>body</code>, <code>type</code> (enum), <code>route</code> (deep-link path), <code>read</code>, <code>createdAt</code>. The inbox screen streams the latest 50 documents for the signed-in user.</p>
+
+<h3>/supportChats/{uid} + /supportChats/{uid}/messages/{messageId}</h3>
+<p>The chat document id is the non-admin user's uid. Messages have <code>senderId</code>, <code>text</code>, <code>createdAt</code>. Rules give the chat owner and any admin read/write access; <code>request.resource.data.senderId == myUid()</code> prevents impersonation.</p>
+
+<h3>/config/platform</h3>
+<p>Single document with <code>marginPercent</code>. Read by <code>PlatformConfigRepository.watchPlatformMargin</code> and updated atomically with a fan-out batch write to all active and draft crops on save.</p>
+
+<!-- ============================================================ -->
+<!-- 9. Auth flow                                                  -->
+<!-- ============================================================ -->
+
+<h1>9. Authentication flow</h1>
+
+<p>Implemented in <code>lib/data/repositories/auth_repository.dart</code>.</p>
+
+<h2>9.1 Email and password</h2>
+<p><code>signUp(email, password, name, phone, role, village, union)</code> does four things in order:</p>
+<ol>
+  <li><code>FirebaseAuth.createUserWithEmailAndPassword</code>.</li>
+  <li>Build a <code>UserProfile</code> from the supplied fields and write it to <code>/users/{uid}</code>.</li>
+  <li>Mirror it into <code>/farmers/{uid}</code> or <code>/buyers/{uid}</code> or <code>/admins/{uid}</code> based on role.</li>
+  <li>Send a verification email.</li>
+</ol>
+<p><code>signInWithEmail(email, password)</code> returns the matching profile or throws a translated <code>FirebaseAuthException</code>. Errors are mapped to bilingual messages by <code>lib/core/utils/auth_error.dart</code>.</p>
+
+<h2>9.2 Google OAuth — two paths</h2>
+
+<p>The web and mobile flows diverge because the <code>google_sign_in</code> package's web implementation registers a Google Identity Services (GSI) client on the page using whatever <code>clientId</code> is supplied at construction. That client's authorized redirect URIs include <code>localhost</code> for dev but cannot include the deployed origin without manual configuration in the Google Cloud OAuth client. On the deployed site this would fail with <code>Error 400: redirect_uri_mismatch</code>.</p>
+
+<p>The fix in <code>AuthRepository</code>'s constructor is to <strong>not</strong> instantiate <code>GoogleSignIn</code> on web at all — the field is nullable and the kIsWeb branch falls through to <code>FirebaseAuth.signInWithPopup(GoogleAuthProvider())</code>, which routes through Firebase's own auth handler at <code>https://&lt;project&gt;.firebaseapp.com/__/auth/handler</code>. That handler is auto-registered by Firebase and works on every authorized domain in the Firebase Authentication settings.</p>
+
+<pre><code>if (kIsWeb) {
+  final provider = GoogleAuthProvider()
+    ..addScope('email')..addScope('profile')
+    ..setCustomParameters({'prompt': 'select_account'});
+  cred = await _auth.signInWithPopup(provider);
+} else {
+  final account = await _google!.signIn();
+  final auth = await account.authentication;
+  cred = await _auth.signInWithCredential(
+    GoogleAuthProvider.credential(
+      idToken: auth.idToken,
+      accessToken: auth.accessToken,
+    ),
+  );
+}</code></pre>
+
+<p>After either branch, if the resulting <code>User</code> has no <code>/users/{uid}</code> document yet (first-time Google sign-in), <code>currentUserProvider</code> emits null with the doc settled, and the router sends the user to <code>/complete-profile</code> to pick a role and fill in the missing fields. After that screen submits, the user lands in their role's shell.</p>
+
+<h2>9.3 Sign-out</h2>
+<p><code>AuthRepository.signOut</code> unsubscribes the user from their FCM topic on mobile, signs out of Google (also mobile only — <code>_google?.signOut()</code>), and finally calls <code>FirebaseAuth.signOut()</code>. The router's redirect detects the auth-state change and navigates back to <code>/</code> (web) or <code>/role</code> (mobile).</p>
+
+<!-- ============================================================ -->
+<!-- 10. Fair-price                                                -->
+<!-- ============================================================ -->
+
+<h1>10. Fair-price algorithm</h1>
+
+<p>Implemented in <code>lib/data/services/fair_price_service.dart</code>.</p>
+
+<pre><code>totalCost  = seed + fertilizer + labor + transport + other
+costPerKg  = totalCost / totalYieldKg
+fairPrice  = costPerKg × (1 + profitMargin)   // default margin 20%
+fairLow    = round(fairPrice × 0.95)
+fairHigh   = round(fairPrice × 1.05)</code></pre>
+
+<p>The ±5% band is rounded to whole taka, which matches how prices are quoted in the bazaar (e.g. ২৭–৩০ টাকা/কেজি). When the farmer saves a cost record the engine runs, a <code>priceCalculations</code> document is written, and the parent crop document is updated with <code>costPerKg</code>, <code>fairPriceLow</code>, <code>fairPriceHigh</code> so the dashboard does not need a second query. The 20% default profit margin is taken from the project's original specification and is the value the farmer's fair-price calculation uses; it is <strong>distinct from</strong> the platform margin (next section) and is not displayed to the buyer.</p>
+
+<!-- ============================================================ -->
+<!-- 11. Platform margin                                           -->
+<!-- ============================================================ -->
+
+<h1>11. Platform-margin pricing</h1>
+
+<p>Implemented in <code>lib/data/services/pricing_service.dart</code> and <code>lib/data/repositories/platform_config_repository.dart</code>.</p>
+
+<p>The platform sits between the farmer and the buyer. The farmer enters the price they want to <strong>earn</strong> per kg. The platform marks that up by a configurable percentage and shows the marked-up price to the buyer. After the order completes, the admin pays the farmer their expected price and keeps the margin as platform profit.</p>
+
+<pre><code>buyerPrice    = farmerPrice × (1 + marginPercent / 100)
+marginPerKg   = buyerPrice − farmerPrice</code></pre>
+
+<p>The math is implemented with two-decimal precision rather than rounding to whole taka, because rounding distorts the effective rate badly at low farmer prices (a 3% margin on ৳19 should land at ৳19.57, not ৳20, which would inflate the apparent rate to ~5%).</p>
+
+<p>The margin lives in two places:</p>
+<ol>
+  <li><strong>Per-listing</strong> on the crop document (<code>platformMarginPercent</code>). Admin can override a single listing from the admin listing detail screen. Crops snapshot the current global value at creation time.</li>
+  <li><strong>Globally</strong> in <code>/config/platform.marginPercent</code>. The admin dashboard exposes a slider 0–5%; saving writes the config doc and <strong>then batches an update to every active and draft crop</strong> so existing buyers and in-progress drafts both reprice. Sold crops are intentionally untouched — their orders already captured a frozen <code>farmerPricePerKg</code>.</li>
+</ol>
+
+<p>The cap is 5%. It is enforced both at write time (<code>PricingService.kMaxMarginPercent</code>) and at read time (clamping in <code>PricingService.buyerPrice</code>), so a manually-edited Firestore value above 5 still produces a 5%-capped buyer price. The cap exists because the platform should never silently take more than a small service fee; anything beyond becomes the same opaque markup the system was built to replace.</p>
+
+<p>When a buyer creates an order, both prices are written: <code>offeredPricePerKg</code> (what the buyer pays) and <code>farmerPricePerKg</code> (what the farmer earns at this transaction). If the buyer counter-offers a different price, <code>farmerPricePerKg</code> is back-calculated by reversing the listing's margin so the farmer's share scales proportionally. After the order is created, neither price moves — the admin can change the global margin freely without affecting any already-accepted settlement.</p>
+
+<!-- ============================================================ -->
+<!-- 12. Notifications                                             -->
+<!-- ============================================================ -->
+
+<h1>12. Notification system</h1>
+
+<p>Implemented in <code>lib/data/services/notification_service.dart</code> and consumed by <code>lib/features/notifications/</code>.</p>
+
+<p>Each notification is a single Firestore document under <code>/notifications</code> with <code>userId</code>, <code>title</code>, <code>body</code>, <code>type</code> (an <code>AppNotificationType</code> enum: <code>newOrder</code>, <code>orderAccepted</code>, <code>orderRejected</code>, <code>orderCompleted</code>, <code>paymentReceived</code>, <code>priceAlert</code>), an optional <code>route</code> for deep-linking, and a <code>read</code> flag. Repositories call <code>NotificationService.push(...)</code> whenever something interesting happens: a buyer creates an order, the farmer accepts or rejects, the buyer pays, an admin verifies an NID, and so on. Each repository wraps these calls in try/catch so a transient FCM blip cannot undo the underlying Firestore write that succeeded.</p>
+
+<p>The inbox screen at <code>/notifications</code> streams the most recent 50 notifications for the signed-in user, sorted descending by <code>createdAt</code>. Tapping a row marks it read (atomic flip on the doc) and navigates to the deep-link route if one is present.</p>
+
+<p>The bell icon in the WebHeader (and mobile drawer) reads <code>unreadNotificationCountProvider</code> and shows a red pill with the count in Bangla digits, capped at "৯+" for ten or more. The icon switches between filled and outlined variants based on whether there is anything unread.</p>
+
+<p>On Android the user is also subscribed to the FCM topic <code>user_&lt;uid&gt;</code> at sign-in and unsubscribed at sign-out, which would let an admin push real notifications from the Firebase console during a demo. On web the topic methods throw <code>UnimplementedError</code>, so both <code>subscribeForUser</code> and <code>unsubscribeForUser</code> are guarded by <code>kIsWeb</code> and become no-ops.</p>
+
+<!-- ============================================================ -->
+<!-- 13. Order lifecycle                                           -->
+<!-- ============================================================ -->
+
+<h1>13. Order lifecycle</h1>
+
+<p><code>OrderStatus</code> is a Dart enum (<code>lib/data/models/order.dart</code>) with six values plus a terminal rejection state. Transitions:</p>
+
+<pre><code>        ┌──────────────────────────── rejected ◀──── (farmer)
+        │
+  pending ──(farmer)──▶ discussion ──(farmer)──▶ accepted
+                                                    │
+                                              (farmer marks loaded)
+                                                    │
+                                                    ▼
+                                                 pickup
+                                                    │
+                                              (farmer starts trip)
+                                                    │
+                                                    ▼
+                                                transport
+                                                    │
+                                              (buyer confirms receipt)
+                                                    │
+                                                    ▼
+                                                completed</code></pre>
+
+<ul>
+  <li><strong>pending</strong> → <code>OrderRepository.create</code> is called by the buyer's offer form. Farmer is notified (<code>AppNotificationType.newOrder</code>).</li>
+  <li><strong>discussion</strong> → reached from <code>pending</code> if the farmer comments instead of immediately accepting.</li>
+  <li><strong>accepted</strong> / <strong>rejected</strong> → farmer flips status from the order detail screen. Both fire role-aware notifications.</li>
+  <li><strong>pickup</strong> → farmer marks the goods loaded. The order detail screen shows a "Loaded" button only to the farmer at status <code>accepted</code>.</li>
+  <li><strong>transport</strong> → farmer starts the trip. Buyer is notified.</li>
+  <li><strong>completed</strong> → buyer confirms receipt (after payment if delivery mode is <code>farmerDeliver</code>).</li>
+</ul>
+
+<p>The order detail screen renders only the action buttons that apply to the current viewer at the current status, so a farmer never sees a "Pay now" button and a buyer never sees "Start trip". Payment becomes available to the buyer once the order leaves negotiation (status ≥ accepted) and remains available until the order is <code>completed</code>.</p>
+
+<!-- ============================================================ -->
+<!-- 14. Security                                                  -->
+<!-- ============================================================ -->
+
+<h1>14. Security model</h1>
+
+<p>Implemented in <code>firestore.rules</code>. Highlights:</p>
+
+<ul>
+  <li><code>signedIn()</code> and <code>myUid()</code> helpers cover the basic auth gate.</li>
+  <li><code>isAdmin()</code> reads the requester's <code>/users/{myUid}.role</code> and returns true only for admin docs.</li>
+  <li><code>/users/{uid}</code> — read is open to any signed-in user (so a buyer can see a farmer's name and rating); writes are limited to the user themselves, except for admin-controlled fields (<code>nidVerified</code>, <code>blocked</code>, <code>rating</code>, <code>totalRatings</code>) which only admin can write.</li>
+  <li><code>/crops/{cropId}</code> — read is open to any signed-in user; create/update is restricted to the owning farmer or an admin; admin-only fields (<code>marketPrice</code>, <code>platformMarginPercent</code>) are write-protected with a per-field check.</li>
+  <li><code>/orders/{orderId}</code> — read and write are gated to the buyer, the farmer, or an admin; status transitions are validated server-side.</li>
+  <li><code>/ratings/{ratingId}</code> — only the rater can create their own row, and only once per (orderId, raterId).</li>
+  <li><code>/notifications/{notifId}</code> — the recipient can read and mark-as-read; only the writer (or admin) can delete.</li>
+  <li><code>/config/{configId}</code> — read open to any signed-in user; write admin-only.</li>
+  <li><code>/supportChats/{uid}/messages/{messageId}</code> — chat owner and admins can read/write; <code>request.resource.data.senderId == myUid()</code> prevents impersonation.</li>
+</ul>
+
+<p>The NID verification gate is applied <strong>client-side</strong> through <code>isFullyVerified(me)</code> (returns true for admins or NID-verified non-admins), which gates listing, ordering, and rating buttons. The same fields are checked again server-side on every relevant write so an attacker bypassing the UI still cannot create unverified listings.</p>
+
+<!-- ============================================================ -->
+<!-- 15. Web specifics                                             -->
+<!-- ============================================================ -->
+
+<h1>15. Web build specifics</h1>
+
+<p>The Flutter codebase compiles to web with very few <code>kIsWeb</code> branches. The actual divergences are:</p>
+
+<ul>
+  <li><strong>Cloudinary upload</strong> (<code>lib/data/services/cloudinary_service.dart</code>). On web the picked image is a <code>blob:</code> URL and <code>dart:io File</code> does not exist, so <code>CloudinaryFile.fromBytesData(await xfile.readAsBytes(), ...)</code> reads the bytes in memory. On mobile <code>CloudinaryFile.fromFile(xfile.path, ...)</code> reads the OS path directly.</li>
+  <li><strong>Image preview</strong> (<code>lib/core/widgets/picked_image.dart</code>). One small helper switches between <code>Image.network(file.path)</code> (web blob URL) and <code>Image.file(File(file.path))</code> (mobile path).</li>
+  <li><strong>FCM topics</strong> (<code>notification_service.dart</code>). <code>subscribeToTopic</code> and <code>unsubscribeFromTopic</code> are not implemented in the Firebase Messaging web SDK; both methods are wrapped in a <code>kIsWeb</code> guard and no-op on web.</li>
+  <li><strong>APK update flow</strong> (<code>lib/features/updates/presentation/update_check_bootstrap.dart</code>). On web the bootstrap returns the child unchanged, so the version-check dialog never fires. Browsers refresh to get the latest deploy.</li>
+  <li><strong>Google sign-in</strong> (§9.2). Web uses <code>signInWithPopup</code>; mobile uses the <code>google_sign_in</code> package.</li>
+  <li><strong>URL strategy</strong> (<code>lib/main.dart</code>). <code>setUrlStrategy(PathUrlStrategy())</code> is called before <code>runApp</code> so URLs render as <code>/farmer/orders</code> rather than <code>/#/farmer/orders</code>.</li>
+  <li><strong>Locale-aware digit input</strong> (<code>lib/core/utils/locale_digit_formatter.dart</code>). A single <code>TextInputFormatter</code> flips digits to match the active locale as the user types — <code>5</code> becomes <code>৫</code> in Bangla mode, <code>৫</code> becomes <code>5</code> in English mode. Server-side fields (phone, NID, bank account) always persist as Latin digits via <code>Bn.toLatin</code> so admin search stays locale-agnostic.</li>
+  <li><strong>Service-worker kill switch</strong> (<code>web/sw_kill_template.js</code>). The first deploys shipped with Flutter's default PWA service worker, which then trapped browsers on the cached old build. We rebuild with <code>--pwa-strategy=none</code> and ship a kill-switch service worker at the same URL whose <code>activate</code> handler calls <code>unregister()</code>, deletes Cache Storage, and force-reloads every controlled tab. The next time the browser checks for an SW update (which it does on every navigation), it pulls the kill switch, activates it, and the user lands on a clean SW-less build forever after. New visitors with no SW history pick up the latest deploy on first visit.</li>
+  <li><strong>Firebase Hosting cache headers</strong> (<code>firebase.json</code>). <code>index.html</code>, <code>flutter.js</code>, <code>flutter_bootstrap.js</code>, <code>flutter_service_worker.js</code>, <code>manifest.json</code>, and <code>version.json</code> are served <code>Cache-Control: no-cache, no-store, must-revalidate</code>. Hashed assets (CanvasKit, fonts, images) keep a one-week immutable cache.</li>
+</ul>
+
+<!-- ============================================================ -->
+<!-- 16. Deployment                                                -->
+<!-- ============================================================ -->
+
+<h1>16. Deployment pipeline</h1>
+
+<p><strong>Android.</strong> <code>release.sh</code> (at the project root) bumps the version in <code>pubspec.yaml</code>, runs <code>flutter build apk --release --split-per-abi</code>, uploads the resulting per-architecture APKs to a GitHub Release, and writes the new version and download URL to a Firestore doc that the in-app update checker reads on launch.</p>
+
+<p><strong>Web.</strong> <code>flutter build web --release --pwa-strategy=none</code> builds the production bundle, <code>cp web/sw_kill_template.js build/web/flutter_service_worker.js</code> overlays the kill switch on top of the empty placeholder Flutter leaves, and <code>firebase deploy --only hosting --project shuddhomullo-demo</code> ships it. Both the <code>.web.app</code> and <code>.firebaseapp.com</code> URLs serve the same build.</p>
+
+<p><strong>Firestore rules.</strong> Deployed separately with <code>firebase deploy --only firestore:rules</code>.</p>
+
+<!-- ============================================================ -->
+<!-- 17. Limitations                                               -->
+<!-- ============================================================ -->
+
+<h1>17. Limitations &amp; future improvements</h1>
+
+<ul>
+  <li><strong>Real payment gateway.</strong> The current <code>FakePaymentService</code> writes a <code>transactions</code> document after a 3-second delay; the buyer never actually pays. Integrating bKash, Nagad, and SSLCommerz with real callback URLs and a backend reconciliation step is the next major milestone.</li>
+  <li><strong>Server-side push.</strong> Notifications are written client-side into Firestore. A Cloud Function trigger on <code>/notifications/{id}</code> that fans out via FCM topics would deliver on Android even when the recipient's app is not running.</li>
+  <li><strong>Offline mode.</strong> Firestore's offline cache is enabled by default, but write paths are not designed around offline-first conflict resolution. A real-world rural deployment would benefit from explicit drafts that sync when reconnected.</li>
+  <li><strong>Automated tests.</strong> The codebase has an example unit test (<code>test/unit/land_units_test.dart</code>); end-to-end widget tests for each role's happy path would catch regressions during future feature work.</li>
+  <li><strong>Logistics tracking.</strong> The order has location text fields. A real deployment would integrate a maps SDK with live driver location for the transport state.</li>
+  <li><strong>Two-factor auth.</strong> Only password and Google are supported. SMS or TOTP would harden admin sign-in especially.</li>
+  <li><strong>Rich admin analytics.</strong> The current charts are read off the same denormalised collections; a dedicated analytics aggregation job would unlock cohort metrics, retention, and per-region trends.</li>
+</ul>
+
+<!-- ============================================================ -->
+<!-- 18. Q&A                                                        -->
+<!-- ============================================================ -->
+
+<h1>18. Anticipated examiner questions and answers</h1>
+
+<p>The questions below are organised into five themes — tech stack, architecture, domain &amp; pricing, implementation details, and security &amp; data — followed by two future-work questions.</p>
+
+<div class="qa">
+
+<h2>18.1 Tech-stack rationale</h2>
+
+<h3>Q1. Why Flutter and not React Native or native Android?</h3>
+<p>Flutter compiles a single codebase to Android, iOS, and the web with one rendering engine, which suits a thesis project that needed to ship both a phone app for rural farmers and a public web URL for the demo to thesis examiners. React Native renders through the host platform's UI toolkit and would have required extra plumbing for the web target; native Android-only would have ruled out the web deliverable entirely. Dart's strongly typed object model also keeps the codebase consistent across feature areas — every screen writes the same way against <code>flutter_riverpod</code> and <code>firebase_*</code> packages — which made it easier for a small team to maintain.</p>
+
+<h3>Q2. Why Firebase and not a custom Node/Postgres backend?</h3>
+<p>A custom backend would have required hosting, an ORM, an API layer, an auth service, a push-notification service, and a CDN — plus the security and CI work to keep all of that running. Firebase rolls all of those into a free tier that comfortably covers a thesis demo's traffic and gives us push notifications, real-time listeners, and document-level security rules out of the box. The trade-off is vendor lock-in and per-row pricing if the project ever scales; the repository layer (every Firebase call goes through one of the classes under <code>lib/data/repositories/</code>) is structured so the transition to a different backend would be a contained migration.</p>
+
+<h3>Q3. Why Riverpod over Provider, Bloc, or GetX?</h3>
+<p>Provider (the predecessor) is <code>BuildContext</code>-bound, which means reading state from outside the widget tree is awkward. Bloc adds ceremony — events, states, mappers — that a small team would spend more time wiring than benefiting from. GetX bundles routing, dependency injection, and state into one package, which is convenient but bypasses Flutter's standard mental model and complicates onboarding new contributors. Riverpod is type-safe at compile time, supports <code>select</code> for fine-grained rebuilds, exposes <code>ref.read</code> for one-shot reads anywhere, and has first-class support for async streams (<code>StreamProvider</code>) which match Firebase's listener API exactly.</p>
+
+<h3>Q4. Why <code>go_router</code> over Navigator 2.0 directly?</h3>
+<p>Flutter's Navigator 2.0 is a low-level imperative API. <code>go_router</code> sits on top and provides URL-driven declarative routing with first-class support for guards, redirects, deep linking, and browser back/forward on the web. The whole app's auth-state-aware redirect logic (<code>appRouterProvider</code> in <code>lib/core/routing/app_router.dart</code>) fits in a single function instead of being scattered across page-level guards, and the router's <code>refreshListenable</code> ties it back to Riverpod cleanly so an auth-state change re-evaluates every active route in one pass.</p>
+
+<h3>Q5. Why Cloudinary instead of Firebase Storage?</h3>
+<p>Firebase Storage on the Spark plan caps at 5 GB and bills against the same project quota as Firestore, so a few thousand crop photos at typical phone-camera resolutions would have eaten through the free tier quickly. Cloudinary's free tier is 25 GB plus on-the-fly image transformations (auto-quality, format negotiation, responsive sizes), and using their unsigned upload preset means the API key is safe to ship in the client — the upload preset enforces folder, size, and format restrictions server-side. The integration is one file (<code>lib/data/services/cloudinary_service.dart</code>) and the URL goes into the same Firestore document that everything else does.</p>
+
+<h2>18.2 Architecture</h2>
+
+<h3>Q6. How does the layered architecture work?</h3>
+<p>The app has four layers. <strong>Presentation</strong> widgets (under <code>lib/features/**/presentation/</code>) hold no business logic and never touch Firebase directly. They read from <strong>Provider-layer</strong> Riverpod providers (<code>ref.watch(currentUserProvider)</code>, <code>ref.watch(farmerCropsProvider)</code>). Those providers wrap <strong>Repositories</strong> (<code>AuthRepository</code>, <code>CropRepository</code>, <code>OrderRepository</code>, etc., under <code>lib/data/repositories/</code>), which are plain Dart classes that take Firebase singletons through their constructor. Repositories are the only layer that talks to <strong>Firebase + Cloudinary</strong>. This isolation means screens look the same on web and Android, repositories can be mocked for tests, and replacing Firebase later would be a contained change.</p>
+
+<h3>Q7. How does role-based routing keep a farmer out of <code>/admin/*</code>?</h3>
+<p>Inside the router's <code>redirect</code> function, after the user is confirmed signed in and a profile is loaded, the code checks <code>me.role</code> against the matched location. A farmer hitting <code>/admin/users</code> is bounced to <code>/farmer</code>, a buyer to <code>/buyer</code>, and a non-admin trying to load <code>/admin</code> is bounced to their role's home. There is also a server-side check — <code>firestore.rules</code> for any admin-only collection (<code>/transactions</code>, <code>/config/{configId}</code>) require <code>isAdmin()</code>, so even a farmer who tampers with the URL to render an admin screen sees no data because the queries fail with <code>permission-denied</code>.</p>
+
+<h3>Q8. How is auth state propagated through the app?</h3>
+<p><code>authStateProvider</code> is a <code>StreamProvider&lt;User?&gt;</code> wrapping <code>FirebaseAuth.authStateChanges()</code>. <code>currentUserProvider</code> is a <code>StreamProvider&lt;UserProfile?&gt;</code> that switches based on the auth state — when signed in, it subscribes to the user's <code>/users/{uid}</code> document; when signed out, it emits null. The router watches both providers, the WebHeader watches <code>currentUserProvider</code> to decide what tabs to render, and individual screens read whichever piece they need. Because the loading branch of <code>currentUserProvider</code> returns a never-resolving stream rather than emitting null synchronously, the router does not flip back to "no profile" between auth changes, which previously caused a <code>/complete-profile</code> bounce on every refresh.</p>
+
+<h3>Q9. Why split web and mobile shells?</h3>
+<p>A bottom-nav is the right pattern on phones — it sits inside the thumb zone and matches platform conventions. On a 1920×1080 desktop browser a bottom-nav at the foot of the page is awkward and forces the eye to the bottom; a top-bar with horizontal tabs reads as a "real website". The shell-route in the top-level <code>ShellRoute</code> checks <code>isWebHeaderActive(context)</code> (true only when <code>kIsWeb &amp;&amp; width &gt;= 900</code>) and renders either the WebHeader or the bottom-nav-bearing role shell. The same screens render inside either shell because they do not assume the chrome around them.</p>
+
+<h3>Q10. How is the redirect logic prevented from bouncing on every refresh?</h3>
+<p>A bug in the first version of <code>currentUserProvider</code> returned <code>Stream&lt;UserProfile?&gt;.value(null)</code> from its loading branch, which made the AsyncValue settle to <code>data(null)</code> instantly. The router read that as "user is signed in but their Firestore profile is genuinely missing" and redirected to <code>/complete-profile</code> on every page refresh and right after Continue-with-Google. The fix is to return a never-resolving <code>Stream.fromFuture(Completer().future)</code> from the loading branch, so the provider stays in <code>AsyncValue.loading()</code> until either the user is genuinely signed out or Firestore returns an actual snapshot. The router was also tightened to require <code>!isLoading &amp;&amp; hasValue &amp;&amp; value == null</code> before bouncing.</p>
+
+<h2>18.3 Domain and pricing</h2>
+
+<h3>Q11. How is the "fair price" calculated and why a ±5% band?</h3>
+<p><code>(seed + fertilizer + labor + transport + other) ÷ totalYieldKg</code> gives <code>costPerKg</code>, which is multiplied by <code>(1 + profitMargin)</code> (default 20%) to get the fair price. The result is then expanded into a band of <code>±5%</code> rounded to whole taka — so an exact computed value of ৳28.50 becomes ৳27 to ৳30. The band is shown rather than a single number because agricultural prices in Bangladesh are quoted as ranges in the bazaar, and giving the farmer a single rigid number invites the conversation "the calculator is wrong, the market is different today" — a small range invites the farmer to think about negotiation room while still having a defensible floor.</p>
+
+<h3>Q12. Why is the platform margin capped at 5%?</h3>
+<p>The whole problem ShuddhoMullo is built to solve is that the existing middleman layer takes an opaque, often 30–50% cut of what the farmer's crop is worth. If the platform's own margin grew unconstrained the system would become the same problem under a different name. Capping at 5% in <code>PricingService.kMaxMarginPercent</code> — both at the slider's <code>max</code> and as a clamp inside <code>buyerPrice</code> — guarantees that no matter how a future admin changes the value (or what a stale Firestore doc still has), the buyer-facing markup over the farmer's expected price is small and predictable.</p>
+
+<h3>Q13. Why is the fair price hidden from buyers?</h3>
+<p>The fair price is the farmer's <strong>floor</strong> — it is the number derived from their actual costs and tells them what their crop is worth at the bare minimum. If a buyer can read that number, they have no reason to ever pay the farmer's listed price (which is usually a little above the fair-price band, to leave the farmer some negotiation room). Hiding it preserves the farmer's negotiating position; the buyer instead sees the <strong>listed price</strong> (with platform margin baked in) and the <strong>bazar dor</strong> (market price) for context. The sell-crop screen, the cost form, and the admin listing detail all show the fair-price range — the only screens that hide it are the buyer's marketplace browse, the buyer market summary, and the buyer's order views.</p>
+
+<h3>Q14. How are farmer earnings locked at order time?</h3>
+<p>The <code>PurchaseOrder</code> model carries two prices: <code>offeredPricePerKg</code> (what the buyer pays) and <code>farmerPricePerKg</code> (what the farmer earns). Both are written by <code>OrderRepository.create</code> at the moment the buyer sends the offer; from then on neither field is allowed to change. The order detail screen, the admin's settlement view, and the income history all read these two fields directly. So when an admin later moves the global platform margin from 3% to 5%, only <strong>future</strong> orders against the listing will see the new buyer price; orders that are already pending, accepted, or in transit pay out at exactly the rate they captured at creation.</p>
+
+<h3>Q15. How is the platform fee disbursed to admin and the farmer paid out?</h3>
+<p>The flow is described in <code>PricingService</code> and rendered as the "Buyer pays / Pay farmer / Platform profit" breakdown in <code>_PriceSummary</code> on the order detail screen for admin viewers. After payment, the simulated transaction document records that the buyer paid the full <code>totalAmount</code> to the platform. Settlement is then a manual admin action in this version of the app — the admin reads the order's <code>farmerEarnings</code> and pays the farmer through whichever payment method the farmer registered (bKash, Nagad, or bank). The platform's own <code>platformProfit</code> field is the difference and stays with the admin. A future version will run this through a real payment gateway so the platform can hold the funds in escrow until the buyer confirms receipt.</p>
+
+<h2>18.4 Implementation details</h2>
+
+<h3>Q16. How does the locale-aware digit input work?</h3>
+<p><code>lib/core/utils/locale_digit_formatter.dart</code> defines a <code>TextInputFormatter</code> that subscribes to the current locale via <code>AppLocale.current</code>. Every keystroke is mapped — <code>5</code> becomes <code>৫</code> if the locale is Bangla, <code>৫</code> becomes <code>5</code> if it is English — keeping the displayed text in the active script no matter what keyboard the user is using. On the parsing side, <code>Bn.parseDouble</code> runs <code>Bn.toLatin</code> first so <code>double.tryParse</code> accepts either script. Server-side fields (phone, NID, bank account, market price) always persist in Latin digits via <code>Bn.toLatin</code> regardless of input, so admin search stays locale-agnostic. Prefilling controllers (edit-profile, edit-crop, sell-crop) localises stored Latin values to the active locale's script so an existing "5" reads as "৫" in Bangla mode without a save round-trip.</p>
+
+<h3>Q17. How does the support chat use Firestore subcollections?</h3>
+<p>Each chat is a document at <code>/supportChats/{uid}</code> where <code>uid</code> is the non-admin user's id, and the messages live in a subcollection <code>/supportChats/{uid}/messages/{messageId}</code> with <code>senderId</code>, <code>text</code>, and <code>createdAt</code>. Using the user's uid as the document id means lookups by user are O(1), and the subcollection lets the chat scale to thousands of messages without bloating the parent document. Security rules let the chat owner and any admin read and write; <code>request.resource.data.senderId == myUid()</code> on the message-create rule prevents impersonation. The admin's support inbox at <code>/admin/support</code> lists every <code>/supportChats/{uid}</code> document and shows the latest message preview with an unread indicator.</p>
+
+<h3>Q18. How are stale service workers killed in browsers that visited an older deploy?</h3>
+<p>The first few web deploys shipped Flutter's default PWA service worker, which began intercepting every request and serving cached files even after we rebuilt without a service worker. The fix is a kill-switch service worker at <code>web/sw_kill_template.js</code> whose <code>install</code> handler calls <code>self.skipWaiting()</code> and whose <code>activate</code> handler unregisters itself, calls <code>caches.delete()</code> for every Cache Storage entry, and runs <code>client.navigate(client.url)</code> on every controlled tab. Browsers check for SW updates on every navigation; the next visit pulls the kill switch as the "new SW", activates it, the activate handler runs, and the tab reloads into a permanently SW-free state. New visitors with no SW history pick up the latest deploy on first request.</p>
+
+<h3>Q19. How are Cloudinary uploads done differently on web vs mobile?</h3>
+<p><code>image_picker</code> returns an <code>XFile</code> on every platform, but <code>XFile.path</code> is an OS file path on mobile and a <code>blob:</code> URL on web. <code>CloudinaryFile.fromFile(path, ...)</code> requires a real OS path and would fail on web. The branch in <code>cloudinary_service.dart</code> is <code>kIsWeb ? CloudinaryFile.fromBytesData(await xfile.readAsBytes(), identifier: xfile.name, folder: folder) : CloudinaryFile.fromFile(xfile.path, folder: folder)</code>. The web path reads the picked image's bytes into memory and uploads them directly; the mobile path reads from disk to avoid double-buffering. Both use the same unsigned upload preset on Cloudinary which enforces folder, size, and format restrictions server-side.</p>
+
+<h3>Q20. How is Google Sign-In made to work on the deployed origin?</h3>
+<p>Originally the deployed site failed Continue-with-Google with <code>Error 400: redirect_uri_mismatch</code>. The cause was that the <code>google_sign_in_web</code> plugin was registering a Google Identity Services client on the page using a <code>clientId</code> whose authorized origins included <code>localhost</code> but not the deployed origin. Two fixes together resolved this: (a) the <code>GoogleSignIn</code> plugin is no longer instantiated on web at all — <code>_google</code> is nullable and we go through <code>FirebaseAuth.signInWithPopup(GoogleAuthProvider())</code> which routes through Firebase's own auth handler at <code>https://&lt;project&gt;.firebaseapp.com/__/auth/handler</code>, (b) the <code>&lt;meta name="google-signin-client_id"&gt;</code> tag was removed from <code>web/index.html</code> so GSI does not auto-init on the page. Firebase's auth handler is automatically registered as an authorized redirect URI when Google sign-in is enabled in the Firebase console.</p>
+
+<h2>18.5 Security and data</h2>
+
+<h3>Q21. What does the Firestore rules layer prevent that client code alone cannot?</h3>
+<p>A motivated user can send raw HTTPS calls to the Firestore REST API, bypassing the Flutter client and any UI guards we have. Rules are evaluated on the server for every read and write, so they enforce: (a) only an admin can flip <code>users.{nidVerified, blocked}</code> or write <code>/config/platform</code>, (b) only the buyer or farmer party to an order can read or modify it, (c) the message sender on <code>/supportChats/{uid}/messages</code> must equal the authenticated uid, preventing impersonation, (d) ratings can only be created by the rater, once per (order, rater). Without rules, a UI with the verification banner could still be circumvented; with rules, the same writes fail with <code>permission-denied</code> regardless of how they are issued.</p>
+
+<h3>Q22. How is the NID verification flow gated for listing and ordering?</h3>
+<p>The <code>VerificationRequiredBanner</code> widget reads <code>currentUserProvider</code>, computes <code>isFullyVerified(me)</code> (which returns true for admins or <code>nidVerified == true</code> non-admins), and renders a warning panel with a "Verify NID" button on every listing/order action screen when the user is not verified. The submit buttons on those screens (<code>_submit</code> in add-cost, sell-crop, crop-detail buyer offer) check <code>isFullyVerified</code> again before writing, so a user who somehow dismisses the banner still cannot proceed. Server-side, the <code>/users/{uid}</code> rule lets the user write only their own non-admin fields, and <code>/crops</code> and <code>/orders</code> rules implicitly require the <code>farmerId</code> or <code>buyerId</code> to match a verified user (admins approve via the admin user detail screen, which writes <code>nidVerified: true</code> to <code>/users/{uid}</code>).</p>
+
+<h3>Q23. How is sensitive data stored and shown across the app?</h3>
+<p>Identity numbers (NID, phone, bKash, Nagad, bank account) always persist as Latin-digit strings via <code>Bn.toLatin</code> regardless of what script the user typed in. This keeps admin search and downstream payment integrations locale-agnostic. The display layer localises numbers to the active locale's script for readability — <code>Bn.d(...)</code> converts Latin digits to Bangla in Bangla mode. NID images are uploaded to Cloudinary at <code>/shuddhomullo/nid/{uid}/{timestamp}</code> and only the secure URL is stored on the user document; the image itself is private to that URL and the user's profile screen renders it through <code>cached_network_image</code>. There is no in-app NID-number masking — admins reviewing the verification need to see the full number against the photo — but on every other screen the NID number is shown only on the user's own profile and on the admin user detail screen.</p>
+
+<h2>18.6 Future work</h2>
+
+<h3>Q24. What would be the next three improvements you'd ship?</h3>
+<p>First, a <strong>real payment gateway</strong>. The current <code>FakePaymentService</code> is a ten-line simulator; the next step is integrating bKash, Nagad, and SSLCommerz with their real callback URLs and a backend reconciliation service so the platform can hold buyer funds in escrow between order acceptance and delivery confirmation. Second, <strong>Cloud Functions</strong> that fan out FCM pushes from <code>/notifications/{id}</code> document creates so messages reach the recipient's device even when the app is closed. Third, <strong>automated tests</strong> — there is one example unit test for the locale-aware land-units helper, and the next milestone is widget-level happy-path tests for each role's three or four most important flows so future feature work has a regression net.</p>
+
+<h3>Q25. How would you migrate the simulated payment to a real gateway?</h3>
+<p>The current contract is <code>FakePaymentService.simulatePayment({orderId, payerId, payeeId, amount, method})</code> returning a <code>PaymentTransaction</code> after a 3-second delay. A real integration replaces the body of this method with a call to the chosen gateway's hosted-checkout URL and stores the gateway's session id alongside the order. A backend Cloud Function listens for the gateway's success/failure webhook and writes the transaction document with the verified amount and reference. The order's <code>paid: true</code> flag is then flipped only after the webhook confirms — the client never marks the order paid based on its own observation of the redirect, because that is forgeable. The settlement flow (admin paying the farmer) would similarly route through the gateway's payout API rather than the manual flow in the demo.</p>
+
+</div>
+
+<!-- ============================================================ -->
+<!-- Appendices                                                    -->
+<!-- ============================================================ -->
+
+<h1>Appendix A — Package-by-package rationale</h1>
+
+<table>
+<tr><th>Package</th><th>Pin</th><th>Reason</th></tr>
+<tr><td><code>flutter_riverpod</code></td><td>^2.5.1</td><td>Compile-time safe state; first-class async streams; ref.read works outside the widget tree.</td></tr>
+<tr><td><code>go_router</code></td><td>^14.6.2</td><td>Declarative URL routing with redirects; works on web and mobile.</td></tr>
+<tr><td><code>firebase_core</code></td><td>^3.8.0</td><td>Initialises Firebase at app start; required by every firebase_* package.</td></tr>
+<tr><td><code>firebase_auth</code></td><td>^5.3.3</td><td>Email/password + Google OAuth; auth-state stream for the router.</td></tr>
+<tr><td><code>cloud_firestore</code></td><td>^5.5.0</td><td>Real-time listeners; document-level security rules; schema-less.</td></tr>
+<tr><td><code>firebase_storage</code></td><td>^12.3.6</td><td>Reserved for future server-side file flows; current images go to Cloudinary.</td></tr>
+<tr><td><code>firebase_messaging</code></td><td>^15.1.5</td><td>FCM topic subscription on Android.</td></tr>
+<tr><td><code>google_sign_in</code></td><td>^6.2.2</td><td>Google OAuth on Android (skipped on web).</td></tr>
+<tr><td><code>cloudinary_public</code></td><td>^0.23.1</td><td>Unsigned image upload with server-side enforcement.</td></tr>
+<tr><td><code>cached_network_image</code></td><td>^3.4.1</td><td>Memory + disk cache for marketplace tiles.</td></tr>
+<tr><td><code>image_picker</code></td><td>^1.1.2</td><td>Cross-platform photo selection; returns <code>XFile</code>.</td></tr>
+<tr><td><code>intl</code></td><td>^0.20.2</td><td>Number, date, and currency formatting baseline.</td></tr>
+<tr><td><code>google_fonts</code></td><td>^6.2.1</td><td>Bangla- and English-friendly type stack (Fraunces + Noto Sans Bengali).</td></tr>
+<tr><td><code>uuid</code></td><td>^4.5.1</td><td>Client-side ids where Firestore auto-id is not preferred.</td></tr>
+<tr><td><code>shared_preferences</code></td><td>^2.3.3</td><td>Persists locale choice + transient UI flags.</td></tr>
+<tr><td><code>fl_chart</code></td><td>^0.70.0</td><td>Pure Dart charting for the admin dashboard.</td></tr>
+<tr><td><code>dio</code></td><td>^5.8.0</td><td>APK update download (mobile only).</td></tr>
+<tr><td><code>path_provider</code></td><td>^2.1.5</td><td>Filesystem paths for the APK download (mobile only).</td></tr>
+<tr><td><code>open_filex</code></td><td>^4.6.0</td><td>Triggers the OS install prompt after APK download.</td></tr>
+<tr><td><code>package_info_plus</code></td><td>^8.3.0</td><td>Reads the installed APK's version to compare against the latest release.</td></tr>
+<tr><td><code>url_launcher</code></td><td>^6.3.1</td><td>Phone-call launcher in order detail; external URL launches.</td></tr>
+</table>
+
+<h1>Appendix B — <code>lib/</code> file tree</h1>
+
+<p>Top-level directories under <code>lib/</code>:</p>
+
+<pre><code>lib/
+├── app.dart                       — root MaterialApp.router + locale wrapper
+├── main.dart                      — entry point, Firebase init, URL strategy
+├── firebase_options.dart          — generated by flutterfire configure
+├── core/
+│   ├── constants/                 — typed string + colour constants
+│   ├── l10n/app_locale.dart       — bn / en enum + tr() helper
+│   ├── routing/app_router.dart    — go_router config + redirect logic
+│   ├── theme/                     — colours, typography, ThemeData
+│   ├── utils/                     — bn_numerals, validators, formatters,
+│   │                                locale_digit_formatter, etc.
+│   └── widgets/                   — AppScaffold, AppDrawer, WebHeader,
+│                                    OrganicButton, NotificationBell,
+│                                    PickedImage, etc.
+├── data/
+│   ├── models/                    — Crop, PurchaseOrder, UserProfile,
+│   │                                Rating, PaymentTransaction,
+│   │                                AppNotification, SupportChat
+│   ├── repositories/              — AuthRepository, CropRepository,
+│   │                                OrderRepository, RatingRepository,
+│   │                                TransactionRepository, UserRepository,
+│   │                                PlatformConfigRepository,
+│   │                                SupportChatRepository
+│   └── services/                  — providers.dart (Riverpod root),
+│                                    fair_price_service, pricing_service,
+│                                    fake_payment_service, cloudinary_service,
+│                                    notification_service
+└── features/
+    ├── admin/                     — dashboard, users, listings, transactions,
+    │                                support inbox + chat
+    ├── auth/                      — splash, login, signup, role select,
+    │                                complete-profile, forgot, password change,
+    │                                edit profile, NID verification
+    ├── buyer/                     — dashboard, orders, market, marketplace
+    │                                browse, crop detail, profile
+    ├── farmer/                    — dashboard, crops, add-crop, edit-crop,
+    │                                add-cost, sell-crop, price screen,
+    │                                orders, profile, crop history
+    ├── marketing/                 — landing screen, welcome screen
+    ├── notifications/             — inbox screen + providers
+    ├── orders/                    — order detail, rate-order
+    ├── payment/                   — payment sheet, payment success
+    ├── support/                   — chat screen (buyer + farmer side)
+    └── updates/                   — APK update bootstrap (mobile only)</code></pre>
+
+<h1>Appendix C — Glossary</h1>
+
+<ul>
+  <li><strong>APK</strong> — Android Package Kit; the installable file format for Android.</li>
+  <li><strong>Bazar dor</strong> — "market price" in Bangla; today's reference rate set by the admin per crop.</li>
+  <li><strong>CanvasKit</strong> — Flutter's web rendering engine that uses WebAssembly; the alternative to the HTML renderer.</li>
+  <li><strong>Continue-with-Google</strong> — colloquial name for the Google OAuth sign-in flow; <code>signInWithPopup</code> on web, <code>google_sign_in</code> on mobile.</li>
+  <li><strong>Cloudinary</strong> — third-party image hosting service with on-the-fly transformations.</li>
+  <li><strong>FCM</strong> — Firebase Cloud Messaging; Google's push-notification service.</li>
+  <li><strong>Firestore</strong> — Firebase's document database with real-time listeners.</li>
+  <li><strong>Gamcha</strong> — traditional Bangladeshi cotton scarf.</li>
+  <li><strong>kIsWeb</strong> — boolean constant from <code>package:flutter/foundation.dart</code> that is <code>true</code> only when the app is running on the web.</li>
+  <li><strong>NID</strong> — National Identity card of Bangladesh; the identity document farmers and traders submit for verification.</li>
+  <li><strong>OAuth</strong> — open standard for delegated authentication; used here by Google sign-in.</li>
+  <li><strong>PWA</strong> — Progressive Web App; Flutter web's default ships a service worker that makes the site installable, which we explicitly disable.</li>
+  <li><strong>Riverpod</strong> — Flutter state-management library; successor to Provider.</li>
+  <li><strong>Service worker</strong> — JavaScript runs in the browser background; can intercept network requests for offline use.</li>
+  <li><strong>Spark plan</strong> — Firebase's free tier.</li>
+  <li><strong>Unsigned upload preset</strong> — Cloudinary feature that allows client-side uploads without exposing an API secret; server-side rules enforce constraints.</li>
+</ul>
+
+</div>
+</body>
+</html>

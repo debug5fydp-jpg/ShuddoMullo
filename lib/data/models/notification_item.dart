@@ -7,16 +7,20 @@ enum AppNotificationType {
   orderCompleted,
   paymentReceived,
   priceAlert,
+  nidReview,
+  supportMessage,
 }
 
 AppNotificationType notifTypeFrom(String? s) => switch (s) {
-      'orderAccepted' => AppNotificationType.orderAccepted,
-      'orderRejected' => AppNotificationType.orderRejected,
-      'orderCompleted' => AppNotificationType.orderCompleted,
-      'paymentReceived' => AppNotificationType.paymentReceived,
-      'priceAlert' => AppNotificationType.priceAlert,
-      _ => AppNotificationType.newOrder,
-    };
+  'orderAccepted' => AppNotificationType.orderAccepted,
+  'orderRejected' => AppNotificationType.orderRejected,
+  'orderCompleted' => AppNotificationType.orderCompleted,
+  'paymentReceived' => AppNotificationType.paymentReceived,
+  'priceAlert' => AppNotificationType.priceAlert,
+  'nidReview' => AppNotificationType.nidReview,
+  'supportMessage' => AppNotificationType.supportMessage,
+  _ => AppNotificationType.newOrder,
+};
 
 class AppNotification {
   const AppNotification({
@@ -52,20 +56,19 @@ class AppNotification {
       title: m['title'] as String? ?? '',
       body: m['body'] as String? ?? '',
       type: notifTypeFrom(m['type'] as String?),
-      createdAt:
-          (m['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      createdAt: (m['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       read: m['read'] as bool? ?? false,
       route: m['route'] as String?,
     );
   }
 
   Map<String, dynamic> toMap() => {
-        'userId': userId,
-        'title': title,
-        'body': body,
-        'type': type.name,
-        'createdAt': Timestamp.fromDate(createdAt),
-        'read': read,
-        if (route != null) 'route': route,
-      };
+    'userId': userId,
+    'title': title,
+    'body': body,
+    'type': type.name,
+    'createdAt': Timestamp.fromDate(createdAt),
+    'read': read,
+    if (route != null) 'route': route,
+  };
 }

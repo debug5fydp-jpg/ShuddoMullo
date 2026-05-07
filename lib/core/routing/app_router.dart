@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/models/user_profile.dart';
 import '../../data/services/providers.dart';
 import '../../features/marketing/presentation/landing_screen.dart';
+import '../../features/marketing/presentation/welcome_screen.dart';
 import '../widgets/web_header.dart';
 import '../../features/admin/presentation/admin_dashboard_screen.dart';
 import '../../features/admin/presentation/admin_listing_detail_screen.dart';
@@ -45,6 +46,8 @@ import '../../features/notifications/presentation/notification_inbox_screen.dart
 import '../../features/orders/presentation/order_detail_screen.dart';
 import '../../features/orders/presentation/rate_order_screen.dart';
 import '../../features/shared/presentation/income_history_screen.dart';
+import '../../features/support/presentation/support_chat_screen.dart';
+import '../../features/support/presentation/support_inbox_screen.dart';
 import '../l10n/app_locale.dart';
 import '../widgets/exit_scope.dart';
 
@@ -69,23 +72,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final loc = state.matchedLocation;
       final signedIn = authState.valueOrNull != null;
+      final isPublicWebRoute = kIsWeb && (loc == '/' || loc == '/landing');
 
       // Waiting for auth stream to emit its first value.
-      if (authState.isLoading) return loc == '/splash' ? null : '/splash';
+      if (authState.isLoading) {
+        if (isPublicWebRoute || loc == '/splash') return null;
+        return '/splash';
+      }
 
-      final isAuthRoute = loc == '/splash' ||
+      final isAuthRoute =
+          loc == '/splash' ||
           loc == '/login' ||
           loc == '/role' ||
           loc == '/signup' ||
           loc == '/forgot' ||
           loc == '/';
-
       if (!signedIn) {
-        // Web visitors landing on `/` see the public marketing page;
-        // anyone deep-linking to an auth route or role-select stays
-        // there. Native apps don't have a `/` — they boot at /splash —
-        // so the marketing page is web-only.
-        if (kIsWeb && loc == '/') return null;
+        // Web visitors land on the onboarding gate at `/`, then move
+        // on to `/landing` if they've already seen it. Deep-linking to
+        // either public page stays there. Native apps don't use these
+        // routes.
+        if (isPublicWebRoute) return null;
         return isAuthRoute && loc != '/splash' && loc != '/'
             ? null
             : (kIsWeb ? '/' : '/role');
@@ -128,6 +135,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         '/income-history',
         '/nid-verification',
         '/change-password',
+        '/support',
       };
       if (sharedAuthedRoutes.contains(loc)) return null;
       // Rating uses a path parameter so it needs a prefix check.
@@ -158,6 +166,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           // no signed-in user to surface tabs / a profile menu for.
           const noHeaderRoutes = {
             '/',
+            '/landing',
             '/splash',
             '/role',
             '/login',
@@ -179,224 +188,220 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           );
         },
         routes: [
-      GoRoute(
-        path: '/splash',
-        builder: (_, __) => const SplashScreen(),
-      ),
-      GoRoute(
-        // Public marketing landing page — only meaningful on web. On
-        // native, the redirect funnels everyone to /splash → /role and
-        // /  is unreachable. Showing it on native too would feel weird
-        // (no URL bar) and add an extra back-press to reach the role
-        // picker.
-        path: '/',
-        builder: (_, __) => const LandingScreen(),
-      ),
-      GoRoute(
-        path: '/role',
-        builder: (_, __) => const RoleSelectScreen(),
-      ),
-      GoRoute(
-        path: '/signup',
-        builder: (_, state) =>
-            SignupScreen(role: state.extra as UserRole? ?? UserRole.farmer),
-      ),
-      GoRoute(
-        path: '/login',
-        builder: (_, __) => const LoginScreen(),
-      ),
-      GoRoute(
-        path: '/forgot',
-        builder: (_, __) => const ForgotPasswordScreen(),
-      ),
-      GoRoute(
-        path: '/complete-profile',
-        builder: (_, __) => const CompleteProfileScreen(),
-      ),
-
-      // ── Shared (any signed-in role) ──────────────────────────────────
-      GoRoute(
-        path: '/edit-profile',
-        builder: (_, __) => const EditProfileScreen(),
-      ),
-      GoRoute(
-        path: '/notifications',
-        builder: (_, __) => const NotificationInboxScreen(),
-      ),
-      GoRoute(
-        path: '/income-history',
-        builder: (_, __) => const IncomeHistoryScreen(),
-      ),
-      GoRoute(
-        path: '/nid-verification',
-        builder: (_, __) => const NidVerificationScreen(),
-      ),
-      GoRoute(
-        path: '/change-password',
-        builder: (_, __) => const PasswordChangeScreen(),
-      ),
-      GoRoute(
-        path: '/rate-order/:orderId',
-        builder: (_, state) => RateOrderScreen(
-          orderId: state.pathParameters['orderId']!,
-        ),
-      ),
-
-      // ── Farmer shell ─────────────────────────────────────────────────
-      ShellRoute(
-        builder: (context, state, child) => FarmerShell(
-          location: state.matchedLocation,
-          child: child,
-        ),
-        routes: [
+          GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
           GoRoute(
-            path: '/farmer',
-            builder: (_, __) => const FarmerDashboardScreen(),
+            // Public web entry gate. First-time visitors see the
+            // onboarding slideshow; returning visitors jump to /landing.
+            path: '/',
+            builder: (_, __) => const WelcomeGateScreen(),
           ),
           GoRoute(
-            path: '/farmer/price',
-            builder: (_, state) => FarmerPriceScreen(
-              cropId: state.uri.queryParameters['cropId'],
+            // Existing public marketing landing page stays available as a
+            // separate route so the welcome gate can hand off to it.
+            path: '/landing',
+            builder: (_, __) => const LandingScreen(),
+          ),
+          GoRoute(path: '/role', builder: (_, __) => const RoleSelectScreen()),
+          GoRoute(
+            path: '/signup',
+            builder: (_, state) =>
+                SignupScreen(role: state.extra as UserRole? ?? UserRole.farmer),
+          ),
+          GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
+          GoRoute(
+            path: '/forgot',
+            builder: (_, __) => const ForgotPasswordScreen(),
+          ),
+          GoRoute(
+            path: '/complete-profile',
+            builder: (_, __) => const CompleteProfileScreen(),
+          ),
+
+          // ── Shared (any signed-in role) ──────────────────────────────────
+          GoRoute(
+            path: '/edit-profile',
+            builder: (_, __) => const EditProfileScreen(),
+          ),
+          GoRoute(
+            path: '/notifications',
+            builder: (_, __) => const NotificationInboxScreen(),
+          ),
+          GoRoute(
+            path: '/income-history',
+            builder: (_, __) => const IncomeHistoryScreen(),
+          ),
+          GoRoute(
+            path: '/nid-verification',
+            builder: (_, __) => const NidVerificationScreen(),
+          ),
+          GoRoute(
+            path: '/change-password',
+            builder: (_, __) => const PasswordChangeScreen(),
+          ),
+          GoRoute(
+            path: '/support',
+            builder: (_, __) => const SupportChatScreen(),
+          ),
+          GoRoute(
+            path: '/rate-order/:orderId',
+            builder: (_, state) =>
+                RateOrderScreen(orderId: state.pathParameters['orderId']!),
+          ),
+
+          // ── Farmer shell ─────────────────────────────────────────────────
+          ShellRoute(
+            builder: (context, state, child) =>
+                FarmerShell(location: state.matchedLocation, child: child),
+            routes: [
+              GoRoute(
+                path: '/farmer',
+                builder: (_, __) => const FarmerDashboardScreen(),
+              ),
+              GoRoute(
+                path: '/farmer/price',
+                builder: (_, state) => FarmerPriceScreen(
+                  cropId: state.uri.queryParameters['cropId'],
+                ),
+              ),
+              GoRoute(
+                path: '/farmer/orders',
+                builder: (_, __) => const FarmerOrdersScreen(),
+              ),
+              GoRoute(
+                path: '/farmer/profile',
+                builder: (_, __) => const FarmerProfileScreen(),
+              ),
+            ],
+          ),
+          // Farmer detail routes (outside the shell so they can have their own
+          // back-AppBar rather than the bottom nav).
+          GoRoute(
+            path: '/farmer/crops',
+            builder: (_, __) => const FarmerCropsScreen(),
+          ),
+          GoRoute(
+            path: '/farmer/add-crop',
+            builder: (_, __) => const AddCropScreen(),
+          ),
+          GoRoute(
+            path: '/farmer/add-cost',
+            builder: (_, state) => AddCostScreen(
+              cropId: state.uri.queryParameters['cropId'] ?? '',
             ),
           ),
           GoRoute(
-            path: '/farmer/orders',
-            builder: (_, __) => const FarmerOrdersScreen(),
+            path: '/farmer/sell',
+            builder: (_, state) => SellCropScreen(
+              cropId: state.uri.queryParameters['cropId'] ?? '',
+            ),
           ),
           GoRoute(
-            path: '/farmer/profile',
-            builder: (_, __) => const FarmerProfileScreen(),
+            path: '/farmer/crop/:cropId/edit',
+            builder: (_, state) =>
+                EditCropScreen(cropId: state.pathParameters['cropId']!),
           ),
-        ],
-      ),
-      // Farmer detail routes (outside the shell so they can have their own
-      // back-AppBar rather than the bottom nav).
-      GoRoute(
-        path: '/farmer/crops',
-        builder: (_, __) => const FarmerCropsScreen(),
-      ),
-      GoRoute(
-        path: '/farmer/add-crop',
-        builder: (_, __) => const AddCropScreen(),
-      ),
-      GoRoute(
-        path: '/farmer/add-cost',
-        builder: (_, state) => AddCostScreen(
-          cropId: state.uri.queryParameters['cropId'] ?? '',
-        ),
-      ),
-      GoRoute(
-        path: '/farmer/sell',
-        builder: (_, state) => SellCropScreen(
-          cropId: state.uri.queryParameters['cropId'] ?? '',
-        ),
-      ),
-      GoRoute(
-        path: '/farmer/crop/:cropId/edit',
-        builder: (_, state) => EditCropScreen(
-          cropId: state.pathParameters['cropId']!,
-        ),
-      ),
-      GoRoute(
-        path: '/farmer/crop/:cropId/history',
-        builder: (_, state) => CropHistoryScreen(
-          cropId: state.pathParameters['cropId']!,
-        ),
-      ),
-      GoRoute(
-        path: '/farmer/order/:orderId',
-        builder: (_, state) => OrderDetailScreen(
-          orderId: state.pathParameters['orderId']!,
-        ),
-      ),
+          GoRoute(
+            path: '/farmer/crop/:cropId/history',
+            builder: (_, state) =>
+                CropHistoryScreen(cropId: state.pathParameters['cropId']!),
+          ),
+          GoRoute(
+            path: '/farmer/order/:orderId',
+            builder: (_, state) =>
+                OrderDetailScreen(orderId: state.pathParameters['orderId']!),
+          ),
 
-      // ── Buyer shell ──────────────────────────────────────────────────
-      ShellRoute(
-        builder: (context, state, child) => BuyerShell(
-          location: state.matchedLocation,
-          child: child,
-        ),
-        routes: [
-          GoRoute(
-            path: '/buyer',
-            builder: (_, __) => const BuyerDashboardScreen(),
+          // ── Buyer shell ──────────────────────────────────────────────────
+          ShellRoute(
+            builder: (context, state, child) =>
+                BuyerShell(location: state.matchedLocation, child: child),
+            routes: [
+              GoRoute(
+                path: '/buyer',
+                builder: (_, __) => const BuyerDashboardScreen(),
+              ),
+              GoRoute(
+                path: '/buyer/orders',
+                builder: (_, __) => const BuyerOrdersScreen(),
+              ),
+              GoRoute(
+                path: '/buyer/market',
+                builder: (_, __) => const BuyerMarketScreen(),
+              ),
+              GoRoute(
+                path: '/buyer/profile',
+                builder: (_, __) => const BuyerProfileScreen(),
+              ),
+            ],
           ),
           GoRoute(
-            path: '/buyer/orders',
-            builder: (_, __) => const BuyerOrdersScreen(),
+            path: '/buyer/marketplace',
+            builder: (_, state) => MarketplaceBrowseScreen(
+              initialCropFilter: state.uri.queryParameters['crop'],
+            ),
           ),
           GoRoute(
-            path: '/buyer/market',
-            builder: (_, __) => const BuyerMarketScreen(),
+            path: '/buyer/crop/:cropId',
+            builder: (_, state) =>
+                CropDetailScreen(cropId: state.pathParameters['cropId']!),
           ),
           GoRoute(
-            path: '/buyer/profile',
-            builder: (_, __) => const BuyerProfileScreen(),
+            path: '/buyer/order/:orderId',
+            builder: (_, state) =>
+                OrderDetailScreen(orderId: state.pathParameters['orderId']!),
           ),
-        ],
-      ),
-      GoRoute(
-        path: '/buyer/marketplace',
-        builder: (_, state) => MarketplaceBrowseScreen(
-          initialCropFilter: state.uri.queryParameters['crop'],
-        ),
-      ),
-      GoRoute(
-        path: '/buyer/crop/:cropId',
-        builder: (_, state) => CropDetailScreen(
-          cropId: state.pathParameters['cropId']!,
-        ),
-      ),
-      GoRoute(
-        path: '/buyer/order/:orderId',
-        builder: (_, state) => OrderDetailScreen(
-          orderId: state.pathParameters['orderId']!,
-        ),
-      ),
 
-      // ── Admin ────────────────────────────────────────────────────────
-      GoRoute(
-        path: '/admin',
-        builder: (_, __) => const AdminDashboardScreen(),
-      ),
-      GoRoute(
-        path: '/admin/users',
-        builder: (_, state) {
-          final raw = state.uri.queryParameters['role'];
-          final initialRole = raw == null ? null : roleFromString(raw);
-          // roleFromString defaults to farmer on null/unknown — treat the
-          // missing param as "no filter" instead of silently farmer-only.
-          return AdminUsersScreen(
-            initialRoleFilter: raw == null ? null : initialRole,
-          );
-        },
-      ),
-      GoRoute(
-        path: '/admin/users/:uid',
-        builder: (_, state) => AdminUserDetailScreen(
-          uid: state.pathParameters['uid']!,
-        ),
-      ),
-      GoRoute(
-        path: '/admin/listings',
-        builder: (_, __) => const AdminListingsScreen(),
-      ),
-      GoRoute(
-        path: '/admin/listings/:cropId',
-        builder: (_, state) => AdminListingDetailScreen(
-          cropId: state.pathParameters['cropId']!,
-        ),
-      ),
-      GoRoute(
-        path: '/admin/transactions',
-        builder: (_, __) => const AdminTransactionsScreen(),
-      ),
-      GoRoute(
-        path: '/admin/transactions/:transactionId',
-        builder: (_, state) => AdminTransactionDetailScreen(
-          transactionId: state.pathParameters['transactionId']!,
-        ),
-      ),
+          // ── Admin ────────────────────────────────────────────────────────
+          GoRoute(
+            path: '/admin',
+            builder: (_, __) => const AdminDashboardScreen(),
+          ),
+          GoRoute(
+            path: '/admin/users',
+            builder: (_, state) {
+              final raw = state.uri.queryParameters['role'];
+              final initialRole = raw == null ? null : roleFromString(raw);
+              // roleFromString defaults to farmer on null/unknown — treat the
+              // missing param as "no filter" instead of silently farmer-only.
+              return AdminUsersScreen(
+                initialRoleFilter: raw == null ? null : initialRole,
+              );
+            },
+          ),
+          GoRoute(
+            path: '/admin/users/:uid',
+            builder: (_, state) =>
+                AdminUserDetailScreen(uid: state.pathParameters['uid']!),
+          ),
+          GoRoute(
+            path: '/admin/listings',
+            builder: (_, __) => const AdminListingsScreen(),
+          ),
+          GoRoute(
+            path: '/admin/listings/:cropId',
+            builder: (_, state) => AdminListingDetailScreen(
+              cropId: state.pathParameters['cropId']!,
+            ),
+          ),
+          GoRoute(
+            path: '/admin/transactions',
+            builder: (_, __) => const AdminTransactionsScreen(),
+          ),
+          GoRoute(
+            path: '/admin/transactions/:transactionId',
+            builder: (_, state) => AdminTransactionDetailScreen(
+              transactionId: state.pathParameters['transactionId']!,
+            ),
+          ),
+          GoRoute(
+            path: '/admin/support',
+            builder: (_, __) => const SupportInboxScreen(),
+          ),
+          GoRoute(
+            path: '/admin/support/:uid',
+            builder: (_, state) =>
+                SupportChatScreen(userId: state.pathParameters['uid']!),
+          ),
         ],
       ),
     ],

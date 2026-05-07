@@ -82,8 +82,13 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
     if (_uploadedUrl == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(tr('অনুগ্রহ করে NID কার্ডের ছবি যোগ করুন',
-                'Please add a photo of your NID card'))),
+          content: Text(
+            tr(
+              'অনুগ্রহ করে NID কার্ডের ছবি যোগ করুন',
+              'Please add a photo of your NID card',
+            ),
+          ),
+        ),
       );
       return;
     }
@@ -114,24 +119,23 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
             .read(userRepositoryProvider)
             .fetchAdminUids();
         debugPrint(
-            '[nid_verification] fanning out to ${adminUids.length} admin(s): $adminUids');
+          '[nid_verification] fanning out to ${adminUids.length} admin(s): $adminUids',
+        );
         if (adminUids.isEmpty) {
           debugPrint(
-              '[nid_verification] no admins found — check /users where role == admin');
+            '[nid_verification] no admins found — check /users where role == admin',
+          );
         }
         final notifService = ref.read(notificationServiceProvider);
         for (final adminUid in adminUids) {
           await notifService.push(
             userId: adminUid,
-            title: tr(
-              'NID যাচাইয়ের অনুরোধ',
-              'NID verification request',
-            ),
+            title: tr('NID যাচাইয়ের অনুরোধ', 'NID verification request'),
             body: tr(
               '${me.name} NID কার্ড জমা দিয়েছেন। পর্যালোচনা করুন।',
               '${me.name} submitted their NID. Please review.',
             ),
-            type: AppNotificationType.priceAlert,
+            type: AppNotificationType.nidReview,
             route: '/admin/users/${me.uid}',
           );
           debugPrint('[nid_verification] notified admin $adminUid');
@@ -143,16 +147,20 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(tr('NID যাচাইকরণের জন্য জমা দেওয়া হয়েছে',
-              'Submitted for NID verification')),
+          content: Text(
+            tr(
+              'NID যাচাইকরণের জন্য জমা দেওয়া হয়েছে',
+              'Submitted for NID verification',
+            ),
+          ),
         ),
       );
       if (context.canPop()) context.pop();
     } on Object catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(tr('ত্রুটি: $e', 'Error: $e'))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -163,9 +171,7 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
     final async = ref.watch(currentUserProvider);
     final me = async.valueOrNull;
     if (me == null) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     _prefill(me);
 
@@ -209,8 +215,7 @@ class _NidVerificationScreenState extends ConsumerState<NidVerificationScreen> {
                         height: 200,
                         color: AppColors.border,
                         alignment: Alignment.center,
-                        child:
-                            const CircularProgressIndicator(strokeWidth: 2),
+                        child: const CircularProgressIndicator(strokeWidth: 2),
                       ),
                       errorWidget: (_, __, ___) => Container(
                         height: 200,
@@ -303,28 +308,32 @@ class _StatusBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, fg, icon, title, subtitle) = switch (status) {
       NidStatus.verified => (
-          AppColors.accentBg,
-          AppColors.accent,
-          Icons.verified,
-          tr('যাচাইকৃত ✓', 'Verified ✓'),
-          tr('আপনার NID যাচাই করা হয়েছে।', 'Your NID has been verified.'),
-        ),
+        AppColors.accentBg,
+        AppColors.accent,
+        Icons.verified,
+        tr('যাচাইকৃত ✓', 'Verified ✓'),
+        tr('আপনার NID যাচাই করা হয়েছে।', 'Your NID has been verified.'),
+      ),
       NidStatus.pending => (
-          const Color(0xFFFFF4E0),
-          const Color(0xFFB8780C),
-          Icons.hourglass_top,
-          tr('পর্যালোচনাধীন', 'Under review'),
-          tr('অ্যাডমিন পর্যালোচনার অপেক্ষায় রয়েছে।',
-              'Waiting for admin review.'),
+        const Color(0xFFFFF4E0),
+        const Color(0xFFB8780C),
+        Icons.hourglass_top,
+        tr('পর্যালোচনাধীন', 'Under review'),
+        tr(
+          'অ্যাডমিন পর্যালোচনার অপেক্ষায় রয়েছে।',
+          'Waiting for admin review.',
         ),
+      ),
       NidStatus.notSubmitted => (
-          AppColors.surface,
-          AppColors.textSecondary,
-          Icons.info_outline,
-          tr('জমা দেওয়া হয়নি', 'Not submitted'),
-          tr('NID কার্ডের ছবি ও নম্বর জমা দিন।',
-              'Submit a photo of your NID card and the number.'),
+        AppColors.surface,
+        AppColors.textSecondary,
+        Icons.info_outline,
+        tr('জমা দেওয়া হয়নি', 'Not submitted'),
+        tr(
+          'NID কার্ডের ছবি ও নম্বর জমা দিন।',
+          'Submit a photo of your NID card and the number.',
         ),
+      ),
     };
     return Container(
       padding: const EdgeInsets.all(14),
@@ -391,65 +400,68 @@ class _ImagePickerCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: AppColors.border,
-            width: 1.5,
-          ),
+          border: Border.all(color: AppColors.border, width: 1.5),
           image: url != null
-              ? DecorationImage(
-                  image: NetworkImage(url!),
-                  fit: BoxFit.cover,
-                )
+              ? DecorationImage(image: NetworkImage(url!), fit: BoxFit.cover)
               : null,
         ),
         alignment: Alignment.center,
         child: uploading
             ? const CircularProgressIndicator()
             : url == null
-                ? Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+            ? Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.add_a_photo_outlined,
+                    size: 40,
+                    color: AppColors.accent,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    tr('NID কার্ডের ছবি যোগ করুন', 'Add NID card image'),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ],
+              )
+            : disabled
+            ? const SizedBox.shrink()
+            : Align(
+                alignment: Alignment.bottomRight,
+                child: Container(
+                  margin: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black54,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.add_a_photo_outlined,
-                          size: 40, color: AppColors.accent),
-                      const SizedBox(height: 8),
+                      const Icon(
+                        Icons.camera_alt,
+                        color: Colors.white,
+                        size: 14,
+                      ),
+                      const SizedBox(width: 4),
                       Text(
-                        tr('NID কার্ডের ছবি যোগ করুন', 'Add NID card image'),
+                        tr('পরিবর্তন', 'Change'),
                         style: const TextStyle(
+                          color: Colors.white,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          fontSize: 12,
                         ),
                       ),
                     ],
-                  )
-                : disabled
-                    ? const SizedBox.shrink()
-                    : Align(
-                        alignment: Alignment.bottomRight,
-                        child: Container(
-                          margin: const EdgeInsets.all(10),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: Colors.black54,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.camera_alt,
-                                  color: Colors.white, size: 14),
-                              const SizedBox(width: 4),
-                              Text(
-                                tr('পরিবর্তন', 'Change'),
-                                style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 12),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                  ),
+                ),
+              ),
       ),
     );
   }

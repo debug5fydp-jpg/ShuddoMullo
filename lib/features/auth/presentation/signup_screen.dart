@@ -49,7 +49,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     try {
-      await ref.read(authControllerProvider.notifier).signUp(
+      await ref
+          .read(authControllerProvider.notifier)
+          .signUp(
             email: _email.text.trim(),
             password: _password.text,
             name: _name.text.trim(),
@@ -61,9 +63,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       // The auth-state router will redirect based on the new profile's role.
     } on Object catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(authErrorMessage(e))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(authErrorMessage(e))));
     }
   }
 
@@ -78,58 +80,83 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(tr('$roleLabel নিবন্ধন', '$roleLabel signup'))),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: Text(tr('$roleLabel নিবন্ধন', '$roleLabel signup')),
+      ),
       body: SafeArea(
         child: ResponsiveBody(
           maxWidth: 480,
           child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              _field(_name, tr('নাম', 'Name'), Icons.person_outline, V.required),
-              _field(_phone, tr('ফোন নম্বর', 'Phone number'), Icons.phone, V.phone,
-                  keyboard: TextInputType.phone),
-              _field(_email, tr('ইমেইল', 'Email'), Icons.email_outlined, V.email,
-                  keyboard: TextInputType.emailAddress),
-              _field(
-                _password,
-                tr('পাসওয়ার্ড', 'Password'),
-                Icons.lock_outline,
-                V.password,
-                obscure: _obscure,
-                suffix: IconButton(
-                  icon: Icon(_obscure
-                      ? Icons.visibility_off
-                      : Icons.visibility),
-                  onPressed: () => setState(() => _obscure = !_obscure),
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                _field(
+                  _name,
+                  tr('নাম', 'Name'),
+                  Icons.person_outline,
+                  V.required,
                 ),
-              ),
-              // Admins don't need a village/union — they manage the
-              // platform rather than operate out of a specific locality.
-              if (widget.role != UserRole.admin) ...[
-                _field(_village, S.village, Icons.location_on_outlined,
-                    V.required),
-                _field(_union, S.union, Icons.map_outlined, V.required),
+                _field(
+                  _phone,
+                  tr('ফোন নম্বর', 'Phone number'),
+                  Icons.phone,
+                  V.phone,
+                  keyboard: TextInputType.phone,
+                ),
+                _field(
+                  _email,
+                  tr('ইমেইল', 'Email'),
+                  Icons.email_outlined,
+                  V.email,
+                  keyboard: TextInputType.emailAddress,
+                ),
+                _field(
+                  _password,
+                  tr('পাসওয়ার্ড', 'Password'),
+                  Icons.lock_outline,
+                  V.password,
+                  obscure: _obscure,
+                  suffix: IconButton(
+                    icon: Icon(
+                      _obscure ? Icons.visibility_off : Icons.visibility,
+                    ),
+                    onPressed: () => setState(() => _obscure = !_obscure),
+                  ),
+                ),
+                // Admins don't need a village/union — they manage the
+                // platform rather than operate out of a specific locality.
+                if (widget.role != UserRole.admin) ...[
+                  _field(
+                    _village,
+                    S.village,
+                    Icons.location_on_outlined,
+                    V.required,
+                  ),
+                  _field(_union, S.union, Icons.map_outlined, V.required),
+                ],
+                const SizedBox(height: 16),
+                OrganicButton(
+                  label: S.signUp,
+                  size: OrganicButtonSize.large,
+                  fullWidth: true,
+                  loading: loading,
+                  onPressed: _submit,
+                ),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: () => context.push('/login'),
+                  child: Text(
+                    tr(
+                      'ইতিমধ্যেই একাউন্ট আছে? সাইন ইন করুন',
+                      'Already have an account? Sign in',
+                    ),
+                  ),
+                ),
               ],
-              const SizedBox(height: 16),
-              OrganicButton(
-                label: S.signUp,
-                icon: Icons.arrow_forward,
-                size: OrganicButtonSize.large,
-                fullWidth: true,
-                loading: loading,
-                onPressed: _submit,
-              ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: () => context.push('/login'),
-                child: Text(tr('ইতিমধ্যেই একাউন্ট আছে? সাইন ইন করুন',
-                    'Already have an account? Sign in')),
-              ),
-            ],
+            ),
           ),
-        ),
         ),
       ),
     );

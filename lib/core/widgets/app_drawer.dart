@@ -41,8 +41,10 @@ class AppDrawer extends ConsumerWidget {
                   // pre-auth screens). Bottom sheet shows bn + en in
                   // their native scripts so neither language is privileged.
                   ListTile(
-                    leading: const Icon(Icons.language,
-                        color: AppColors.textPrimary),
+                    leading: const Icon(
+                      Icons.language,
+                      color: AppColors.textPrimary,
+                    ),
                     title: Text(
                       S.language,
                       style: const TextStyle(
@@ -56,9 +58,10 @@ class AppDrawer extends ConsumerWidget {
                       // the drawer so the bottom sheet shows against a
                       // context that's still attached once the drawer's
                       // ref has disposed.
-                      final rootContext =
-                          Navigator.of(context, rootNavigator: true)
-                              .context;
+                      final rootContext = Navigator.of(
+                        context,
+                        rootNavigator: true,
+                      ).context;
                       Navigator.of(context).pop();
                       _showLanguageSheet(rootContext);
                     },
@@ -78,15 +81,14 @@ class AppDrawer extends ConsumerWidget {
                       // uses a context that's guaranteed to still be
                       // mounted; root navigator keeps the dialog visible
                       // over the drawer.
-                      final rootContext =
-                          Navigator.of(context, rootNavigator: true)
-                              .context;
+                      final rootContext = Navigator.of(
+                        context,
+                        rootNavigator: true,
+                      ).context;
                       final ok = await confirmSignOut(rootContext);
                       if (!ok) return;
                       if (context.mounted) Navigator.of(context).pop();
-                      await ref
-                          .read(authControllerProvider.notifier)
-                          .signOut();
+                      await ref.read(authControllerProvider.notifier).signOut();
                       if (rootContext.mounted) rootContext.go('/role');
                     },
                   ),
@@ -181,76 +183,107 @@ class AppDrawer extends ConsumerWidget {
         return [
           _DrawerItem(icon: Icons.home, label: S.tabHome, route: '/farmer'),
           _DrawerItem(
-              icon: Icons.assignment_outlined,
-              label: S.tabOrders,
-              route: '/farmer/orders'),
+            icon: Icons.assignment_outlined,
+            label: S.tabOrders,
+            route: '/farmer/orders',
+          ),
           _DrawerItem(
-              icon: Icons.grass,
-              label: tr('ফসল', 'Crops'),
-              route: '/farmer/crops'),
+            icon: Icons.grass,
+            label: tr('ফসল', 'Crops'),
+            route: '/farmer/crops',
+          ),
           _DrawerItem(
-              icon: Icons.trending_up,
-              label: tr('দর', 'Price'),
-              route: '/farmer/price'),
+            icon: Icons.trending_up,
+            label: tr('দর', 'Price'),
+            route: '/farmer/price',
+          ),
           _DrawerItem(
-              icon: Icons.notifications_none,
-              label: S.notifications,
-              route: '/notifications'),
+            icon: Icons.notifications_none,
+            label: S.notifications,
+            route: '/notifications',
+          ),
           _DrawerItem(
-              icon: Icons.person_outline,
-              label: S.tabProfile,
-              route: '/farmer/profile'),
+            icon: Icons.support_agent,
+            label: tr('হেল্প সাপোর্ট', 'Help Support'),
+            route: '/support',
+          ),
           _DrawerItem(
-              icon: Icons.show_chart,
-              label: tr('আয়ের ইতিহাস', 'Income History'),
-              route: '/income-history'),
+            icon: Icons.person_outline,
+            label: S.tabProfile,
+            route: '/farmer/profile',
+          ),
+          _DrawerItem(
+            icon: Icons.show_chart,
+            label: tr('আয়ের ইতিহাস', 'Income History'),
+            route: '/income-history',
+          ),
         ];
       case UserRole.buyer:
         return [
           _DrawerItem(icon: Icons.home, label: S.tabHome, route: '/buyer'),
           _DrawerItem(
-              icon: Icons.assignment_outlined,
-              label: S.tabOrders,
-              route: '/buyer/orders'),
+            icon: Icons.assignment_outlined,
+            label: S.tabOrders,
+            route: '/buyer/orders',
+          ),
           _DrawerItem(
-              icon: Icons.storefront_outlined,
-              label: tr('বাজার', 'Market'),
-              route: '/buyer/marketplace'),
+            icon: Icons.storefront_outlined,
+            label: tr('বাজার', 'Market'),
+            route: '/buyer/marketplace',
+          ),
           _DrawerItem(
-              icon: Icons.notifications_none,
-              label: S.notifications,
-              route: '/notifications'),
+            icon: Icons.notifications_none,
+            label: S.notifications,
+            route: '/notifications',
+          ),
           _DrawerItem(
-              icon: Icons.person_outline,
-              label: S.tabProfile,
-              route: '/buyer/profile'),
+            icon: Icons.support_agent,
+            label: tr('হেল্প সাপোর্ট', 'Help Support'),
+            route: '/support',
+          ),
           _DrawerItem(
-              icon: Icons.show_chart,
-              label: tr('আয়ের ইতিহাস', 'Income History'),
-              route: '/income-history'),
+            icon: Icons.person_outline,
+            label: S.tabProfile,
+            route: '/buyer/profile',
+          ),
+          _DrawerItem(
+            icon: Icons.show_chart,
+            label: tr('আয়ের ইতিহাস', 'Income History'),
+            route: '/income-history',
+          ),
         ];
       case UserRole.admin:
         return [
           _DrawerItem(
-              icon: Icons.dashboard_outlined,
-              label: tr('ড্যাশবোর্ড', 'Dashboard'),
-              route: '/admin'),
+            icon: Icons.dashboard_outlined,
+            label: tr('ড্যাশবোর্ড', 'Dashboard'),
+            route: '/admin',
+          ),
           _DrawerItem(
-              icon: Icons.people_alt_outlined,
-              label: tr('ইউজার', 'Users'),
-              route: '/admin/users'),
+            icon: Icons.people_alt_outlined,
+            label: tr('ইউজার', 'Users'),
+            route: '/admin/users',
+          ),
           _DrawerItem(
-              icon: Icons.list_alt_outlined,
-              label: tr('লিস্টিং', 'Listings'),
-              route: '/admin/listings'),
+            icon: Icons.list_alt_outlined,
+            label: tr('লিস্টিং', 'Listings'),
+            route: '/admin/listings',
+          ),
           _DrawerItem(
-              icon: Icons.receipt_long_outlined,
-              label: tr('ট্রানজ্যাকশন', 'Transactions'),
-              route: '/admin/transactions'),
+            icon: Icons.receipt_long_outlined,
+            label: tr('ট্রানজ্যাকশন', 'Transactions'),
+            route: '/admin/transactions',
+          ),
           _DrawerItem(
-              icon: Icons.notifications_none,
-              label: S.notifications,
-              route: '/notifications'),
+            icon: Icons.notifications_none,
+            label: S.notifications,
+            route: '/notifications',
+          ),
+          _DrawerItem(
+            icon: Icons.support_agent,
+            label: tr('হেল্প সাপোর্ট', 'Help Support'),
+            route: '/admin/support',
+          ),
         ];
       case null:
         return const [];
@@ -272,8 +305,7 @@ class _Header extends StatelessWidget {
       null => '',
     };
     final photoUrl = profile?.profilePhotoUrl;
-    final initial =
-        name.isNotEmpty ? name.characters.first.toUpperCase() : '?';
+    final initial = name.isNotEmpty ? name.characters.first.toUpperCase() : '?';
 
     return Container(
       width: double.infinity,
@@ -284,10 +316,9 @@ class _Header extends StatelessWidget {
           CircleAvatar(
             radius: 28,
             backgroundColor: Colors.white.withValues(alpha: 0.15),
-            backgroundImage:
-                (photoUrl != null && photoUrl.isNotEmpty)
-                    ? NetworkImage(photoUrl)
-                    : null,
+            backgroundImage: (photoUrl != null && photoUrl.isNotEmpty)
+                ? NetworkImage(photoUrl)
+                : null,
             child: (photoUrl == null || photoUrl.isEmpty)
                 ? Text(
                     initial,
@@ -318,10 +349,7 @@ class _Header extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     roleLabel,
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 13,
-                    ),
+                    style: const TextStyle(color: Colors.white70, fontSize: 13),
                   ),
                 ],
               ],

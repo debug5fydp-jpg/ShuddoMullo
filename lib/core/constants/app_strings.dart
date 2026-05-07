@@ -50,7 +50,8 @@ class S {
 
   // Dashboards
   static String get welcome => _t('স্বাগতম', 'Welcome');
-  static String get todaysFairPrice => _t('আজকের ন্যায্য মূল্য', "Today's fair price");
+  static String get todaysFairPrice =>
+      _t('আজকের ন্যায্য মূল্য', "Today's fair price");
   static String get estimatedProfit => _t('আনুমানিক লাভ', 'Estimated profit');
   static String get waitingOrders => _t('অপেক্ষমাণ অর্ডার', 'Pending orders');
   static String get myActiveCrops => _t('আমার সক্রিয় ফসল', 'My active crops');
@@ -65,8 +66,9 @@ class S {
   static String get addCrop => _t('নতুন ফসল যোগ করুন', 'Add new crop');
   static String get cropName => _t('ফসলের নাম', 'Crop name');
   static String get variety => _t('জাত', 'Variety');
-  static String get landSize => _t('জমির পরিমাণ (একর)', 'Land size (acres)');
-  static String get expectedYieldKg => _t('প্রত্যাশিত ফলন (কেজি)', 'Expected yield (kg)');
+  static String get landSize => _t('জমির পরিমাণ', 'Land size');
+  static String get expectedYieldKg =>
+      _t('প্রত্যাশিত ফলন (কেজি)', 'Expected yield (kg)');
   static String get quantity => _t('পরিমাণ', 'Quantity');
   static String get location => _t('অবস্থান', 'Location');
 
@@ -81,12 +83,17 @@ class S {
   static String get costPerKg => _t('খরচ/কেজি', 'Cost/kg');
 
   // Pricing
-  static String get fairPrice => _t('ShuddhoMullo ন্যায্য মূল্য', 'ShuddhoMullo fair price');
-  static String get marketPrice => _t('আজকের বাজার মূল্য', "Today's market price");
+  static String get fairPrice =>
+      _t('ShuddhoMullo ন্যায্য মূল্য', 'ShuddhoMullo fair price');
+  static String get marketPrice =>
+      _t('আজকের বাজার মূল্য', "Today's market price");
   static String get myCostPerKg => _t('আমার খরচ প্রতি কেজি', 'My cost per kg');
   static String get profitCalc => _t('লাভের হিসাব', 'Profit breakdown');
   static String get sellNow => _t('এখনই বিক্রয় করুন', 'Sell now');
-  static String get setPriceAlert => _t('মূল্য সতর্কতা সেট করুন', 'Set price alert');
+  static String get setPriceAlert =>
+      _t('মূল্য সতর্কতা সেট করুন', 'Set price alert');
+  static String get cancelPriceAlert =>
+      _t('মূল্য সতর্কতা বাতিল করুন', 'Cancel price alert');
   static String get profitPerKg => _t('প্রতি কেজি লাভ', 'Profit per kg');
   static String get totalYield => _t('মোট ফলন', 'Total yield');
   static String get totalProfit => _t('মোট লাভ', 'Total profit');
@@ -102,7 +109,8 @@ class S {
   static String get accept => _t('গ্রহণ করুন', 'Accept');
   static String get reject => _t('প্রত্যাখ্যান', 'Reject');
   static String get confirmPickup => _t('পিক-আপ নিশ্চিত', 'Confirm pickup');
-  static String get confirmDelivery => _t('ডেলিভার নিশ্চিত', 'Confirm delivery');
+  static String get confirmDelivery =>
+      _t('ডেলিভার নিশ্চিত', 'Confirm delivery');
   static String get myOrders => _t('আমার অর্ডার', 'My orders');
   static String get orderList => _t('অর্ডার তালিকা', 'Orders');
   static String get newOffer => _t('নতুন অফার তৈরি করুন', 'Create new offer');
@@ -120,18 +128,25 @@ class S {
   static String get nidVerified => _t('যাচাইকৃত', 'Verified');
   static String get addBank => _t('ব্যাংক একাউন্ট', 'Bank account');
   static String get addAccount => _t('যোগ করুন', 'Add');
-  static String get dailyPriceAlert => _t('দৈনিক মূল্য সতর্কতা', 'Daily price alert');
+  static String get dailyPriceAlert =>
+      _t('দৈনিক মূল্য সতর্কতা', 'Daily price alert');
   static String get newOfferAlert => _t('নতুন অফার সতর্কতা', 'New offer alert');
-  static String get newOrderNotification => _t('নতুন অর্ডার বিজ্ঞপ্তি', 'New order notification');
-  static String get paymentNotification => _t('পেমেন্ট বিজ্ঞপ্তি', 'Payment notification');
-  static String get pickupReminder => _t('পিক-আপ রিমাইন্ডার', 'Pickup reminder');
-  static String get viewIncomeHistory => _t('আয়ের ইতিহাস দেখুন', 'View income history');
+  static String get newOrderNotification =>
+      _t('নতুন অর্ডার বিজ্ঞপ্তি', 'New order notification');
+  static String get paymentNotification =>
+      _t('পেমেন্ট বিজ্ঞপ্তি', 'Payment notification');
+  static String get pickupReminder =>
+      _t('পিক-আপ রিমাইন্ডার', 'Pickup reminder');
+  static String get viewIncomeHistory =>
+      _t('আয়ের ইতিহাস দেখুন', 'View income history');
 
   // Payment
   static String get paymentMethods => _t('পেমেন্ট পদ্ধতি', 'Payment methods');
   static String get payNow => _t('এখন পেমেন্ট করুন', 'Pay now');
-  static String get processingPayment => _t('পেমেন্ট প্রক্রিয়া চলছে...', 'Processing payment…');
-  static String get paymentSuccess => _t('পেমেন্ট সফল হয়েছে', 'Payment successful');
+  static String get processingPayment =>
+      _t('পেমেন্ট প্রক্রিয়া চলছে...', 'Processing payment…');
+  static String get paymentSuccess =>
+      _t('পেমেন্ট সফল হয়েছে', 'Payment successful');
   static String get paymentFailed => _t('পেমেন্ট ব্যর্থ', 'Payment failed');
   static String get transactionId => _t('লেনদেন আইডি', 'Transaction ID');
 
@@ -154,13 +169,16 @@ class S {
   static String get notStarted => _t('শুরু হয়নি', 'Not started');
 
   // Search / filter
-  static String get searchCrops =>
-      _t('ফসল, কৃষক বা ক্রেতার নাম খুঁজুন...', 'Search crops, farmers, buyers…');
+  static String get searchCrops => _t(
+    'ফসল, কৃষক বা ক্রেতার নাম খুঁজুন...',
+    'Search crops, farmers, buyers…',
+  );
   static String get filter => _t('ফিল্টার করুন', 'Filter');
   static String get all => _t('সব', 'All');
 
   // Admin
-  static String get adminDashboard => _t('অ্যাডমিন ড্যাশবোর্ড', 'Admin dashboard');
+  static String get adminDashboard =>
+      _t('অ্যাডমিন ড্যাশবোর্ড', 'Admin dashboard');
   static String get allUsers => _t('সকল ব্যবহারকারী', 'All users');
   static String get allListings => _t('সকল লিস্টিং', 'All listings');
   static String get transactions => _t('লেনদেন', 'Transactions');
@@ -184,6 +202,5 @@ class S {
 
   // Language switcher
   static String get language => _t('ভাষা', 'Language');
-  static String get chooseLanguage =>
-      _t('ভাষা বাছাই করুন', 'Choose language');
+  static String get chooseLanguage => _t('ভাষা বাছাই করুন', 'Choose language');
 }

@@ -31,7 +31,7 @@ class _LandingScreenState extends State<LandingScreen> {
       duration: const Duration(milliseconds: 600),
       curve: Curves.easeInOutCubic,
       alignment: 0.05, // small offset from the top so the section
-                      // doesn't sit flush against the header
+      // doesn't sit flush against the header
     );
   }
 
@@ -89,9 +89,7 @@ class _Header extends StatelessWidget {
       ),
       decoration: const BoxDecoration(
         color: AppColors.surface,
-        border: Border(
-          bottom: BorderSide(color: AppColors.border),
-        ),
+        border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
         children: [
@@ -116,10 +114,7 @@ class _Header extends StatelessWidget {
           ),
           const Spacer(),
           if (isDesktop) ...[
-            _NavLink(
-              label: tr('বৈশিষ্ট্য', 'Features'),
-              onTap: onFeaturesTap,
-            ),
+            _NavLink(label: tr('বৈশিষ্ট্য', 'Features'), onTap: onFeaturesTap),
             const SizedBox(width: 24),
             _NavLink(
               label: tr('কীভাবে কাজ করে', 'How it works'),
@@ -244,10 +239,7 @@ class _Hero extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   stops: const [0.78, 1.0],
-                  colors: [
-                    Colors.transparent,
-                    AppColors.background,
-                  ],
+                  colors: [Colors.transparent, AppColors.background],
                 ),
               ),
             ),
@@ -255,8 +247,7 @@ class _Hero extends StatelessWidget {
           // Headline + CTAs in a floating card so the photo stays
           // visible right up to the card edge.
           Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: 64, vertical: 56),
+            padding: const EdgeInsets.symmetric(horizontal: 64, vertical: 56),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1200),
@@ -268,8 +259,7 @@ class _Hero extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.fromLTRB(36, 36, 36, 40),
                         decoration: BoxDecoration(
-                          color:
-                              AppColors.background.withValues(alpha: 0.95),
+                          color: AppColors.background.withValues(alpha: 0.95),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                             color: AppColors.border.withValues(alpha: 0.6),
@@ -340,7 +330,6 @@ class _HeroCopy extends StatelessWidget {
           children: [
             OrganicButton(
               label: tr('নতুন একাউন্ট খুলুন', 'Create an account'),
-              icon: Icons.arrow_forward,
               size: OrganicButtonSize.large,
               onPressed: () => context.push('/role'),
             ),
@@ -368,22 +357,25 @@ class _Features extends StatelessWidget {
         Icons.calculate_outlined,
         tr('ন্যায্য মূল্য ইঞ্জিন', 'Fair price engine'),
         tr(
-            'বীজ, সার, শ্রম, পরিবহন — সব খরচের ভিত্তিতে স্বয়ংক্রিয় মূল্য নির্ধারণ।',
-            'Calculates a fair price from seed, fertilizer, labor, and transport costs.'),
+          'বীজ, সার, শ্রম, পরিবহন — সব খরচের ভিত্তিতে স্বয়ংক্রিয় মূল্য নির্ধারণ।',
+          'Calculates a fair price from seed, fertilizer, labor, and transport costs.',
+        ),
       ),
       (
         Icons.verified_user_outlined,
         tr('NID যাচাইকরণ', 'NID verified profiles'),
         tr(
-            'প্রতিটি কৃষক ও ব্যবসায়ী NID যাচাইকৃত — বিশ্বাসযোগ্য লেনদেন।',
-            'Every farmer and buyer is NID-verified — every trade you can trust.'),
+          'প্রতিটি কৃষক ও ব্যবসায়ী NID যাচাইকৃত — বিশ্বাসযোগ্য লেনদেন।',
+          'Every farmer and buyer is NID-verified — every trade you can trust.',
+        ),
       ),
       (
         Icons.bar_chart_outlined,
         tr('লাইভ বাজার দর', 'Live market rates'),
         tr(
-            'প্রতিদিনের বাজার দর অ্যাডমিন আপডেট করেন, ন্যায্য মূল্য রিয়েল-টাইম।',
-            'Daily market rates from admins keep your fair price always current.'),
+          'প্রতিদিনের বাজার দর অ্যাডমিন আপডেট করেন, ন্যায্য মূল্য রিয়েল-টাইম।',
+          'Daily market rates from admins keep your fair price always current.',
+        ),
       ),
     ];
     return Container(
@@ -403,8 +395,7 @@ class _Features extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                tr('তিনটি কারণ আপনার পক্ষে',
-                    'Three reasons it works for you'),
+                tr('তিনটি কারণ আপনার পক্ষে', 'Three reasons it works for you'),
                 textAlign: TextAlign.center,
                 style: AppType.display(
                   size: isDesktop ? 36 : 28,
@@ -553,8 +544,9 @@ class _Roles extends StatelessWidget {
         AppColors.accentBg,
         tr('কৃষক', 'Farmer'),
         tr(
-            'ফসল যোগ করুন, খরচ লিখুন, ন্যায্য মূল্য পেয়ে সরাসরি বিক্রি করুন।',
-            'List your crop, log your costs, and sell at a fair price.'),
+          'ফসল যোগ করুন, খরচ লিখুন, ন্যায্য মূল্য পেয়ে সরাসরি বিক্রি করুন।',
+          'List your crop, log your costs, and sell at a fair price.',
+        ),
       ),
       (
         Icons.local_shipping,
@@ -562,8 +554,9 @@ class _Roles extends StatelessWidget {
         AppColors.statOrangeBg,
         tr('ব্যবসায়ী / ক্রেতা', 'Trader / Buyer'),
         tr(
-            'যাচাইকৃত কৃষকদের কাছ থেকে সরাসরি ফসল কিনুন, পরিবহন পরিকল্পনা করুন।',
-            'Source crops directly from verified farmers and plan your trips.'),
+          'যাচাইকৃত কৃষকদের কাছ থেকে সরাসরি ফসল কিনুন, পরিবহন পরিকল্পনা করুন।',
+          'Source crops directly from verified farmers and plan your trips.',
+        ),
       ),
       (
         Icons.admin_panel_settings,
@@ -571,8 +564,9 @@ class _Roles extends StatelessWidget {
         AppColors.statBlueBg,
         tr('অ্যাডমিন', 'Admin'),
         tr(
-            'বাজার দর সেট করুন, NID যাচাই করুন, লেনদেন পর্যবেক্ষণ করুন।',
-            'Set market rates, verify NIDs, and monitor every transaction.'),
+          'বাজার দর সেট করুন, NID যাচাই করুন, লেনদেন পর্যবেক্ষণ করুন।',
+          'Set market rates, verify NIDs, and monitor every transaction.',
+        ),
       ),
     ];
     return Container(
@@ -589,8 +583,7 @@ class _Roles extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                tr('তিন ভূমিকা — এক প্ল্যাটফর্ম',
-                    'Three roles, one platform'),
+                tr('তিন ভূমিকা — এক প্ল্যাটফর্ম', 'Three roles, one platform'),
                 style: TextStyle(
                   fontSize: isDesktop ? 32 : 24,
                   fontWeight: FontWeight.w900,
@@ -697,8 +690,7 @@ class _Cta extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
           child: Container(
-            padding:
-                EdgeInsets.all(isDesktop ? 56 : 32),
+            padding: EdgeInsets.all(isDesktop ? 56 : 32),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 colors: [AppColors.primary, AppColors.primaryDark],
@@ -710,10 +702,7 @@ class _Cta extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  tr(
-                    'এখনই যোগ দিন — বিনামূল্যে',
-                    'Join the demo — free',
-                  ),
+                  tr('এখনই যোগ দিন — বিনামূল্যে', 'Join the demo — free'),
                   textAlign: TextAlign.center,
                   style: AppType.display(
                     size: isDesktop ? 38 : 26,
@@ -740,14 +729,7 @@ class _Cta extends StatelessWidget {
                   children: [
                     OrganicButton(
                       onPressed: () => context.push('/role'),
-                      icon: Icons.arrow_forward,
                       label: tr('শুরু করুন', 'Get started'),
-                      size: OrganicButtonSize.large,
-                    ),
-                    OrganicButton(
-                      onPressed: () => context.push('/login'),
-                      label: tr('সাইন ইন করুন', 'Sign in'),
-                      variant: OrganicButtonVariant.secondary,
                       size: OrganicButtonSize.large,
                     ),
                   ],
@@ -767,18 +749,14 @@ class _Footer extends StatelessWidget {
     return Container(
       width: double.infinity,
       color: AppColors.primary,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 24,
-        vertical: 32,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       child: Center(
         child: Column(
           children: [
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.eco,
-                    color: Colors.white, size: 18),
+                const Icon(Icons.eco, color: Colors.white, size: 18),
                 const SizedBox(width: 6),
                 Text(
                   S.appName,
@@ -791,8 +769,10 @@ class _Footer extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              tr('© ২০২৬ ShuddhoMullo — সকল অধিকার সংরক্ষিত',
-                  '© 2026 ShuddhoMullo. All rights reserved.'),
+              tr(
+                '© ২০২৬ ShuddhoMullo — সকল অধিকার সংরক্ষিত',
+                '© 2026 ShuddhoMullo. All rights reserved.',
+              ),
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.7),
                 fontSize: 12,

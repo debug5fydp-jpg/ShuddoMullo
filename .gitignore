@@ -60,3 +60,6 @@ android/key.properties
 *.jks
 *.keystore
 
+# Firebase Hosting deploy cache (regenerated on every `firebase deploy`).
+.firebase/
+

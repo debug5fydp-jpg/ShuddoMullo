@@ -18,18 +18,22 @@ class UserRepository {
         .orderBy('createdAt', descending: true)
         .limit(200)
         .snapshots()
-        .map((snap) => snap.docs
-            .map((d) => UserProfile.fromMap(d.id, d.data()))
-            .toList());
+        .map(
+          (snap) => snap.docs
+              .map((d) => UserProfile.fromMap(d.id, d.data()))
+              .toList(),
+        );
   }
 
   Stream<List<UserProfile>> watchByRole(UserRole role) {
     return _users
         .where('role', isEqualTo: roleToString(role))
         .snapshots()
-        .map((snap) => snap.docs
-            .map((d) => UserProfile.fromMap(d.id, d.data()))
-            .toList());
+        .map(
+          (snap) => snap.docs
+              .map((d) => UserProfile.fromMap(d.id, d.data()))
+              .toList(),
+        );
   }
 
   Future<UserProfile?> fetch(String uid) async {
@@ -41,8 +45,24 @@ class UserRepository {
   /// notify every admin when a farmer lists a new crop so today's
   /// market price can be stamped on it).
   Future<List<String>> fetchAdminUids() async {
-    final snap =
-        await _users.where('role', isEqualTo: roleToString(UserRole.admin)).get();
-    return snap.docs.map((d) => d.id).toList();
+    final byRole = await _users
+        .where('role', isEqualTo: roleToString(UserRole.admin))
+        .get();
+    final uids = byRole.docs.map((d) => d.id).toSet();
+
+    // Some demo projects bootstrap admins through the role mirror
+    // collection first. Keep this as a fallback so fan-out paths like
+    // NID review requests still reach admins even if `/users.role` data
+    // is not perfectly backfilled.
+    try {
+      final mirror = await _firestore.collection('admins').get();
+      uids.addAll(mirror.docs.map((d) => d.id));
+    } on Object {
+      // Non-admin users may not be able to read the mirror collection
+      // until rules are deployed. The primary `/users` role query above
+      // remains the supported path.
+    }
+
+    return uids.toList();
   }
 }

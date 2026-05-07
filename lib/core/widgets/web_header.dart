@@ -24,11 +24,7 @@ import '../../features/auth/providers/auth_controller.dart';
 /// link can be highlighted. The shells pass it down explicitly because
 /// the header sits ABOVE the route's nested navigator.
 class WebHeader extends ConsumerWidget {
-  const WebHeader({
-    super.key,
-    required this.currentRoute,
-    this.minWidth = 900,
-  });
+  const WebHeader({super.key, required this.currentRoute, this.minWidth = 900});
 
   final String currentRoute;
   final double minWidth;
@@ -53,10 +49,10 @@ class WebHeader extends ConsumerWidget {
     final pad = width >= 1600
         ? 240.0
         : width >= 1200
-            ? 160.0
-            : width >= 900
-                ? 120.0
-                : 80.0;
+        ? 160.0
+        : width >= 900
+        ? 120.0
+        : 80.0;
 
     // Material wrapper is required because PopupMenuButton + InkWells
     // inside the profile dropdown look up a Material ancestor for their
@@ -67,80 +63,91 @@ class WebHeader extends ConsumerWidget {
       color: AppColors.surface,
       elevation: 0,
       child: Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(
-          bottom: BorderSide(color: AppColors.border),
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          border: Border(bottom: BorderSide(color: AppColors.border)),
         ),
-      ),
-      padding: EdgeInsets.symmetric(horizontal: pad, vertical: 12),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1400),
-          child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Logo + wordmark
-          GestureDetector(
-            onTap: () => context.go(_homeFor(me?.role)),
-            child: MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: AppColors.accentBg,
-                      borderRadius: BorderRadius.circular(10),
+        padding: EdgeInsets.symmetric(horizontal: pad, vertical: 12),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1400),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Logo + wordmark
+                GestureDetector(
+                  onTap: () => context.go(_homeFor(me?.role)),
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: AppColors.accentBg,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.eco,
+                            color: AppColors.accent,
+                            size: 22,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          S.appName,
+                          style: AppType.display(
+                            size: 22,
+                            weight: FontWeight.w800,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ],
                     ),
-                    child: const Icon(Icons.eco,
-                        color: AppColors.accent, size: 22),
                   ),
-                  const SizedBox(width: 10),
-                  Text(
-                    S.appName,
-                    style: AppType.display(
-                      size: 22,
-                      weight: FontWeight.w800,
-                      color: AppColors.primary,
-                    ),
+                ),
+                const SizedBox(width: 40),
+                // Inline tabs
+                for (final tab in tabs) ...[
+                  _HeaderTab(
+                    label: tab.label,
+                    icon: tab.icon,
+                    active: _isActive(currentRoute, tab.route),
+                    onTap: () => context.go(tab.route),
                   ),
+                  const SizedBox(width: 8),
                 ],
-              ),
+                const Spacer(),
+                // Right cluster: language toggle + bell + profile menu
+                const LanguageMenu(),
+                const SizedBox(width: 8),
+                const NotificationBell(),
+                const SizedBox(width: 8),
+                _ProfileMenu(profile: me),
+              ],
             ),
           ),
-          const SizedBox(width: 40),
-          // Inline tabs
-          for (final tab in tabs) ...[
-            _HeaderTab(
-              label: tab.label,
-              icon: tab.icon,
-              active: _isActive(currentRoute, tab.route),
-              onTap: () => context.go(tab.route),
-            ),
-            const SizedBox(width: 8),
-          ],
-          const Spacer(),
-          // Right cluster: language toggle + bell + profile menu
-          const LanguageMenu(),
-          const SizedBox(width: 8),
-          const NotificationBell(),
-          const SizedBox(width: 8),
-          _ProfileMenu(profile: me),
-        ],
-      ),
         ),
-      ),
       ),
     );
   }
 
   bool _isActive(String current, String route) {
     if (current == route) return true;
-    // Treat sub-routes as part of their parent tab — `/farmer/orders`
-    // highlights the Orders tab; `/farmer/order/<id>` falls under the
-    // farmer home tab since it's a drill-down rather than a tab.
+    // Special-case shell roots so Home doesn't swallow every sub-route
+    // (e.g. `/farmer/price` should highlight Price, not Home).
+    if (route == '/farmer') {
+      return current.startsWith('/farmer/order/');
+    }
+    if (route == '/buyer') {
+      return current.startsWith('/buyer/order/');
+    }
+    if (route == '/admin') {
+      return false;
+    }
+
+    // Default: treat sub-routes as part of their parent tab.
     return current.startsWith('$route/');
   }
 
@@ -164,25 +171,39 @@ class WebHeader extends ConsumerWidget {
           _Tab(tr('ফসল', 'Crops'), Icons.grass, '/farmer/crops'),
           _Tab(S.tabPrice, Icons.show_chart, '/farmer/price'),
           _Tab(S.tabOrders, Icons.assignment_outlined, '/farmer/orders'),
+          _Tab(tr('সাপোর্ট', 'Support'), Icons.support_agent, '/support'),
         ];
       case UserRole.buyer:
         return [
           _Tab(S.tabHome, Icons.home_outlined, '/buyer'),
           _Tab(S.tabOrders, Icons.assignment_outlined, '/buyer/orders'),
           _Tab(tr('বাজার', 'Market'), Icons.show_chart, '/buyer/market'),
-          _Tab(tr('মার্কেটপ্লেস', 'Marketplace'),
-              Icons.storefront_outlined, '/buyer/marketplace'),
+          _Tab(
+            tr('মার্কেটপ্লেস', 'Marketplace'),
+            Icons.storefront_outlined,
+            '/buyer/marketplace',
+          ),
+          _Tab(tr('সাপোর্ট', 'Support'), Icons.support_agent, '/support'),
         ];
       case UserRole.admin:
         return [
-          _Tab(tr('ড্যাশবোর্ড', 'Dashboard'), Icons.dashboard_outlined,
-              '/admin'),
-          _Tab(tr('ইউজার', 'Users'), Icons.people_alt_outlined,
-              '/admin/users'),
-          _Tab(tr('লিস্টিং', 'Listings'), Icons.list_alt_outlined,
-              '/admin/listings'),
-          _Tab(tr('লেনদেন', 'Transactions'), Icons.receipt_long_outlined,
-              '/admin/transactions'),
+          _Tab(
+            tr('ড্যাশবোর্ড', 'Dashboard'),
+            Icons.dashboard_outlined,
+            '/admin',
+          ),
+          _Tab(tr('ইউজার', 'Users'), Icons.people_alt_outlined, '/admin/users'),
+          _Tab(
+            tr('লিস্টিং', 'Listings'),
+            Icons.list_alt_outlined,
+            '/admin/listings',
+          ),
+          _Tab(
+            tr('লেনদেন', 'Transactions'),
+            Icons.receipt_long_outlined,
+            '/admin/transactions',
+          ),
+          _Tab(tr('সাপোর্ট', 'Support'), Icons.support_agent, '/admin/support'),
         ];
       case null:
         return const [];
@@ -230,8 +251,7 @@ class _HeaderTabState extends State<_HeaderTab> {
         onTap: widget.onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 120),
-          padding:
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: widget.active ? AppColors.accentBg : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
@@ -245,8 +265,7 @@ class _HeaderTabState extends State<_HeaderTab> {
                 widget.label,
                 style: TextStyle(
                   color: base,
-                  fontWeight:
-                      widget.active ? FontWeight.w800 : FontWeight.w600,
+                  fontWeight: widget.active ? FontWeight.w800 : FontWeight.w600,
                   fontSize: 14,
                 ),
               ),
@@ -270,9 +289,7 @@ class _ProfileMenu extends ConsumerWidget {
     return PopupMenuButton<String>(
       tooltip: profile?.name ?? '',
       offset: const Offset(0, 48),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       itemBuilder: (ctx) => [
         PopupMenuItem(
           value: '_header',
@@ -304,8 +321,11 @@ class _ProfileMenu extends ConsumerWidget {
           value: 'profile',
           child: Row(
             children: [
-              const Icon(Icons.person_outline,
-                  size: 18, color: AppColors.textPrimary),
+              const Icon(
+                Icons.person_outline,
+                size: 18,
+                color: AppColors.textPrimary,
+              ),
               const SizedBox(width: 10),
               Text(S.tabProfile),
             ],
@@ -315,8 +335,11 @@ class _ProfileMenu extends ConsumerWidget {
           value: 'edit',
           child: Row(
             children: [
-              const Icon(Icons.edit_outlined,
-                  size: 18, color: AppColors.textPrimary),
+              const Icon(
+                Icons.edit_outlined,
+                size: 18,
+                color: AppColors.textPrimary,
+              ),
               const SizedBox(width: 10),
               Text(tr('প্রোফাইল সম্পাদনা', 'Edit profile')),
             ],
@@ -327,13 +350,9 @@ class _ProfileMenu extends ConsumerWidget {
           value: 'signout',
           child: Row(
             children: [
-              const Icon(Icons.logout,
-                  size: 18, color: AppColors.error),
+              const Icon(Icons.logout, size: 18, color: AppColors.error),
               const SizedBox(width: 10),
-              Text(
-                S.signOut,
-                style: const TextStyle(color: AppColors.error),
-              ),
+              Text(S.signOut, style: const TextStyle(color: AppColors.error)),
             ],
           ),
         ),
@@ -370,8 +389,7 @@ class _ProfileMenu extends ConsumerWidget {
         }
       },
       child: Container(
-        padding:
-            const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.border),
@@ -391,8 +409,11 @@ class _ProfileMenu extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 6),
-            const Icon(Icons.keyboard_arrow_down,
-                size: 18, color: AppColors.textSecondary),
+            const Icon(
+              Icons.keyboard_arrow_down,
+              size: 18,
+              color: AppColors.textSecondary,
+            ),
             const SizedBox(width: 4),
           ],
         ),

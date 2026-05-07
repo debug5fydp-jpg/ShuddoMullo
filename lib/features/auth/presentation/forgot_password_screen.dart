@@ -70,9 +70,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     });
     final email = _email.text.trim();
     try {
-      await ref
-          .read(authControllerProvider.notifier)
-          .sendPasswordReset(email);
+      await ref.read(authControllerProvider.notifier).sendPasswordReset(email);
       if (!mounted) return;
       setState(() {
         _sent = true;
@@ -101,7 +99,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       _startResendCountdown();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(tr('রিসেট লিংক আবার পাঠানো হয়েছে', 'Reset link sent again')),
+          content: Text(
+            tr('রিসেট লিংক আবার পাঠানো হয়েছে', 'Reset link sent again'),
+          ),
           duration: const Duration(seconds: 3),
         ),
       );
@@ -176,8 +176,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   Widget _buildSuccessPanel() {
     final canResend = _resendRemaining == 0 && !_submitting;
     final resendLabel = _resendRemaining > 0
-        ? tr('আবার পাঠান ($_resendRemaining সে.)',
-            'Resend ($_resendRemaining s)')
+        ? tr(
+            'আবার পাঠান ($_resendRemaining সে.)',
+            'Resend ($_resendRemaining s)',
+          )
         : tr('আবার পাঠান', 'Resend');
 
     return Column(
@@ -230,8 +232,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   ),
                   children: [
                     TextSpan(
-                        text: tr('পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে ',
-                            'Password reset link sent to ')),
+                      text: tr(
+                        'পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে ',
+                        'Password reset link sent to ',
+                      ),
+                    ),
                     TextSpan(
                       text: _sentToEmail,
                       style: const TextStyle(fontWeight: FontWeight.w800),
@@ -268,7 +273,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         const SizedBox(height: 10),
         OrganicButton(
           onPressed: () => context.push('/login'),
-          icon: Icons.arrow_back,
           label: tr('সাইন ইনে ফিরে যান', 'Back to sign in'),
           size: OrganicButtonSize.large,
           fullWidth: true,

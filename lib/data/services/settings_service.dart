@@ -10,6 +10,8 @@ const String kNewOrder = 'buyer.new_order';
 const String kPaymentAlert = 'buyer.payment_alert';
 const String kPickupReminder = 'buyer.pickup_reminder';
 
+String kPriceAlertsFor(String uid) => 'farmer.price_alerts_v1::$uid';
+
 /// Thin wrapper around [SharedPreferences] for lightweight user-facing
 /// settings (notification toggles etc.). All methods are synchronous after
 /// the service is resolved via [settingsServiceProvider], since the
@@ -25,6 +27,14 @@ class SettingsService {
 
   Future<void> setBool(String key, bool value) async {
     await _prefs.setBool(key, value);
+  }
+
+  List<String> getStringList(String key) {
+    return _prefs.getStringList(key) ?? const <String>[];
+  }
+
+  Future<void> setStringList(String key, List<String> value) async {
+    await _prefs.setStringList(key, value);
   }
 }
 
