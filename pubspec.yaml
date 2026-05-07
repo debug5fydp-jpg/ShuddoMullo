@@ -60,6 +60,7 @@ flutter:
   generate: true
   assets:
     - assets/images/
+    - assets/images/welcome/
 
 flutter_launcher_icons:
   android: true

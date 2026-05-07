@@ -7,13 +7,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/language_menu.dart';
 import '../../../core/widgets/organic_button.dart';
-import '../../../core/widgets/tracked_badge.dart';
 
-const _welcomeSeenKey = 'welcome_seen_v1';
+// Bumped to v2 when the welcome carousel was redesigned around the
+// six pre-illustrated slide PNGs. Anyone who already cleared v1
+// should still see v2 once so they catch the new flow; after that,
+// the flag persists and they skip straight to /landing as before.
+const _welcomeSeenKey = 'welcome_seen_v2';
 
+/// Gate that runs once per device. If the user has already finished the
+/// welcome carousel before, we silently skip it and route them straight
+/// to the main landing page; otherwise we render the [WelcomeScreen]
+/// carousel below.
 class WelcomeGateScreen extends StatefulWidget {
   const WelcomeGateScreen({super.key});
 
@@ -50,6 +56,19 @@ class _WelcomeGateScreenState extends State<WelcomeGateScreen> {
   }
 }
 
+/// Six full-bleed image slides explaining how ShuddhoMullo works
+/// (registration → NID → listing → fair-price → platform fee →
+/// orders/payments). The slides ship as designed PNGs under
+/// `assets/images/welcome/` — text, icons, layout are all pre-baked.
+/// This screen's job is just to:
+///
+///   • show one slide at a time, auto-advancing every 5 seconds
+///   • give the user Next / Previous controls so they can take it at
+///     their own pace (manual interaction pauses the auto-timer for
+///     a few seconds before resuming)
+///   • on the last slide, surface a "Get Started" CTA that flips the
+///     `welcome_seen_v1` flag in SharedPreferences and pushes them
+///     into the main `/landing` flow
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -58,85 +77,60 @@ class WelcomeScreen extends StatefulWidget {
 }
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
-  late final Timer _timer;
-  int _index = 0;
-
-  final List<_WelcomeSlide> _slides = const [
-    _WelcomeSlide(
-      titleBn: 'স্বাগতম',
-      titleEn: 'Welcome',
-      bodyBn: 'ShuddhoMullo এ কৃষক, ব্যবসায়ী, আর অ্যাডমিন একসাথে কাজ করে।',
-      bodyEn: 'ShuddhoMullo brings farmers, traders, and admins into one flow.',
-      stepNumber: 1,
-      accent: AppColors.primary,
-      icon: Icons.waving_hand_outlined,
-    ),
-    _WelcomeSlide(
-      titleBn: 'মূল্য খুঁজুন',
-      titleEn: 'Search Price',
-      bodyBn: 'ফসল নির্বাচন করে ন্যায্য মূল্য ও বাজারের রেঞ্জ দেখুন।',
-      bodyEn: 'Pick a crop and see the fair price plus the live market range.',
-      stepNumber: 2,
-      accent: AppColors.accent,
-      icon: Icons.search,
-    ),
-    _WelcomeSlide(
-      titleBn: 'মূল্য তুলনা করুন',
-      titleEn: 'Compare Price',
-      bodyBn: 'নিজের খরচ, বাজার দর, আর ShuddhoMullo fair price একসাথে দেখুন।',
-      bodyEn:
-          'Compare your cost, market rate, and ShuddhoMullo fair price together.',
-      stepNumber: 3,
-      accent: AppColors.statBlue,
-      icon: Icons.compare_arrows,
-    ),
-    _WelcomeSlide(
-      titleBn: 'বেশি দাম রিপোর্ট করুন',
-      titleEn: 'Report Overpricing',
-      bodyBn: 'কেউ অস্বাভাবিক বেশি দাম দিলে তা রিপোর্ট করুন।',
-      bodyEn: 'Flag listings that look unfair or priced too high.',
-      stepNumber: 4,
-      accent: AppColors.warning,
-      icon: Icons.report_outlined,
-    ),
-    _WelcomeSlide(
-      titleBn: 'অ্যাডমিন যাচাই করে',
-      titleEn: 'Admin Checks',
-      bodyBn: 'অ্যাডমিন রিপোর্ট, NID, আর তালিকা দেখে সিদ্ধান্ত নেয়।',
-      bodyEn:
-          'Admin reviews the report, NID, and product listing before approving.',
-      stepNumber: 5,
-      accent: AppColors.statusTransport,
-      icon: Icons.verified_outlined,
-    ),
-    _WelcomeSlide(
-      titleBn: 'শুরু করুন',
-      titleEn: 'Start Website',
-      bodyBn: 'এখন মূল বাজারে ঢুকে আপনার কাজ শুরু করুন।',
-      bodyEn: 'Enter the main website and start using the marketplace.',
-      stepNumber: 6,
-      accent: AppColors.statGreen,
-      icon: Icons.arrow_forward,
-    ),
+  static const _slidePaths = [
+    'assets/images/welcome/slide_1.png',
+    'assets/images/welcome/slide_2.png',
+    'assets/images/welcome/slide_3.png',
+    'assets/images/welcome/slide_4.png',
+    'assets/images/welcome/slide_5.png',
+    'assets/images/welcome/slide_6.png',
   ];
+
+  static const _autoAdvanceInterval = Duration(seconds: 5);
+  static const _pauseAfterManualInput = Duration(seconds: 8);
+
+  final _pageController = PageController();
+  Timer? _timer;
+  int _index = 0;
+  DateTime _lastManualInputAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 4), (_) {
-      if (!mounted) return;
-      if (_index >= _slides.length - 1) {
-        _timer.cancel();
-        return;
-      }
-      setState(() => _index += 1);
-    });
+    _scheduleAutoAdvance();
   }
 
   @override
   void dispose() {
-    _timer.cancel();
+    _timer?.cancel();
+    _pageController.dispose();
     super.dispose();
+  }
+
+  void _scheduleAutoAdvance() {
+    _timer?.cancel();
+    _timer = Timer.periodic(_autoAdvanceInterval, (_) {
+      if (!mounted) return;
+      // If the user just tapped Next/Prev or a dot, give them breathing
+      // room — don't auto-advance until the pause window has passed.
+      final since = DateTime.now().difference(_lastManualInputAt);
+      if (since < _pauseAfterManualInput) return;
+      // Last slide stops the timer — user must tap "Get Started" or
+      // navigate manually back.
+      if (_index >= _slidePaths.length - 1) return;
+      _animateTo(_index + 1, manual: false);
+    });
+  }
+
+  void _animateTo(int index, {required bool manual}) {
+    final clamped = index.clamp(0, _slidePaths.length - 1);
+    if (clamped == _index) return;
+    if (manual) _lastManualInputAt = DateTime.now();
+    _pageController.animateToPage(
+      clamped,
+      duration: const Duration(milliseconds: 360),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   Future<void> _startWebsite() async {
@@ -146,233 +140,108 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     context.go('/landing');
   }
 
-  void _jumpTo(int index) {
-    if (index < 0 || index >= _slides.length) return;
-    setState(() => _index = index);
-  }
-
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final isDesktop = width >= 980;
-    final slide = _slides[_index];
+    final isLast = _index == _slidePaths.length - 1;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: isDesktop ? 48 : 20,
-            vertical: 18,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _WelcomeTopBar(
-                onStart: _index == _slides.length - 1 ? _startWebsite : null,
-              ),
-              const SizedBox(height: 18),
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 420),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  child: _SlideStage(
-                    key: ValueKey(_index),
-                    slide: slide,
-                    isDesktop: isDesktop,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              _SlideDots(
-                count: _slides.length,
-                activeIndex: _index,
-                onTap: _jumpTo,
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Text(
-                    '${_index + 1}/${_slides.length}',
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const Spacer(),
-                  if (_index == _slides.length - 1)
-                    OrganicButton(
-                      label: tr('শুরু করুন', 'Start Website'),
-                      size: OrganicButtonSize.large,
-                      onPressed: _startWebsite,
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _WelcomeTopBar extends StatelessWidget {
-  const _WelcomeTopBar({required this.onStart});
-  final VoidCallback? onStart;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: AppColors.accentBg,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: const Icon(Icons.eco, color: AppColors.accent, size: 24),
-        ),
-        const SizedBox(width: 12),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Column(
           children: [
-            Text(
-              S.appName,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: AppColors.primary,
+            _TopBar(onSkip: _startWebsite),
+            Expanded(
+              child: PageView.builder(
+                controller: _pageController,
+                itemCount: _slidePaths.length,
+                onPageChanged: (i) => setState(() => _index = i),
+                itemBuilder: (context, i) {
+                  // BoxFit.contain so the whole pre-designed slide is
+                  // visible without cropping. Centred on a cream
+                  // background that matches the surrounding chrome.
+                  return Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isDesktop ? 64 : 12,
+                      vertical: 12,
+                    ),
+                    child: Image.asset(
+                      _slidePaths[i],
+                      fit: BoxFit.contain,
+                    ),
+                  );
+                },
               ),
             ),
-            Text(
-              tr('ফসলের ন্যায্য মূল্য', 'Fair crop pricing'),
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 13,
-              ),
+            _SlideDots(
+              count: _slidePaths.length,
+              activeIndex: _index,
+              onTap: (i) => _animateTo(i, manual: true),
             ),
+            const SizedBox(height: 14),
+            _ControlsRow(
+              isDesktop: isDesktop,
+              index: _index,
+              total: _slidePaths.length,
+              onPrevious: _index == 0
+                  ? null
+                  : () => _animateTo(_index - 1, manual: true),
+              onNext: isLast
+                  ? null
+                  : () => _animateTo(_index + 1, manual: true),
+              onStart: isLast ? _startWebsite : null,
+            ),
+            const SizedBox(height: 18),
           ],
         ),
-        const Spacer(),
-        const LanguageMenu(compact: true),
-        if (onStart != null) ...[
-          const SizedBox(width: 12),
-          OrganicButton(
-            label: tr('শুরু করুন', 'Start Website'),
-            variant: OrganicButtonVariant.secondary,
-            size: OrganicButtonSize.small,
-            onPressed: onStart,
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _SlideStage extends StatelessWidget {
-  const _SlideStage({super.key, required this.slide, required this.isDesktop});
-  final _WelcomeSlide slide;
-  final bool isDesktop;
-
-  @override
-  Widget build(BuildContext context) {
-    final card = _StepCard(slide: slide);
-    final rail = _StepRail(slide: slide);
-
-    if (isDesktop) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(flex: 5, child: card),
-          const SizedBox(width: 24),
-          Expanded(flex: 7, child: rail),
-        ],
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(flex: 5, child: card),
-        const SizedBox(height: 16),
-        Expanded(flex: 5, child: rail),
-      ],
-    );
-  }
-}
-
-class _StepCard extends StatelessWidget {
-  const _StepCard({required this.slide});
-  final _WelcomeSlide slide;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(28),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: AppColors.border),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
+    );
+  }
+}
+
+/// Top bar with the leaf logo, app name, and a language menu + Skip
+/// link (skip writes the welcome-seen flag and jumps to /landing, so
+/// the user never gets stuck on the carousel).
+class _TopBar extends StatelessWidget {
+  const _TopBar({required this.onSkip});
+  final VoidCallback onSkip;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+      child: Row(
         children: [
-          TrackedBadge(
-            icon: slide.icon,
-            label: tr('কিভাবে কাজ করে', 'How it works'),
-          ),
-          const SizedBox(height: 22),
           Container(
-            width: 66,
-            height: 66,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
-              color: slide.accent.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(18),
+              color: AppColors.accentBg,
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(slide.icon, color: slide.accent, size: 34),
+            child: const Icon(Icons.eco, color: AppColors.accent, size: 22),
           ),
-          const SizedBox(height: 24),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: slide.accent.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(99),
-            ),
-            child: Text(
-              'Step ${slide.stepNumber}/6',
-              style: TextStyle(
-                color: slide.accent,
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
+          const SizedBox(width: 10),
           Text(
-            tr(slide.titleBn, slide.titleEn),
-            style: AppType.display(size: 40, color: AppColors.textPrimary),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            tr(slide.bodyBn, slide.bodyEn),
+            S.appName,
             style: const TextStyle(
-              fontSize: 16,
-              height: 1.6,
-              color: AppColors.textSecondary,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: AppColors.primary,
             ),
           ),
           const Spacer(),
-          Text(
-            tr(
-              'স্লাইডটি নিজে থেকে এগোবে। শেষ ধাপে Start Website দেখবেন।',
-              'The slide advances automatically. Start Website appears on the last step.',
-            ),
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
+          const LanguageMenu(compact: true),
+          const SizedBox(width: 10),
+          TextButton(
+            onPressed: onSkip,
+            child: Text(
+              tr('এড়িয়ে যান', 'Skip'),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -381,124 +250,9 @@ class _StepCard extends StatelessWidget {
   }
 }
 
-class _StepRail extends StatelessWidget {
-  const _StepRail({required this.slide});
-  final _WelcomeSlide slide;
-
-  @override
-  Widget build(BuildContext context) {
-    final flow = [
-      ('Welcome', Icons.waving_hand_outlined, AppColors.primary),
-      ('Search Price', Icons.search, AppColors.accent),
-      ('Compare Price', Icons.compare_arrows, AppColors.statBlue),
-      ('Report Overpricing', Icons.report_outlined, AppColors.warning),
-      ('Admin Checks', Icons.verified_outlined, AppColors.statusTransport),
-      ('Start Website', Icons.arrow_forward, AppColors.statGreen),
-    ];
-
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            tr('পুরো যাত্রা', 'Full flow'),
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 18),
-          for (var i = 0; i < flow.length; i++) ...[
-            _FlowRow(
-              title: flow[i].$1,
-              icon: flow[i].$2,
-              color: flow[i].$3,
-              active: flow[i].$1 == slide.titleEn,
-              last: i == flow.length - 1,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _FlowRow extends StatelessWidget {
-  const _FlowRow({
-    required this.title,
-    required this.icon,
-    required this.color,
-    required this.active,
-    required this.last,
-  });
-
-  final String title;
-  final IconData icon;
-  final Color color;
-  final bool active;
-  final bool last;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: active
-                ? color.withValues(alpha: 0.12)
-                : AppColors.background,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: active ? color.withValues(alpha: 0.3) : AppColors.border,
-            ),
-          ),
-          child: Icon(icon, color: color, size: 20),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(bottom: last ? 0 : 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: active
-                        ? AppColors.textPrimary
-                        : AppColors.textSecondary,
-                  ),
-                ),
-                if (!last) ...[
-                  const SizedBox(height: 10),
-                  Container(
-                    width: 2,
-                    height: 18,
-                    margin: const EdgeInsets.only(left: 17),
-                    color: AppColors.border,
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
+/// Animated dot indicator at the bottom — taps jump straight to the
+/// matching slide. Active dot is wider so the position is obvious at
+/// a glance.
 class _SlideDots extends StatelessWidget {
   const _SlideDots({
     required this.count,
@@ -515,26 +269,98 @@ class _SlideDots extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        for (var i = 0; i < count; i++) ...[
+        for (var i = 0; i < count; i++)
           GestureDetector(
             onTap: () => onTap(i),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 220),
               margin: const EdgeInsets.symmetric(horizontal: 4),
-              width: i == activeIndex ? 24 : 8,
+              width: i == activeIndex ? 26 : 8,
               height: 8,
               decoration: BoxDecoration(
-                color: i == activeIndex ? AppColors.primary : AppColors.border,
+                color: i == activeIndex
+                    ? AppColors.primary
+                    : AppColors.border,
                 borderRadius: BorderRadius.circular(99),
               ),
             ),
           ),
-        ],
       ],
     );
   }
 }
 
+/// Bottom controls row: page counter on the left, Previous + Next /
+/// Get Started buttons on the right. Buttons are nulled out at the
+/// edges of the carousel (no Previous on slide 1, no Next on slide 6
+/// — replaced with a prominent Get Started CTA there instead).
+class _ControlsRow extends StatelessWidget {
+  const _ControlsRow({
+    required this.isDesktop,
+    required this.index,
+    required this.total,
+    required this.onPrevious,
+    required this.onNext,
+    required this.onStart,
+  });
+
+  final bool isDesktop;
+  final int index;
+  final int total;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+  final VoidCallback? onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: isDesktop ? 64 : 20,
+      ),
+      child: Row(
+        children: [
+          Text(
+            '${index + 1} / $total',
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+            ),
+          ),
+          const Spacer(),
+          if (onPrevious != null) ...[
+            OrganicButton(
+              label: tr('পূর্ববর্তী', 'Previous'),
+              icon: Icons.arrow_back,
+              variant: OrganicButtonVariant.secondary,
+              size: OrganicButtonSize.medium,
+              onPressed: onPrevious,
+            ),
+            const SizedBox(width: 10),
+          ],
+          if (onStart != null)
+            OrganicButton(
+              label: tr('শুরু করুন', 'Get Started'),
+              icon: Icons.arrow_forward,
+              size: OrganicButtonSize.large,
+              onPressed: onStart,
+            )
+          else if (onNext != null)
+            OrganicButton(
+              label: tr('পরবর্তী', 'Next'),
+              icon: Icons.arrow_forward,
+              size: OrganicButtonSize.medium,
+              onPressed: onNext,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tiny placeholder shown while WelcomeGateScreen is reading
+/// SharedPreferences — keeps the user from briefly seeing slide 1
+/// before the gate decides to redirect them to /landing.
 class _WelcomeLoadingScreen extends StatelessWidget {
   const _WelcomeLoadingScreen();
 
@@ -576,24 +402,4 @@ class _WelcomeLoadingScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-class _WelcomeSlide {
-  const _WelcomeSlide({
-    required this.titleBn,
-    required this.titleEn,
-    required this.bodyBn,
-    required this.bodyEn,
-    required this.stepNumber,
-    required this.accent,
-    required this.icon,
-  });
-
-  final String titleBn;
-  final String titleEn;
-  final String bodyBn;
-  final String bodyEn;
-  final int stepNumber;
-  final Color accent;
-  final IconData icon;
 }
