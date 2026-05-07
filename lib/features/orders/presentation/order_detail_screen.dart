@@ -213,6 +213,16 @@ class _OrderDetailBody extends ConsumerWidget {
               _PayNowCta(order: order),
             ],
 
+            // Admin settlement CTA — visible only to admins on a
+            // completed + paid order whose farmer hasn't been paid
+            // out yet. Tapping marks `farmerSettled: true` and
+            // notifies the farmer that the platform has released
+            // their share. Non-admin viewers never see this slot.
+            if (order.status == OrderStatus.completed) ...[
+              const SizedBox(height: 12),
+              _AdminSettlementCta(order: order),
+            ],
+
             // Rating CTA — only once the order reaches completed. The
             // widget itself decides whether to show the "Rate" button or
             // the "you've rated" line based on a cached hasRated lookup.
@@ -284,10 +294,13 @@ class _PayNowCta extends ConsumerWidget {
               .read(notificationServiceProvider)
               .push(
                 userId: order.farmerId,
-                title: tr('পেমেন্ট পেয়েছেন', 'Payment received'),
+                title: tr('পেমেন্ট গ্রহণ — পণ্য পাঠান',
+                    'Payment received — ship the order'),
                 body: tr(
-                  '${order.buyerName} ${Bn.taka(order.totalAmount)} পরিশোধ করেছেন।',
-                  '${order.buyerName} paid ${Bn.taka(order.totalAmount)}.',
+                  '${order.buyerName} ${Bn.taka(order.totalAmount)} পরিশোধ করেছেন। '
+                      'এখন পণ্য লোড করে পাঠান।',
+                  '${order.buyerName} paid ${Bn.taka(order.totalAmount)}. '
+                      'You can now load and ship the order.',
                 ),
                 type: AppNotificationType.paymentReceived,
                 route: '/farmer/order/${order.id}',
@@ -301,8 +314,8 @@ class _PayNowCta extends ConsumerWidget {
           SnackBar(
             content: Text(
               tr(
-                'পেমেন্ট সফল — এবার "পণ্য পেয়েছি" বোতাম চাপুন',
-                'Payment successful — tap "Received" to close the order',
+                'পেমেন্ট সফল — কৃষক এখন পণ্য পাঠাবেন।',
+                'Payment successful — the farmer will now ship your order.',
               ),
             ),
           ),
@@ -313,6 +326,189 @@ class _PayNowCta extends ConsumerWidget {
 }
 
 // ── Rating CTA ─────────────────────────────────────────────────────────────
+
+/// Admin-only "Settle farmer" panel shown on a completed + paid
+/// order where `farmerSettled` is still false. The platform has
+/// already collected the buyer's payment (paid: true); this CTA is
+/// the admin's record of releasing the farmer's share. Tapping
+/// writes `farmerSettled: true` + `farmerSettledAt` and pushes a
+/// "you've been paid" notification to the farmer with the exact
+/// amount.
+///
+/// Shows a green confirmation badge once settlement is done so admin
+/// can see the order is fully closed out at a glance.
+class _AdminSettlementCta extends ConsumerStatefulWidget {
+  const _AdminSettlementCta({required this.order});
+  final PurchaseOrder order;
+
+  @override
+  ConsumerState<_AdminSettlementCta> createState() =>
+      _AdminSettlementCtaState();
+}
+
+class _AdminSettlementCtaState
+    extends ConsumerState<_AdminSettlementCta> {
+  bool _saving = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final me = ref.watch(currentUserProvider).valueOrNull;
+    if (me?.role != UserRole.admin) return const SizedBox.shrink();
+
+    final order = widget.order;
+
+    // Already settled — show a "Paid out on …" confirmation strip.
+    if (order.farmerSettled) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.statusCompletedBg,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.verified, color: AppColors.success),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tr('কৃষককে পরিশোধ করা হয়েছে',
+                        'Farmer settled'),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.success,
+                    ),
+                  ),
+                  Text(
+                    tr(
+                      'পরিমাণ: ${Bn.taka(order.farmerEarnings)}',
+                      'Amount: ${Bn.taka(order.farmerEarnings)}',
+                    ),
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Pending settlement — only show the action when buyer has
+    // actually paid; if the order completed without payment for
+    // some reason, surface that as a warning instead of letting
+    // admin pay the farmer money the platform never collected.
+    if (!order.paid) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.statusRejectedBg,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.error_outline, color: AppColors.error),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                tr(
+                  'এই অর্ডারে ক্রেতার পেমেন্ট রেকর্ড নেই — সেটেলমেন্টের আগে যাচাই করুন।',
+                  "This order has no buyer payment on record — verify before settling.",
+                ),
+                style: const TextStyle(
+                  color: AppColors.error,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.accentBg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.accentLight),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.payments, color: AppColors.accent),
+              const SizedBox(width: 8),
+              Text(
+                tr('সেটেলমেন্ট অপেক্ষায়', 'Settlement pending'),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            tr(
+              'কৃষক ${order.farmerName} কে ${Bn.taka(order.farmerEarnings)} '
+                  'পরিশোধ করুন। প্ল্যাটফর্ম ফি ${Bn.taka(order.platformProfit)} '
+                  'প্ল্যাটফর্মের কাছে থাকবে।',
+              'Pay farmer ${order.farmerName} ${Bn.taka(order.farmerEarnings)}. '
+                  'Platform fee ${Bn.taka(order.platformProfit)} stays with the platform.',
+            ),
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 12),
+          OrganicButton(
+            label: tr('কৃষককে পরিশোধ চিহ্নিত করুন',
+                'Mark farmer settled'),
+            icon: Icons.check_circle_outline,
+            size: OrganicButtonSize.large,
+            fullWidth: true,
+            loading: _saving,
+            onPressed: () async {
+              setState(() => _saving = true);
+              try {
+                await ref
+                    .read(orderRepositoryProvider)
+                    .settleFarmer(order);
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(tr(
+                      'সেটেলমেন্ট সম্পন্ন',
+                      'Settlement recorded',
+                    )),
+                  ),
+                );
+              } on Object catch (e) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                      content: Text(tr('ত্রুটি: $e', 'Error: $e'))),
+                );
+              } finally {
+                if (mounted) setState(() => _saving = false);
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class _RatingCta extends ConsumerWidget {
   const _RatingCta({required this.order});
@@ -939,6 +1135,39 @@ class _OrderActions extends ConsumerWidget {
         if (iAmFarmer) {
           switch (order.status) {
             case OrderStatus.accepted:
+              // Hold the farmer's "Loaded" action until the buyer
+              // has paid. The whole flow only works if the platform
+              // is holding the buyer's funds before the goods leave
+              // the farm — shipping early would let an unpaid order
+              // ship and put the farmer at risk.
+              if (!order.paid) {
+                return Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.statusPendingBg,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.hourglass_top,
+                          color: AppColors.statusPending, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          tr(
+                            'ক্রেতার পেমেন্টের অপেক্ষায় — পেমেন্ট পেলে পণ্য লোড করতে পারবেন।',
+                            "Waiting for buyer's payment — you can load the order once payment lands.",
+                          ),
+                          style: const TextStyle(
+                            color: AppColors.statusPending,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
               return OrganicButton(
                 label: tr('লোড করা হয়েছে', 'Loaded'),
                 icon: Icons.inventory_2_outlined,

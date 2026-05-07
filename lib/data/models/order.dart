@@ -53,6 +53,8 @@ class PurchaseOrder {
     this.paid = false,
     this.margin = 0, // buyer-side margin shown in the middleman list
     this.farmerPricePerKg = 0,
+    this.farmerSettled = false,
+    this.farmerSettledAt,
   });
 
   final String id;
@@ -86,6 +88,19 @@ class PurchaseOrder {
   /// for those legacy rows).
   final double farmerPricePerKg;
 
+  /// Set to `true` once admin has paid the farmer their share of a
+  /// completed + paid order. The buyer's payment lands with the
+  /// platform when [paid] flips to true; this flag tracks the
+  /// downstream payout to the farmer (admin keeping the platform
+  /// fee). Only orders where `paid && status == completed &&
+  /// !farmerSettled` show up in the admin's "settlement pending"
+  /// view.
+  final bool farmerSettled;
+
+  /// Wall-clock when admin marked [farmerSettled] true, so admin
+  /// reports + farmer history can show "Paid out on …".
+  final DateTime? farmerSettledAt;
+
   double get totalAmount => quantityKg * offeredPricePerKg;
 
   /// Settlement: what the admin owes the farmer for this order.
@@ -102,6 +117,8 @@ class PurchaseOrder {
     DateTime? deliverAt,
     bool? paid,
     double? farmerPricePerKg,
+    bool? farmerSettled,
+    DateTime? farmerSettledAt,
   }) {
     return PurchaseOrder(
       id: id,
@@ -125,6 +142,8 @@ class PurchaseOrder {
       paid: paid ?? this.paid,
       margin: margin,
       farmerPricePerKg: farmerPricePerKg ?? this.farmerPricePerKg,
+      farmerSettled: farmerSettled ?? this.farmerSettled,
+      farmerSettledAt: farmerSettledAt ?? this.farmerSettledAt,
     );
   }
 
@@ -154,6 +173,9 @@ class PurchaseOrder {
       margin: (m['margin'] as num?)?.toDouble() ?? 0,
       farmerPricePerKg:
           (m['farmerPricePerKg'] as num?)?.toDouble() ?? 0,
+      farmerSettled: m['farmerSettled'] as bool? ?? false,
+      farmerSettledAt:
+          (m['farmerSettledAt'] as Timestamp?)?.toDate(),
     );
   }
 
@@ -178,5 +200,8 @@ class PurchaseOrder {
         'paid': paid,
         'margin': margin,
         'farmerPricePerKg': farmerPricePerKg,
+        'farmerSettled': farmerSettled,
+        if (farmerSettledAt != null)
+          'farmerSettledAt': Timestamp.fromDate(farmerSettledAt!),
       };
 }

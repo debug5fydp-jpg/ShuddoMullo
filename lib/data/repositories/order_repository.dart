@@ -88,8 +88,9 @@ class OrderRepository {
     );
     final (title, body, type) = switch (next) {
       OrderStatus.accepted => (
-          'অর্ডার গ্রহণ করা হয়েছে',
-          '${order.farmerName} আপনার অর্ডার গ্রহণ করেছেন।',
+          'অর্ডার গৃহীত হয়েছে — এখন পেমেন্ট করুন',
+          '${order.farmerName} আপনার অর্ডার গ্রহণ করেছেন। '
+              'পণ্য পাঠানোর আগে অনুগ্রহ করে পেমেন্ট সম্পন্ন করুন।',
           AppNotificationType.orderAccepted,
         ),
       OrderStatus.rejected => (
@@ -146,11 +147,18 @@ class OrderRepository {
           for (final adminUid in adminUids) {
             await _notifications.push(
               userId: adminUid,
-              title: 'অর্ডার সম্পন্ন',
+              title: 'অর্ডার সম্পন্ন — কৃষককে পেমেন্ট করুন',
               body:
-                  '${order.cropName} — অর্ডার #${order.id.substring(0, 6)} সম্পন্ন হয়েছে।',
+                  '${order.cropName} — অর্ডার #${order.id.substring(0, 6)} '
+                  'সম্পন্ন। কৃষক ${order.farmerName} কে '
+                  '${_taka(order.farmerEarnings > 0 ? order.farmerEarnings : order.totalAmount)} '
+                  'পরিশোধ করুন।',
               type: AppNotificationType.orderCompleted,
-              route: '/admin/users/${order.buyerId}',
+              // Deep-link straight to the order detail so admin can hit
+              // the "Settle farmer" button immediately. Order detail is
+              // the same screen for every role at /buyer/order/<id>; the
+              // role-aware payout breakdown shows the admin view.
+              route: '/buyer/order/${order.id}',
             );
           }
         } on Object catch (_) {
@@ -170,6 +178,44 @@ class OrderRepository {
       ]);
     }
   }
+
+  /// Admin marks the farmer paid out for a completed + paid order.
+  /// Writes `farmerSettled: true` + a server timestamp, then fires a
+  /// "you've been paid" notification to the farmer with the exact
+  /// amount they should receive (totalAmount − platformProfit). The
+  /// caller is expected to verify the order is `completed && paid`
+  /// before invoking this; we don't re-check here so admin tooling
+  /// can apply manual corrections if a row is in an unusual state.
+  Future<void> settleFarmer(PurchaseOrder order) async {
+    final settledAt = DateTime.now();
+    await _orders.doc(order.id).set(
+      {
+        'farmerSettled': true,
+        'farmerSettledAt': Timestamp.fromDate(settledAt),
+      },
+      SetOptions(merge: true),
+    );
+
+    final farmerEarnings = order.farmerEarnings > 0
+        ? order.farmerEarnings
+        : order.totalAmount;
+    try {
+      await _notifications.push(
+        userId: order.farmerId,
+        title: 'আপনি পেমেন্ট পেয়েছেন',
+        body:
+            'অর্ডার #${order.id.substring(0, 6)} এর জন্য '
+            'অ্যাডমিন আপনাকে ${_taka(farmerEarnings)} পরিশোধ করেছেন।',
+        type: AppNotificationType.paymentReceived,
+        route: '/farmer/order/${order.id}',
+      );
+    } on Object catch (_) {
+      // Non-fatal — the settled flag has already been persisted; a
+      // failed notification only delays the farmer's awareness.
+    }
+  }
+
+  String _taka(double v) => '৳${v.round()}';
 
   /// Recomputes `totalOrders` + `successRate` for a single user by
   /// counting their completed and rejected orders across both buyer and
